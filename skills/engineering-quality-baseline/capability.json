@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "engineering-quality-baseline",
+  "componentType": "skill",
+  "componentVersion": "0.1.0",
+  "entrypoint": "SKILL.md",
+  "capabilities": [
+    {
+      "id": "engineering-quality-method",
+      "summary": "为有界工程工作选择适用质量方法，交付有独立依据的补丁／设计和适度验证，不替代专业owner或宿主授权。",
+      "useWhen": [
+        "工程设计、源码、配置或构建变化需要核职责、权威源、复用和真实影响",
+        "处理可变版本、编码大载荷、独立产物证据或受影响UX",
+        "审查新增测试价值、重复覆盖、验证范围或维护成本"
+      ],
+      "doNotUseWhen": [
+        "纯文案或只读事实查询，不涉及工程方案／产物判断",
+        "希望本包自动安装、调度、授权执行、发布或最终接受",
+        "以此绕过项目规则、明确拒绝、独立信任边界或必要安全检查"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope": { "type": ["string", "object", "array"], "description": "当前授权范围、用户结果与项目材料" },
+          "constraints": { "type": ["string", "object", "array"], "description": "当前项目规则、权威来源与限制" },
+          "acceptanceCriteria": { "type": "array", "description": "当前成功／拒绝条件与所需证据" },
+          "handoffContext": { "type": "object", "description": "相关上游产物、责任与现有工单信息；不是权限声明" }
+        },
+        "required": ["scope"]
+      },
+      "output": {
+        "type": "object",
+        "deliveryFormat": "conceptual-human-delivery",
+        "description": "沿现有工单用清晰正文交付；不是保证模型返回机器JSON。",
+        "properties": {
+          "findings": { "type": ["string", "object", "array"], "description": "影响范围、权威事实、复用路线与适用判断" },
+          "deliverable": { "type": ["string", "object", "array"], "description": "当前授权内的设计／补丁及相关产物引用" },
+          "verificationEvidence": { "type": ["string", "object", "array"], "description": "实际最小检查、未验、不适用与必要扩围依据，分清证据层级" },
+          "handoff": { "type": ["string", "object", "array"], "description": "冲突、缺口和下一责任方；最终接受归调用方" }
+        },
+        "required": []
+      },
+      "permissions": ["filesystem:read-user-materials"],
+      "sideEffects": [],
+      "humanGate": {
+        "required": true,
+        "when": ["实质改变用户范围、架构、成本、兼容性或授权的路线选择由调用方处理；本方法不为已授权普通可逆工作重复审批"]
+      },
+      "validation": ["tests/contract.test.mjs", "evals/run.mjs"]
+    }
+  ]
+}

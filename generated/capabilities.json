@@ -344,12 +344,12 @@
       ]
     },
     {
-      "componentContentSha256": "5807123c199567a3b4b849129b47a118622267241a132514d7237c8c91f61836",
+      "componentContentSha256": "cb383cbb85c2e94f2d129ca3ab09a77b335da89215fb8374095a2a97accfcdab",
       "componentId": "backend-data-engineer",
       "componentPath": "agents/backend-data-engineer",
       "componentType": "agent",
-      "componentVersion": "0.1.0",
-      "contractSha256": "16d0d2adf3b31e796de346e6000ada2f42c07b278acf4f3daccf0e7b2ba8407d",
+      "componentVersion": "0.1.1",
+      "contractSha256": "93b944171546b1021b6f8fede6e4508ddcac896b3a9e82a9c8571f1a744eb4a3",
       "doNotUseWhen": [
         "量化策略评价：交 quantitative-researcher",
         "仅视觉布局：交 interaction-designer",
@@ -648,7 +648,7 @@
             ]
           },
           "migrationPlan": {
-            "description": "备份前提、兼容窗口、回滚和人工生产步骤",
+            "description": "涉及迁移时的备份前提、兼容窗口、回滚和人工生产步骤；无schema或数据转换时说明不适用及依据",
             "type": [
               "string",
               "object",
@@ -1145,6 +1145,113 @@
       ]
     },
     {
+      "componentContentSha256": "bdaec133064599cbd7c98ebe84feec3741aee1e838f9e6ea236670c06bfd5920",
+      "componentId": "engineering-quality-baseline",
+      "componentPath": "skills/engineering-quality-baseline",
+      "componentType": "skill",
+      "componentVersion": "0.1.0",
+      "contractSha256": "82c8920ec662a77911972c1078a6cc70f6e780f65ee8e18fee2cdc7fd4e5b89a",
+      "doNotUseWhen": [
+        "纯文案或只读事实查询，不涉及工程方案／产物判断",
+        "希望本包自动安装、调度、授权执行、发布或最终接受",
+        "以此绕过项目规则、明确拒绝、独立信任边界或必要安全检查"
+      ],
+      "entrypoint": "SKILL.md",
+      "humanGate": {
+        "required": true,
+        "when": [
+          "实质改变用户范围、架构、成本、兼容性或授权的路线选择由调用方处理；本方法不为已授权普通可逆工作重复审批"
+        ]
+      },
+      "id": "engineering-quality-method",
+      "input": {
+        "properties": {
+          "acceptanceCriteria": {
+            "description": "当前成功／拒绝条件与所需证据",
+            "type": "array"
+          },
+          "constraints": {
+            "description": "当前项目规则、权威来源与限制",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          },
+          "handoffContext": {
+            "description": "相关上游产物、责任与现有工单信息；不是权限声明",
+            "type": "object"
+          },
+          "scope": {
+            "description": "当前授权范围、用户结果与项目材料",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "type": "object"
+      },
+      "output": {
+        "deliveryFormat": "conceptual-human-delivery",
+        "description": "沿现有工单用清晰正文交付；不是保证模型返回机器JSON。",
+        "properties": {
+          "deliverable": {
+            "description": "当前授权内的设计／补丁及相关产物引用",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          },
+          "findings": {
+            "description": "影响范围、权威事实、复用路线与适用判断",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          },
+          "handoff": {
+            "description": "冲突、缺口和下一责任方；最终接受归调用方",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          },
+          "verificationEvidence": {
+            "description": "实际最小检查、未验、不适用与必要扩围依据，分清证据层级",
+            "type": [
+              "string",
+              "object",
+              "array"
+            ]
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "permissions": [
+        "filesystem:read-user-materials"
+      ],
+      "sideEffects": [],
+      "summary": "为有界工程工作选择适用质量方法，交付有独立依据的补丁／设计和适度验证，不替代专业owner或宿主授权。",
+      "useWhen": [
+        "工程设计、源码、配置或构建变化需要核职责、权威源、复用和真实影响",
+        "处理可变版本、编码大载荷、独立产物证据或受影响UX",
+        "审查新增测试价值、重复覆盖、验证范围或维护成本"
+      ],
+      "validation": [
+        "tests/contract.test.mjs",
+        "evals/run.mjs"
+      ]
+    },
+    {
       "componentContentSha256": "75ee6f85b6b6da14d01f950dbd1110ca2364406bb0b03d4eb7c1a70d7194664b",
       "componentId": "exercise-designer",
       "componentPath": "agents/exercise-designer",
@@ -1248,12 +1355,12 @@
       ]
     },
     {
-      "componentContentSha256": "b30ed237ee0032f8bfe779becd09f88a4d1fcb2f3228e24beeff7b8cf6095a9b",
+      "componentContentSha256": "e8f7f92cc24fa3416d1a8f9d518c2d2935dd689ed8b18abc406b5378c3ee3d0f",
       "componentId": "frontend-engineer",
       "componentPath": "agents/frontend-engineer",
       "componentType": "agent",
-      "componentVersion": "0.1.0",
-      "contractSha256": "a55049458cfe876d07024fe3961dbba34bb07a886d89cd29b021c5dd4d5696c0",
+      "componentVersion": "0.1.1",
+      "contractSha256": "f8cae34c6f19f8bde836680ed863efcf1797ef82f1aa904ce333f956cfdba8a5",
       "doNotUseWhen": [
         "未明确产品范围：交 product-architect",
         "更改服务认证和数据库：交 backend-data-engineer",
@@ -4487,12 +4594,12 @@
       ]
     },
     {
-      "componentContentSha256": "dccd1fc768a686b86fa1e689b56004a88473a0d17b4d4ff108f4b9d97aaaf7eb",
+      "componentContentSha256": "0d1dd62be393088c1be02bc4ce91560ccf436bf17a46de0e3bf2a3ceaec9422e",
       "componentId": "product-architect",
       "componentPath": "agents/product-architect",
       "componentType": "agent",
-      "componentVersion": "0.2.0",
-      "contractSha256": "9a0923721d0eb4738dd74fbdb4c8eac044363f83a2920900b81b1daa199d1ebc",
+      "componentVersion": "0.2.2",
+      "contractSha256": "ef6c137e78cf4091a3d6bd69269b98680d40967422f7c0d5c6c73e91876891f4",
       "doNotUseWhen": [
         "只要短文改稿：使用 script-writer",
         "只要界面视觉：交 interaction-designer",
@@ -7256,17 +7363,17 @@
       ]
     }
   ],
-  "capabilityCount": 49,
-  "componentCount": 34,
+  "capabilityCount": 50,
+  "componentCount": 35,
   "components": [
     {
       "capabilityIds": [
         "backend-data-engineer-deliver"
       ],
       "componentType": "agent",
-      "componentVersion": "0.1.0",
-      "contentSha256": "5807123c199567a3b4b849129b47a118622267241a132514d7237c8c91f61836",
-      "contractSha256": "16d0d2adf3b31e796de346e6000ada2f42c07b278acf4f3daccf0e7b2ba8407d",
+      "componentVersion": "0.1.1",
+      "contentSha256": "cb383cbb85c2e94f2d129ca3ab09a77b335da89215fb8374095a2a97accfcdab",
+      "contractSha256": "93b944171546b1021b6f8fede6e4508ddcac896b3a9e82a9c8571f1a744eb4a3",
       "entrypoint": "AGENT.md",
       "id": "backend-data-engineer",
       "path": "agents/backend-data-engineer",
@@ -7340,9 +7447,9 @@
         "frontend-engineer-deliver"
       ],
       "componentType": "agent",
-      "componentVersion": "0.1.0",
-      "contentSha256": "b30ed237ee0032f8bfe779becd09f88a4d1fcb2f3228e24beeff7b8cf6095a9b",
-      "contractSha256": "a55049458cfe876d07024fe3961dbba34bb07a886d89cd29b021c5dd4d5696c0",
+      "componentVersion": "0.1.1",
+      "contentSha256": "e8f7f92cc24fa3416d1a8f9d518c2d2935dd689ed8b18abc406b5378c3ee3d0f",
+      "contractSha256": "f8cae34c6f19f8bde836680ed863efcf1797ef82f1aa904ce333f956cfdba8a5",
       "entrypoint": "AGENT.md",
       "id": "frontend-engineer",
       "path": "agents/frontend-engineer",
@@ -7460,9 +7567,9 @@
         "product-architect-deliver"
       ],
       "componentType": "agent",
-      "componentVersion": "0.2.0",
-      "contentSha256": "dccd1fc768a686b86fa1e689b56004a88473a0d17b4d4ff108f4b9d97aaaf7eb",
-      "contractSha256": "9a0923721d0eb4738dd74fbdb4c8eac044363f83a2920900b81b1daa199d1ebc",
+      "componentVersion": "0.2.2",
+      "contentSha256": "0d1dd62be393088c1be02bc4ce91560ccf436bf17a46de0e3bf2a3ceaec9422e",
+      "contractSha256": "ef6c137e78cf4091a3d6bd69269b98680d40967422f7c0d5c6c73e91876891f4",
       "entrypoint": "AGENT.md",
       "id": "product-architect",
       "path": "agents/product-architect",
@@ -7653,6 +7760,22 @@
       "validation": [
         "tests/runtime-contracts.test.mjs",
         "tests/test_installer.py"
+      ]
+    },
+    {
+      "capabilityIds": [
+        "engineering-quality-method"
+      ],
+      "componentType": "skill",
+      "componentVersion": "0.1.0",
+      "contentSha256": "bdaec133064599cbd7c98ebe84feec3741aee1e838f9e6ea236670c06bfd5920",
+      "contractSha256": "82c8920ec662a77911972c1078a6cc70f6e780f65ee8e18fee2cdc7fd4e5b89a",
+      "entrypoint": "SKILL.md",
+      "id": "engineering-quality-baseline",
+      "path": "skills/engineering-quality-baseline",
+      "validation": [
+        "evals/run.mjs",
+        "tests/contract.test.mjs"
       ]
     },
     {

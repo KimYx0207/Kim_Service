@@ -47,9 +47,15 @@ function catalogValidationCommand(relativePath) {
 }
 
 function derivedRequired(component) {
+  const publicFiles = component.componentType === 'skill'
+    ? ['SKILL.md', 'README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']
+    : component.componentType === 'hook'
+      ? ['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']
+      : [];
   return unique([
     'capability.json',
     component.entrypoint,
+    ...publicFiles,
     ...component.validation
   ]).sort(compareText);
 }

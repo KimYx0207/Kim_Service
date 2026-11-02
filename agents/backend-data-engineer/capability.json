@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "backend-data-engineer",
   "componentType": "agent",
-  "componentVersion": "0.1.0",
+  "componentVersion": "0.1.1",
   "entrypoint": "AGENT.md",
   "capabilities": [
     {
@@ -195,7 +195,7 @@
               "object",
               "array"
             ],
-            "description": "备份前提、兼容窗口、回滚和人工生产步骤"
+            "description": "涉及迁移时的备份前提、兼容窗口、回滚和人工生产步骤；无schema或数据转换时说明不适用及依据"
           },
           "status": {
             "enum": [

@@ -37,15 +37,19 @@ function temporaryRepository(t) {
 
 function addComponent(root, group, id, validation = 'tests/check.mjs') {
   const componentRoot = path.join(root, group, id);
+  const entrypoint = group === 'hooks' ? 'README.md' : 'SKILL.md';
   fs.mkdirSync(path.dirname(path.join(componentRoot, validation)), { recursive: true });
-  fs.writeFileSync(path.join(componentRoot, 'SKILL.md'), '# Skill\n');
+  fs.writeFileSync(path.join(componentRoot, entrypoint), '# Component\n');
+  for (const publicFile of ['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']) {
+    fs.writeFileSync(path.join(componentRoot, publicFile), `${publicFile}\n`);
+  }
   fs.writeFileSync(path.join(componentRoot, validation), 'process.exitCode = 0;\n');
   fs.writeFileSync(path.join(componentRoot, 'capability.json'), JSON.stringify({
     schemaVersion: 1,
     id,
-    componentType: group === 'tools' ? 'tool' : 'skill',
+    componentType: group === 'tools' ? 'tool' : group === 'hooks' ? 'hook' : 'skill',
     componentVersion: '1.2.3',
-    entrypoint: 'SKILL.md',
+    entrypoint,
     capabilities: [{
       id: `${id}-run`,
       summary: `Run ${id}.`,
@@ -74,25 +78,35 @@ test('build preserves existing release provenance and derives component fields',
   assert.match(catalog.components[0].contractSha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(catalog.components[0].validation, ['node tests/check.mjs']);
   assert.deepEqual(catalog.components[0].required, [
-    'README.md', 'capability.json', 'SKILL.md', 'tests/check.mjs'
+    'README.md', 'capability.json', 'CHANGELOG.md', 'LICENSE', 'NOTICE', 'SKILL.md', 'tests/check.mjs'
   ]);
   assert.equal(fs.existsSync(path.join(root, GENERATED_CAPABILITIES_RELATIVE_PATH)), true);
 });
 
-test('new tool needs no root catalog entry and receives explicit pending provenance', (t) => {
+test('new components derive public closure without widening tool requirements', (t) => {
   const root = temporaryRepository(t);
   addComponent(root, 'skills', 'old-skill');
   buildCatalogArtifacts(root);
   addComponent(root, 'tools', 'new-tool');
+  addComponent(root, 'skills', 'new-skill');
+  addComponent(root, 'hooks', 'new-hook');
   const { catalog, capabilityIndex } = buildCatalogArtifacts(root);
-  assert.equal(catalog.componentCount, 2);
-  assert.equal(capabilityIndex.componentCount, 2);
+  assert.equal(catalog.componentCount, 4);
+  assert.equal(capabilityIndex.componentCount, 4);
   const tool = catalog.components.find((component) => component.id === 'new-tool');
   assert.equal(tool.kind, 'tool');
   assert.equal(tool.source, 'canonical:tools/new-tool');
   assert.match(tool.revision, /^pending-local:[0-9a-f]{64}$/);
   assert.equal(tool.snapshot, 'capability-contract-pending-release');
   assert.deepEqual(tool.required, ['capability.json', 'SKILL.md', 'tests/check.mjs']);
+  for (const id of ['new-skill', 'new-hook']) {
+    const component = catalog.components.find((entry) => entry.id === id);
+    for (const publicFile of ['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']) {
+      assert(component.required.includes(publicFile), `${id}: ${publicFile}`);
+      assert(fs.statSync(path.join(root, component.path, publicFile)).isFile());
+    }
+    assert.equal(component.required.includes('SKILL.md'), id === 'new-skill');
+  }
 });
 
 test('check detects component and generated-index freshness drift', (t) => {
