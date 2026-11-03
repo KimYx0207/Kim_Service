@@ -4594,7 +4594,7 @@
       ]
     },
     {
-      "componentContentSha256": "0d1dd62be393088c1be02bc4ce91560ccf436bf17a46de0e3bf2a3ceaec9422e",
+      "componentContentSha256": "d3975b6c77fedb45e84fe36a38d5f54edaf4c0a159bc30308ab008f91f771743",
       "componentId": "product-architect",
       "componentPath": "agents/product-architect",
       "componentType": "agent",
@@ -7568,7 +7568,7 @@
       ],
       "componentType": "agent",
       "componentVersion": "0.2.2",
-      "contentSha256": "0d1dd62be393088c1be02bc4ce91560ccf436bf17a46de0e3bf2a3ceaec9422e",
+      "contentSha256": "d3975b6c77fedb45e84fe36a38d5f54edaf4c0a159bc30308ab008f91f771743",
       "contractSha256": "ef6c137e78cf4091a3d6bd69269b98680d40967422f7c0d5c6c73e91876891f4",
       "entrypoint": "AGENT.md",
       "id": "product-architect",
