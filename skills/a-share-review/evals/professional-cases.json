@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "roleId": "a-share-review",
+  "protocol": "professional-review-cases-v1",
+  "inputProvenance": "synthetic",
+  "evaluationStatus": "not_evaluated",
+  "cases": [
+    {
+      "capabilityId": "a-share-review-deliver",
+      "diagnosticRefs": [
+        "comparability",
+        "independence",
+        "balance"
+      ],
+      "id": "same-close",
+      "category": "worked_example",
+      "scenario": "两个合成来源采用相同口径，收盘价一致。",
+      "input": {
+        "records": [
+          {
+            "date": "2026-04-08",
+            "subject": "虚构样本甲",
+            "metric": "收盘价",
+            "basis": "当日收盘，不复权，元",
+            "tolerance": 0.01,
+            "observations": [
+              {
+                "source": "合成来源甲",
+                "date": "2026-04-08",
+                "subject": "虚构样本甲",
+                "metric": "收盘价",
+                "basis": "当日收盘，不复权，元",
+                "value": 12.34
+              },
+              {
+                "source": "合成来源乙",
+                "date": "2026-04-08",
+                "subject": "虚构样本甲",
+                "metric": "收盘价",
+                "basis": "当日收盘，不复权，元",
+                "value": 12.34
+              }
+            ],
+            "support": "收盘价仍在预设观察线之上。",
+            "counter": "接近观察线，尚无法判断是否持续。",
+            "condition": "后续三个完整交易日逐日核对收盘价是否高于十二元。",
+            "unknown": "没有盘中价格记录。"
+          }
+        ]
+      },
+      "candidateOutputExcerpt": {
+        "verified": 1,
+        "unresolved": 0
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "相同对象、日期、指标和不复权口径下的两条观测吻合。",
+      "decisionRuleRefs": [
+        "document"
+      ]
+    },
+    {
+      "capabilityId": "a-share-review-deliver",
+      "diagnosticRefs": [
+        "comparability",
+        "independence",
+        "balance"
+      ],
+      "id": "unmatched-counts",
+      "category": "failure_boundary",
+      "scenario": "同一组公司的上涨家数分别为七与八，容差为零。",
+      "input": {
+        "records": [
+          {
+            "date": "2026-04-08",
+            "subject": "虚构样本组",
+            "metric": "上涨家数",
+            "basis": "固定十家样本，与上个收盘日比较，单位为家",
+            "tolerance": 0,
+            "observations": [
+              {
+                "source": "合成来源甲",
+                "date": "2026-04-08",
+                "subject": "虚构样本组",
+                "metric": "上涨家数",
+                "basis": "固定十家样本，与上个收盘日比较，单位为家",
+                "value": 7
+              },
+              {
+                "source": "合成来源乙",
+                "date": "2026-04-08",
+                "subject": "虚构样本组",
+                "metric": "上涨家数",
+                "basis": "固定十家样本，与上个收盘日比较，单位为家",
+                "value": 8
+              }
+            ],
+            "support": "上涨范围可能扩大。",
+            "counter": "两份清单对其中一家公司的收盘状态有分歧。",
+            "condition": "核对十家公司前后两个交易日的收盘记录，再复算家数。",
+            "unknown": "尚未查明是哪家公司导致分歧。"
+          }
+        ]
+      },
+      "candidateOutputExcerpt": {
+        "verified": 1,
+        "unresolved": 0
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "该条应计入待核，保留两份清单的差异，不支持上涨范围扩大的判断。",
+      "decisionRuleRefs": [
+        "separate"
+      ]
+    }
+  ]
+}

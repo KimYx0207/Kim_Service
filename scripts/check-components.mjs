@@ -62,9 +62,8 @@ export function runComponentChecks(rootPath = DEFAULT_ROOT, options = {}) {
   for (const component of index.components) {
     const componentRoot = path.resolve(root, ...component.path.split('/'));
     assert(isInside(root, componentRoot), `Component path escapes repository: ${component.path}`);
-    // Skills may reuse the professional contract without inheriting Agent-only
-    // document formatting. Legacy components without a method stay compatible.
-    if (component.componentType !== 'agent' && fs.existsSync(path.join(componentRoot, 'method.json'))) {
+    // ZCode publishes every Agent and Skill with its professional method.
+    if (['agent', 'skill'].includes(component.componentType) || fs.existsSync(path.join(componentRoot, 'method.json'))) {
       const methodErrors = checkComponentMethod(componentRoot);
       assert(methodErrors.length === 0, `${component.id} professional method is invalid: ${methodErrors.join('; ')}`);
     }

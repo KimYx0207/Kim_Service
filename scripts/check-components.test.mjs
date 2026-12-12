@@ -11,15 +11,15 @@ function temporaryRepository(t) {
   return root;
 }
 
-function addComponent(root, validationPath = 'tests/check.mjs') {
-  const componentRoot = path.join(root, 'tools', 'runner-test');
+function addComponent(root, validationPath = 'tests/check.mjs', kind = 'tool') {
+  const componentRoot = path.join(root, kind + 's', 'runner-test');
   fs.mkdirSync(path.dirname(path.join(componentRoot, validationPath)), { recursive: true });
   fs.writeFileSync(path.join(componentRoot, 'index.mjs'), 'export default true;\n');
   fs.writeFileSync(path.join(componentRoot, validationPath), 'process.exitCode = 0;\n');
   fs.writeFileSync(path.join(componentRoot, 'capability.json'), JSON.stringify({
     schemaVersion: 1,
     id: 'runner-test',
-    componentType: 'tool',
+    componentType: kind,
     componentVersion: '1.0.0',
     entrypoint: 'index.mjs',
     capabilities: [{
@@ -100,4 +100,13 @@ test('rejects validation extensions outside the allowlist before spawn', (t) => 
     /Unsupported validation file type \.sh/
   );
   assert.equal(spawned, false);
+});
+
+test('the component check requires publishable methods for skills and agents before running their scripts', t => {
+  for (const kind of ['skill', 'agent']) {
+    const root = temporaryRepository(t);
+    addComponent(root, 'tests/check.mjs', kind);
+    assert.throws(() => runComponentChecks(root, { log: () => {}, spawn: () => assert.fail('must not spawn') }),
+      /runner-test professional method is invalid: .*require method.json/);
+  }
 });

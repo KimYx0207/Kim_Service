@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "roleId": "a-share-review",
+  "protocol": "host-bound-task-method-v1",
+  "runtimeStatus": "needs_probe",
+  "automaticInvocation": false,
+  "coordinationOwner": "caller",
+  "finalAcceptance": "caller_only",
+  "steps": [
+    "按最近一次完整收盘记录整理日期、标的、指标、单位和计算口径。",
+    "检查不同来源的上游关系，逐项对账并列出待核原因。",
+    "对照正反证据和待观察条件，生成新看板并与输入逐行复核。"
+  ],
+  "acceptance": [
+    "看板可离线打开，保留全部日期和各来源的原始值。",
+    "已核对和待核对数量之和等于输入记录数，分歧项不展示判断。"
+  ],
+  "knowledgeAssets": [
+    {
+      "id": "review-procedure",
+      "path": "SKILL.md",
+      "appliesTo": [
+        "always"
+      ],
+      "sourceRefs": [
+        "original-workflow",
+        "local-checks"
+      ]
+    }
+  ],
+  "expertise": {
+    "schemaVersion": 1,
+    "domain": "A 股收盘资料的跨来源复核与多期研究记录",
+    "scope": [
+      "基于本地授权资料核对收盘观察值。",
+      "整理正反证据、后续条件和待核事项。"
+    ],
+    "knowledgeAssetIds": [
+      "review-procedure"
+    ],
+    "diagnosticSequence": [
+      {
+        "id": "comparability",
+        "question": "数据是否来自同一完整交易日、同一对象和同一计算口径？",
+        "evidenceRequired": [
+          "样本清单与计算方式",
+          "交易日期、原始观测值与单位"
+        ],
+        "whenMissing": "保留差异并标为待核，不猜测或换算缺失值。"
+      },
+      {
+        "id": "independence",
+        "question": "两份资料是否只是同一上游数据的不同转载？",
+        "evidenceRequired": [
+          "数据提供方和上游来源说明"
+        ],
+        "whenMissing": "先查资料来源，无法确认时不要当作独立证据。"
+      },
+      {
+        "id": "balance",
+        "question": "哪些证据支持或反对判断，后续如何检验？",
+        "evidenceRequired": [
+          "反例、观察条件和未知项"
+        ],
+        "whenMissing": "指出缺口，不用数字一致代替判断成立。"
+      }
+    ],
+    "decisionRules": [
+      {
+        "id": "separate",
+        "when": "独立来源不足、口径不同或数值范围超过预定容差",
+        "action": "保留来源与差异，暂停展示该条判断。",
+        "avoid": "选择有利数值或事后调宽容差。"
+      },
+      {
+        "id": "document",
+        "when": "至少两份可比资料一致且有完整的正反依据",
+        "action": "写明适用范围和后续观察时间，在新文件中按日期排列。",
+        "avoid": "覆盖原始人工记录，或将样例作为真实交易依据。"
+      }
+    ],
+    "contractGuidance": [
+      {
+        "capabilityId": "a-share-review-deliver",
+        "inputGuidance": [
+          {
+            "field": "records",
+            "interpretation": "每条记录绑定一个日期、对象、指标和口径组合，列出各来源数值与研究判断。",
+            "onMissing": "请提供授权的本地记录，缺失观测值按样例填 null。"
+          }
+        ],
+        "outputChecks": [
+          {
+            "id": "dashboard-check",
+            "field": "dashboard",
+            "criterion": "新文件断网可读，按日期从新到旧显示，导航可达。",
+            "rejectWhen": "覆盖已有文件、依赖外部资源或缺少日期。",
+            "verificationMethod": "artifact_inspection",
+            "evidenceRequired": [
+              "实际输出 HTML 和输入日期列表"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "matches",
+            "field": "verified",
+            "criterion": "核对通过数与可比且全部差值在容差内的记录数一致。",
+            "rejectWhen": "重复来源、缺值或错期记录进入一致组。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "每个来源的观测值与容差"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "gaps",
+            "field": "unresolved",
+            "criterion": "每条未通过记录列明原因，待核数与通过数之和等于总数。",
+            "rejectWhen": "删除分歧项或将其列为已核实依据。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "输入记录总数和待核明细"
+            ],
+            "blocking": true
+          }
+        ]
+      }
+    ],
+    "reviewBoundary": {
+      "humanReviewTriggers": [
+        "资料上游关系不清晰或需要对外发送看板。"
+      ],
+      "prohibitedClaims": [
+        "程序已验证数据源真实独立。",
+        "样例证明投资收益或交易可行性。"
+      ]
+    },
+    "evaluation": {
+      "casesPath": "evals/professional-cases.json",
+      "professionalEffect": "not_evaluated",
+      "evidenceKind": "authored_examples"
+    }
+  }
+}
