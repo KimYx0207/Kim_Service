@@ -44,3 +44,11 @@ test('adoption includes directly related contradictions and their external sourc
 test('offline CLI produces traceable candidates without business writes',()=>{
  const child=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/run.mjs',import.meta.url)),'--input-json','-'],{input:JSON.stringify(example()),encoding:'utf8'});assert.equal(child.status,0,child.stderr);assert.equal(JSON.parse(child.stdout).claims.businessStatePersisted,false);
 });
+test('conflicting evidence must be addressable and customer IDs cannot be whitespace',()=>{
+ const input=example();
+ input.contradictions.push({...input.contradictions[0],reason:'another dispute'});
+ assert.throws(()=>run(input),/duplicate id/);
+ const missing=example();
+ missing.records[1].customerId='  ';
+ assert.throws(()=>run(missing),/customerId/);
+});

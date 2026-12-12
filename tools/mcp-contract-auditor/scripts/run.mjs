@@ -5,8 +5,10 @@ function inspectSchema(schema, isInput) {
   const stack = [schema]; let refs = 0, complex = false;
   while (stack.length) {
     const item = stack.pop(); if (!item || typeof item !== 'object') continue;
-    if (Object.hasOwn(item, '$ref') || Object.hasOwn(item, '$dynamicRef')) refs++;
-    if (['$ref','$dynamicRef','allOf','anyOf','oneOf','not','if','then','else','dependentSchemas'].some(key => Object.hasOwn(item,key))) complex = true;
+    for (const key of ['$ref', '$dynamicRef', '$recursiveRef']) {
+      if (Object.hasOwn(item, key)) refs++;
+    }
+    if (refs || ['allOf','anyOf','oneOf','not','if','then','else','dependentSchemas'].some(key => Object.hasOwn(item,key))) complex = true;
     // Schema maps contain property names, not schema keywords. Annotation values
     // (examples/default/const/enum) are instance data and must never be scanned.
     for (const key of ['properties','patternProperties','$defs','definitions','dependentSchemas']) {
@@ -25,7 +27,10 @@ function inspectSchema(schema, isInput) {
     // Older drafts allow schema dependencies alongside arrays of property names.
     if (item.dependencies && typeof item.dependencies === 'object') {
       for (const value of Object.values(item.dependencies)) {
-        if (value && typeof value === 'object' && !Array.isArray(value)) stack.push(value);
+        if (!Array.isArray(value)) {
+          complex = true;
+          stack.push(value);
+        }
       }
     }
   }

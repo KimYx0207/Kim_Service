@@ -42,7 +42,7 @@ function printHelp() {
     '',
     'Usage:',
     '  ' + npx + ' packs',
-    '  ' + npx + ' list [--pack <pack-id>] [--kind agent|skill] [--search <keyword>]',
+    '  ' + npx + ' list [--pack <pack-id>] [--kind agent|skill|hook|tool] [--search <keyword>]',
     '  ' + npx + ' info <pack-or-component-id>',
     '  ' + npx + ' install <pack-or-component...> [--target ' + SUPPORTED_TARGETS.join('|') + '] [--scope project|global] [--featured] [--dir <path>] [--dry-run] [--force]',
     '',
@@ -140,7 +140,13 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
     }
     const comp = components.find(item => item.id === id);
     if (!comp) throw new Error(`Unknown pack or component: ${id}`);
-    console.log(JSON.stringify(comp, null, 2));
+    const workflows = capabilities.filter(item => item.componentId === id).map(item => ({
+      id: item.id, summary: item.summary, entrypoint: item.componentPath + '/' + item.entrypoint,
+      useWhen: item.useWhen, doNotUseWhen: item.doNotUseWhen,
+      requiredInputs: item.input.required ?? [], outputs: Object.keys(item.output.properties ?? {}),
+      humanGate: item.humanGate, permissions: item.permissions, sideEffects: item.sideEffects
+    }));
+    console.log(JSON.stringify({ ...comp, workflows }, null, 2));
     return 0;
   }
 

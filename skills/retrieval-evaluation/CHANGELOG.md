@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-12
+
+- Score multiple rankings against frozen labels and distinguish missing responses, empty results and unlabeled queries. Compare recall only on paired queries.
+
 ## 0.2.0
 
 - Bind current project value/stage and decision-relevant research to professional delivery.

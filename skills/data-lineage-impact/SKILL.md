@@ -12,10 +12,12 @@ description: 核对字段血缘、变更影响范围、证据完整性与回归�
 读取[专业方法](references/professional-method.md)与[交付模板](references/delivery-template.md)，按 `method.json` 顺序处理实际材料。
 
 ```sh
-node skills/data-lineage-impact/scripts/run.mjs --input-json - < skills/data-lineage-impact/examples/input.json
+node scripts/run.mjs --example
 ```
 
-该示例是合成数据。替换输入时保持单位、身份和版本一致。脚本从 stdin 读取 JSON，stdout 返回一个带输入/规则哈希的回执；没有网络、付费模型调用或业务写入。脚本输出需配合领域说明，不能当成全部专业判断。完整机器结构见 `capability.json`，示例期望和反例见[案例](evals/professional-cases.json)。
+在技能目录运行上面的合成样例。检查影响路径、缺失的证据和回归负责人。遇到 `needs_review` 时，先核实未覆盖的依赖。
+
+使用自己的数据时，按[示例](examples/input.json)准备 JSON，用 `node scripts/run.mjs --input-json -` 从标准输入读取。输出包含输入和规则摘要，仍需按实际资料复核结论。完整机器结构见 `capability.json`，示例期望和反例见[案例](evals/professional-cases.json)。
 
 ## 工作顺序
 

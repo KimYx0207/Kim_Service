@@ -1,10 +1,10 @@
 # MCP连接契约审计
 
-在替换或更新MCP服务前，对两份工具清单做有范围的差异审计，提醒新增能力、接口漂移和行为注解变化；不连接真实服务。
+替换或更新 MCP 服务前，比较两份工具清单中的新增能力、接口差异和行为注解变化。审计过程不连接真实服务。
 
 ## 使用
 
-读取[专业方法](references/professional-method.md)与[交付模板](references/delivery-template.md)，按 `method.json` 顺序处理实际材料。
+在工具目录运行 `node scripts/run.mjs --example` 即可离线试跑。先查看需要人工复核的接口和引用，再读取[专业方法](references/professional-method.md)与[交付模板](references/delivery-template.md)。在源码根目录使用支持输入重定向的终端时，也可以用下面的命令。
 
 ```sh
 node tools/mcp-contract-auditor/scripts/run.mjs --input-json - < tools/mcp-contract-auditor/examples/input.json
@@ -25,6 +25,8 @@ node tools/mcp-contract-auditor/scripts/run.mjs --input-json - < tools/mcp-contr
 按区分大小写的工具名比较所有声明字段及canonical哈希；分页不全时只给possibleAdded/possibleRemoved。added/removed仅为所给完整快照的可见工具差异；同服务、账号/租户和授权范围的采集记录由调用方核对，不同视角不能推导版本升级或服务删除能力。schema组合/$ref不能被误判为协议违规，行为注解不能成为授权来源。
 
 身份/协议变化、增删/差异、未批准工具、部分分页或需进一步检查的schema/注解都会返回needs_review；completed仅表示当前比较没有这些变化，不是已连接或已授权。
+
+若回执为 `needs_review`，先看 `schemaReviews` 中对应工具的 `reviewReasons`。其中 `referenceCount` 合计输入和输出定义里声明的 `$ref`、`$dynamicRef` 和 `$recursiveRef` 数量，同一位置出现两个关键词就记两次。只统计声明，不加载引用目标。遇到旧版 `dependencies` 内的条件定义，也需核对触发条件和必填参数。
 
 ## 范围
 

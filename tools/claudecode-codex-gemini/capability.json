@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "claudecode-codex-gemini",
   "componentType": "tool",
-  "componentVersion": "1.0.0-kim-service.1",
+  "componentVersion": "1.0.0-kim-service.2",
   "entrypoint": "cli.mjs",
   "capabilities": [
     {

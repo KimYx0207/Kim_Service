@@ -104,4 +104,4 @@ export const run = createHelper(import.meta.url, 'evidence-pack', (input, policy
       nextSelectionOffset: remaining.length && citations.length ? selectionOffset + citations.length : null },
     extraction: { performed: false, inputFormat: 'supplied_utf8_text', pageNumbers: 'supplied_only' },
     handoff: { savePackAs: 'evidence-pack.json', nextOperation: remaining.length ? citations.length ? 'read' : 'increase_context_budget' : null, adopted: 'not_decided' } } };
-}, { input: '../schemas/core-input.schema.json', output: '../schemas/core-output.schema.json' });
+}, { input: '../schemas/core-input.schema.json', output: '../schemas/core-output.schema.json', example: '../examples/core-input.json' });

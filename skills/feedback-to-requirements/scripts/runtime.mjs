@@ -79,9 +79,26 @@ export function createHelper(metaUrl, id, operation, schemas = {}) {
   };
   if (process.argv[1] && pathToFileURL(process.argv[1]).href === metaUrl) {
     try {
-      requireValue(process.argv.length === 4 && process.argv[2] === '--input-json' && process.argv[3] === '-', 'Usage: node scripts/run.mjs --input-json - < request.json');
-      const chunks = []; let size = 0; let received;
-      do { const chunk = Buffer.alloc(65536); received = fs.readSync(0, chunk, 0, chunk.length, null); if (received) { size += received; requireValue(size <= policy.maxInputBytes, 'Input exceeds configured byte budget'); chunks.push(chunk.subarray(0, received)); } } while (received);
+      const example = schemas.example !== false && process.argv.length === 3 && process.argv[2] === '--example';
+      const stdin = process.argv.length === 4 && process.argv[2] === '--input-json' && process.argv[3] === '-';
+      requireValue(example || stdin, schemas.example === false
+        ? 'Usage: node scripts/files.mjs --input-json - < request.json'
+        : 'Usage: node scripts/run.mjs --example OR --input-json - < request.json');
+      const source = example ? fs.openSync(new URL(schemas.example ?? '../examples/input.json', metaUrl), 'r') : 0;
+      const chunks = [];
+      try {
+        let size = 0;
+        while (true) {
+          const chunk = Buffer.alloc(65536);
+          const received = fs.readSync(source, chunk, 0, chunk.length, null);
+          if (!received) break;
+          size += received;
+          requireValue(size <= policy.maxInputBytes, 'Input exceeds configured byte budget');
+          chunks.push(chunk.subarray(0, received));
+        }
+      } finally {
+        if (example) fs.closeSync(source);
+      }
       const input = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
       process.stdout.write(JSON.stringify(run(input)) + '\n');
     } catch (error) { process.stderr.write(JSON.stringify({ protocol: 'kim-service-helper-v1', status: 'invalid_input', error: error.message }) + '\n'); process.exitCode = 1; }

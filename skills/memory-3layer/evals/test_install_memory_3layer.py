@@ -12,7 +12,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from typing import Iterator
 from unittest import mock
 
 
@@ -54,16 +56,27 @@ def managed_handlers(config: dict, platform: str) -> list[dict]:
     return result
 
 
+@contextmanager
+def temporary_environment(**updates: str) -> Iterator[None]:
+    # Restoring the entire process environment drops unrelated empty values on Windows.
+    previous = {name: os.environ.get(name) for name in updates}
+    try:
+        os.environ.update(updates)
+        yield
+    finally:
+        for name, value in previous.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
 class InstallerContractTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = tempfile.TemporaryDirectory(prefix="memory-3layer-install-")
-        self.project = Path(self.temp.name)
-        self.env = mock.patch.dict(os.environ, {"MEMORY_DIR": ""})
-        self.env.start()
-
-    def tearDown(self) -> None:
-        self.env.stop()
-        self.temp.cleanup()
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.project = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="memory-3layer-install-")))
+        stack.enter_context(temporary_environment(MEMORY_DIR=""))
 
     def test_auto_detection_has_explicit_manual_fallback(self) -> None:
         self.assertEqual(resolve_platform("auto", lambda name: None), "manual")
@@ -211,8 +224,8 @@ class InstallerContractTests(unittest.TestCase):
     def test_non_git_launcher_falls_back_to_ancestor_scan(self) -> None:
         for platform in ("claude", "codex"):
             for configured in ("", ".project-memory"):
-                with self.subTest(platform=platform, memory_dir=configured), mock.patch.dict(
-                    os.environ, {"MEMORY_DIR": configured, "PYTHONDONTWRITEBYTECODE": "1"}
+                with self.subTest(platform=platform, memory_dir=configured), temporary_environment(
+                    MEMORY_DIR=configured, PYTHONDONTWRITEBYTECODE="1"
                 ):
                     project = self.project / f"非Git项目 {platform} {configured or 'default'}"
                     project.mkdir()

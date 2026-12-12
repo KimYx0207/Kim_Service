@@ -15,6 +15,14 @@ description: 财务情景与压力分析（financial scenarios cash runway sensi
 
 缺少非关键资料时，先给明确假设下的草案或局部结果；资料补齐后只重验受影响部分。授权已覆盖的可逆工作继续，不重复确认。
 
+## 离线复算
+
+在技能目录运行 `node scripts/run.mjs --example`。复制[样例](examples/input.json)并替换为自己的数据，运行 `node scripts/run.mjs my-input.json`。结果输出到终端，原文件保持不变。
+
+只在输入顶层设置所有情景共用的币种 `currency`、期初余额 `openingMinor` 和最低余额 `reserveMinor`。金额填最小货币单位的整数，支出为负。按日期从早到晚填写 `events`，同日保持真实收付顺序。没有余额要求时明确填 0。每个情景的 `id` 必须唯一。
+
+两种样例的期末余额都是 6000 元。延迟回款时，6 月 5 日余额降到 −2000 元，距离最低余额 1000 元还差 3000 元。看 `firstShortfall` 定位首次缺口，看 `requiredTopUpMinor` 确认期间最大缺口。脚本不自行补齐缺失的收付款。
+
 ## 执行
 
 1. 统一现金口径、币种和时间粒度，区分实付与预计。

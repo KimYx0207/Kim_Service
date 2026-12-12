@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - 2026-12-12
+
+- Limit installer test cleanup to touched variables so empty Windows Git configuration values survive the full suite.
+
 ## 1.2.0 - 2026-11-12
 
 - Stop inferring clients from model names; bind supported adapters explicitly and report optional model provenance independently. Unknown clients retain manual-core and unverified-runtime boundaries.

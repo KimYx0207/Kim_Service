@@ -35,6 +35,22 @@ npx github:KimYx0207/Kim_Service info financial-modeler
 
 Preview writes with `--dry-run`. Identical files are skipped. Any differing file stops the whole selection before writing. Back up local edits before deliberately replacing listed files with `--force`.
 
+## Inspect a skill and try its sample
+
+Use Node.js 20 or later in the source directory. The first two commands list skills and show the inputs, outputs, scope and approval requirements for each workflow. The examples run on synthetic data without network calls, models or business writes.
+
+```sh
+node bin/kim-service.mjs list --kind skill
+node bin/kim-service.mjs info retrieval-evaluation
+node skills/retrieval-evaluation/scripts/run.mjs --example
+node skills/financial-scenario-modeling/scripts/run.mjs --example
+node tools/mcp-contract-auditor/scripts/run.mjs --example
+```
+
+The retrieval candidate misses the tracking query and loses recall on refunds. Both cash scenarios close at CNY 6,000, but the delayed payment leaves a temporary CNY 3,000 gap against the cash reserve. Edit a copy of the [retrieval](skills/retrieval-evaluation/examples/input.json) or [cash](skills/financial-scenario-modeling/examples/input.json) sample and replace `--example` with its path to recalculate.
+
+After installation, run `node scripts/run.mjs --example` inside a supported skill directory. Look for this option in `SKILL.md` for evaluation, evidence packs, customer cases, feedback, lineage, incidents, inventory, tender review, visual explanations and the two calculators above.
+
 ## Try an offline A-share review
 
 From the source root with Node.js 20 or later, run the command below. Open `review.html` to compare sources, disagreements, supporting and opposing evidence, and open questions by date.

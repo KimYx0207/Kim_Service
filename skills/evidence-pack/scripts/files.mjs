@@ -82,4 +82,4 @@ export const run = createHelper(import.meta.url, 'evidence-pack', (input, policy
   assert(bytes(JSON.stringify(response)+'\n') <= policy.maxFileResponseBytes, 'Response exceeds configured file-interface budget; reduce indexPageSize/contextBudgetBytes');
   if (input.operation === 'build') writeNew(packFile, packText);
   return {result};
-});
+}, { example: false });

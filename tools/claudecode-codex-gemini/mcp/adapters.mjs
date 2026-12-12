@@ -1,7 +1,10 @@
+import { createRequire } from 'node:module';
 import {
-  assertOnlyKeys, assertPlainObject, boundedTimeout, optionalModel,
+  LIMITS, assertOnlyKeys, assertPlainObject, boundedTimeout, optionalModel,
   requirePrompt, resolveContainedCwd, runCli, sanitizeEnvironment
 } from './runtime.mjs';
+
+const { version } = createRequire(import.meta.url)('../package.json');
 
 function textResult(text, metadata = {}) {
   return { content: [{ type: 'text', text }], metadata };
@@ -23,18 +26,18 @@ function runtimeOptions(args, fallbackTimeout, engine) {
 
 export function createCodexAdapter({ runner = runCli, workspaceRoot, defaultTimeoutMs = 300000 } = {}) {
   return {
-    serverInfo: { name: 'kim-service-codex-mcp', version: '1.0.0' },
+    serverInfo: { name: 'kim-service-codex-mcp', version },
     tool: {
       name: 'codex',
       description: 'Invoke the local Codex CLI inside a realpath-contained workspace. Defaults to read-only.',
       inputSchema: {
         type: 'object', additionalProperties: false, required: ['prompt'],
         properties: {
-          prompt: { type: 'string', minLength: 1, maxLength: 131072 },
+          prompt: { type: 'string', minLength: 1, maxLength: LIMITS.promptChars },
           cwd: { type: 'string' },
           model: { type: 'string' },
           sandbox: { enum: ['read-only', 'workspace-write'] },
-          timeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+          timeoutMs: { type: 'integer', minimum: LIMITS.minTimeoutMs, maximum: LIMITS.maxTimeoutMs },
           forwardProxy: { type: 'boolean', default: false }
         }
       }
@@ -79,19 +82,19 @@ function parseGeminiOutput(stdout) {
 
 export function createGeminiAdapter({ runner = runCli, workspaceRoot, defaultTimeoutMs = 300000 } = {}) {
   return {
-    serverInfo: { name: 'kim-service-gemini-mcp', version: '1.0.0' },
+    serverInfo: { name: 'kim-service-gemini-mcp', version },
     tool: {
       name: 'gemini',
       description: 'Invoke the local Gemini CLI inside a realpath-contained workspace without automatic approval mode.',
       inputSchema: {
         type: 'object', additionalProperties: false, required: ['prompt'],
         properties: {
-          prompt: { type: 'string', minLength: 1, maxLength: 131072 },
+          prompt: { type: 'string', minLength: 1, maxLength: LIMITS.promptChars },
           cwd: { type: 'string' },
           model: { type: 'string' },
           sandbox: { type: 'boolean', default: true },
           sessionId: { type: 'string', maxLength: 256 },
-          timeoutMs: { type: 'integer', minimum: 1000, maximum: 600000 },
+          timeoutMs: { type: 'integer', minimum: LIMITS.minTimeoutMs, maximum: LIMITS.maxTimeoutMs },
           forwardProxy: { type: 'boolean', default: false }
         }
       }

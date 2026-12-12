@@ -1,0 +1,28 @@
+{
+  "k": 3,
+  "queries": [
+    { "id": "refund", "relevantIds": ["terms", "refund-steps"] },
+    { "id": "invoice", "relevantIds": ["invoice-steps"] },
+    { "id": "overseas", "relevantIds": [] },
+    { "id": "tracking", "relevantIds": ["tracking-page"] }
+  ],
+  "runs": [
+    {
+      "id": "baseline",
+      "results": [
+        { "queryId": "refund", "retrievedIds": ["terms", "refund-steps"] },
+        { "queryId": "invoice", "retrievedIds": [] },
+        { "queryId": "overseas", "retrievedIds": [] },
+        { "queryId": "tracking", "retrievedIds": ["tracking-page"] }
+      ]
+    },
+    {
+      "id": "candidate",
+      "results": [
+        { "queryId": "refund", "retrievedIds": ["terms", "terms", "shipping"] },
+        { "queryId": "invoice", "retrievedIds": ["invoice-steps"] },
+        { "queryId": "overseas", "retrievedIds": ["terms"] }
+      ]
+    }
+  ]
+}

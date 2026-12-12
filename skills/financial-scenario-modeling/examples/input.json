@@ -1,0 +1,21 @@
+{
+  "currency": "CNY",
+  "openingMinor": 1000000,
+  "reserveMinor": 100000,
+  "scenarios": [
+    {
+      "id": "on-time",
+      "events": [
+        { "at": "2026-06-03", "amountMinor": 800000, "label": "收到货款" },
+        { "at": "2026-06-05", "amountMinor": -1200000, "label": "支付供应商" }
+      ]
+    },
+    {
+      "id": "late",
+      "events": [
+        { "at": "2026-06-05", "amountMinor": -1200000, "label": "支付供应商" },
+        { "at": "2026-06-10", "amountMinor": 800000, "label": "收到货款" }
+      ]
+    }
+  ]
+}

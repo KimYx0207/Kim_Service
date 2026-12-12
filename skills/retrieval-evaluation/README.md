@@ -6,6 +6,8 @@
 
 让当前宿主读取 `SKILL.md`，带上本次任务资料；完整方法与案例随目录提供。
 
+在本目录运行 `node scripts/run.mjs --example` 试算合成数据。查看 [输入样例](examples/input.json) 和 [计算口径](SKILL.md#离线复算)，再运行 `node scripts/run.mjs my-input.json` 复算自己的数据。
+
 ## 你会得到
 
 - `metrics`：召回与排序指标。

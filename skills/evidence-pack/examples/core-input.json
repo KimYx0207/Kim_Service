@@ -1,0 +1,12 @@
+{
+  "context": { "organizationId": "example-company", "workId": "work-onboarding", "revision": "r1" },
+  "operation": "build",
+  "sources": [
+    {
+      "id": "brief",
+      "title": "入驻资料示例",
+      "revision": "v1",
+      "text": "# 入驻流程\n提交材料后保留回执。\n## 待确认\n核对补充资料的截止日期。"
+    }
+  ]
+}

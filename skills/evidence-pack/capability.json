@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "evidence-pack",
   "componentType": "skill",
-  "componentVersion": "0.1.1",
+  "componentVersion": "0.2.0",
   "entrypoint": "SKILL.md",
   "capabilities": [
     {

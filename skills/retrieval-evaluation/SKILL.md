@@ -15,6 +15,16 @@ description: 检索质量评估（retrieval evaluation RAG recall precision MRR�
 
 缺少非关键资料时，先给明确假设下的草案或局部结果；资料补齐后只重验受影响部分。授权已覆盖的可逆工作继续，不重复确认。
 
+## 离线复算
+
+在技能目录运行 `node scripts/run.mjs --example`。复制[样例](examples/input.json)并替换为自己的数据，运行 `node scripts/run.mjs my-input.json`。结果输出到终端，原文件保持不变。
+
+固定题目 `queries` 和每题的相关文档 `relevantIds`，各版本按 `queryId` 提供有序的 `retrievedIds`。第一个版本作基准。文档编号的数字和字符串类型要一致。`k` 是每题检查的前几条，重复文档占位但只命中一次。
+
+没有返回记录是 `missing`，已运行且返回空列表在有标注时按零分计，没有标注是 `unlabeled`。`complete` 只说明是否收齐记录。先看 `metrics` 的参与和排除题数，再看 `comparisons`。
+
+只有双方都能评分的题参与差值计算。`regressions` 列出召回率下降的题，`rankRegressions` 列出第一个相关文档排名变差的题，`missing` 列出候选缺失的题。样例中退款题召回下降，物流题缺失。
+
 ## 执行
 
 1. 固定问题、语料、权限范围和相关性定义，检查重复或泄漏标签。

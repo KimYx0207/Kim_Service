@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createCodexAdapter, createGeminiAdapter } from '../mcp/adapters.mjs';
-import { handleRequest, resolveCliLaunch, runCli, sanitizeEnvironment, terminateProcessTree } from '../mcp/runtime.mjs';
+import { handleRequest, LIMITS, resolveCliLaunch, runCli, runStdioServer, sanitizeEnvironment, terminateProcessTree } from '../mcp/runtime.mjs';
 
 async function workspace() {
   const root = await mkdtemp(path.join(tmpdir(), 'kim-ccg-mcp-'));
@@ -191,6 +191,94 @@ test('JSON-RPC handler supports initialize, list, call, and bounded validation e
   assert.equal(called.result.content[0].text, 'done');
   const invalid = await handleRequest(adapter, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'codex', arguments: { prompt: '' } } });
   assert.equal(invalid.error.code, -32602);
+});
+
+test('both bridges advertise the installed version and runtime limits', async () => {
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  const { componentVersion } = JSON.parse(await readFile(new URL('../capability.json', import.meta.url)));
+  assert.equal(version, componentVersion);
+  for (const adapter of [createCodexAdapter(), createGeminiAdapter()]) {
+    assert.equal(adapter.serverInfo.version, version);
+    const { prompt, timeoutMs } = adapter.tool.inputSchema.properties;
+    assert.equal(prompt.maxLength, LIMITS.promptChars);
+    assert.equal(timeoutMs.minimum, LIMITS.minTimeoutMs);
+    assert.equal(timeoutMs.maximum, LIMITS.maxTimeoutMs);
+  }
+});
+
+test('both bridges reject invalid cwd values and files before starting a CLI', async () => {
+  const workspaceRoot = fileURLToPath(new URL('../', import.meta.url));
+  let calls = 0;
+  const runner = async () => { calls++; return { stdout: '', stderr: '' }; };
+  for (const createAdapter of [createCodexAdapter, createGeminiAdapter]) {
+    const adapter = createAdapter({ runner, workspaceRoot });
+    for (const cwd of [null, 0, false, 'package.json']) {
+      const response = await handleRequest(adapter, {
+        jsonrpc: '2.0', id: 1, method: 'tools/call',
+        params: { name: adapter.tool.name, arguments: { prompt: 'demo', cwd } }
+      });
+      assert.equal(response.error?.code, -32602);
+      assert.match(response.error.message, /cwd/);
+    }
+  }
+  assert.equal(calls, 0);
+});
+
+test('notifications and invalid request IDs cannot launch a CLI, while ID zero is usable', async () => {
+  let calls = 0;
+  const adapter = { tool: { name: 'demo' }, call: async () => { calls++; return { content: [] }; } };
+  const request = { jsonrpc: '2.0', method: 'tools/call', params: { name: 'demo' } };
+  assert.equal(await handleRequest(adapter, request), null);
+  assert.equal(await handleRequest(adapter, { jsonrpc: '2.0', method: 'notifications/cancelled' }), null);
+  for (const id of [null, false, {}, [], 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const response = await handleRequest(adapter, { ...request, id });
+    assert.equal(response.id, null);
+    assert.equal(response.error.code, -32600);
+  }
+  assert.equal(calls, 0);
+  assert.equal((await handleRequest(adapter, { ...request, id: 0 })).id, 0);
+  assert.equal(calls, 1);
+});
+
+function bridge(adapter) {
+  const input = new EventEmitter();
+  const replies = [];
+  const server = runStdioServer(adapter, { input, output: { write: line => replies.push(JSON.parse(line)) } });
+  return { input, replies, server };
+}
+
+test('a busy bridge answers ping, ignores notifications and returns the rejected call ID', async () => {
+  let resume;
+  const pending = new Promise(resolve => { resume = resolve; });
+  const { input, replies, server } = bridge({ tool: { name: 'demo' }, call: () => pending });
+  const request = { jsonrpc: '2.0', method: 'tools/call', params: { name: 'demo' } };
+  const messages = [
+    ...Array.from({ length: LIMITS.queueDepth }, (_, id) => ({ ...request, id })),
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 'alive', method: 'ping' },
+    { ...request, id: 'busy' }
+  ];
+  input.emit('data', Buffer.from(messages.map(message => JSON.stringify(message)).join('\n') + '\n'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(replies.map(r => r.id).sort(), ['alive', 'busy']);
+  assert.deepEqual(replies.find(r => r.id === 'alive').result, {});
+  assert.equal(replies.find(r => r.id === 'busy').error.code, -32000);
+  resume({ content: [] });
+  await server.done();
+  assert.deepEqual(replies.slice(2).map(r => r.id), Array.from({ length: LIMITS.queueDepth }, (_, id) => id));
+});
+
+test('an oversized final frame after a complete line is never passed to the adapter', async () => {
+  let calls = 0;
+  const { input, replies, server } = bridge({ tool: { name: 'demo' }, call: async () => { calls++; } });
+  input.destroy = () => {};
+  const tail = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'demo', arguments: { data: 'x'.repeat(LIMITS.frameBytes) } } };
+  input.emit('data', Buffer.from('\n' + JSON.stringify(tail)));
+  input.emit('end');
+  await server.done();
+  assert.equal(calls, 0);
+  assert.equal(replies.length, 1);
+  assert.equal(replies[0].error.code, -32001);
 });
 
 test('hardened MCP source has no shell true, yolo default, or user-profile context writes', async () => {

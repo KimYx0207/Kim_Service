@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2026-12-12
+
+- Count each reference keyword in the inspected input and output schemas, including legacy recursive references. Flag schema-valued dependencies for review even on unchanged tools.
+
 ## 0.1.1 - 2026-11-14
 
 - Traverse actual schema locations instead of keyword-shaped property names and instance annotations; preserve review of nested schema references and conditional forms.

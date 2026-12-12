@@ -35,6 +35,22 @@ npx github:KimYx0207/Kim_Service info financial-modeler
 
 安装前用 `--dry-run` 查看写入范围。已有文件内容相同会跳过，内容不同时整批停止。请先备份本地修改，确认要替换列出的文件时再加 `--force`。
 
+## 先看技能需要什么，再离线试跑
+
+在源码根目录使用 Node.js 20 或更新版本。第一条命令列出可用技能，第二条分别说明每种用法的适用范围、必需输入、输出和授权要求。后三条使用合成样例，不联网、不调用模型，也不写入业务数据。
+
+```sh
+node bin/kim-service.mjs list --kind skill
+node bin/kim-service.mjs info retrieval-evaluation
+node skills/retrieval-evaluation/scripts/run.mjs --example
+node skills/financial-scenario-modeling/scripts/run.mjs --example
+node tools/mcp-contract-auditor/scripts/run.mjs --example
+```
+
+检索样例里，候选版本遗漏了物流题，退款题的召回率也下降了。财务样例里，两种情景期末都有 6000 元，但晚回款的情景一度比最低余额少 3000 元。修改[检索样例](skills/retrieval-evaluation/examples/input.json)或[现金样例](skills/financial-scenario-modeling/examples/input.json)的副本，把对应命令的 `--example` 换成文件路径即可复算。
+
+安装单个技能后，在其目录运行 `node scripts/run.mjs --example`。支持此命令的技能会在 `SKILL.md` 标明用法，包括离线评测、证据包、客户事项、反馈转需求、数据血缘、故障复盘、库存补货、投标核对、可视化讲解，以及上面两项计算。
+
 ## 用两期样例试跑 A 股复盘
 
 在源码根目录运行以下命令，使用 Node.js 20 或更高版本。打开生成的 `review.html`，可以按日期核对来源、分歧、正反证据和待查问题。

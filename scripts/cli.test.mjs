@@ -4,9 +4,29 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { executeInstall, loadCatalogData, planInstall } from '../bin/kim-service.mjs';
+import { executeInstall, loadCatalogData, planInstall, runCli } from '../bin/kim-service.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+
+test('skill info exposes every supported workflow, its inputs and boundaries without loading a model', t => {
+  const { capabilities, components } = loadCatalogData();
+  const log = t.mock.method(console, 'log', () => {});
+  for (const skill of components.filter(item => item.kind === 'skill')) {
+    assert.equal(runCli(['info', skill.id, '--json']), 0);
+    const info = JSON.parse(log.mock.calls.at(-1).arguments[0]);
+    const tasks = capabilities.filter(item => item.componentId === skill.id);
+    assert.deepEqual(info.workflows.map(task => task.id), tasks.map(task => task.id));
+    for (const [i, task] of tasks.entries()) {
+      const view = info.workflows[i];
+      assert.deepEqual(view.requiredInputs, task.input.required ?? []);
+      assert.deepEqual(view.useWhen, task.useWhen);
+      assert.deepEqual(view.doNotUseWhen, task.doNotUseWhen);
+      assert.deepEqual(view.humanGate, task.humanGate);
+      assert.deepEqual(view.outputs, Object.keys(task.output.properties ?? {}));
+      assert.equal(view.entrypoint, skill.path + '/' + task.entrypoint);
+    }
+  }
+});
 
 function workspace(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kim-service-test-'));

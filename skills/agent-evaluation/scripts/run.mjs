@@ -2,12 +2,38 @@ import { createHelper, hash, equal, unique, requireValue as assert } from './run
 
 function pointer(value, path) {
   if (path === '') return { found: true, value };
-  assert(path.startsWith('/') && !/~(?:[^01]|$)/u.test(path), 'Invalid JSON pointer');
+  assert(path?.startsWith('/') && !/~(?:[^01]|$)/u.test(path), 'Invalid JSON pointer');
   for (const segment of path.slice(1).split('/').map(item => item.replaceAll('~1', '/').replaceAll('~0', '~'))) {
+    if (Array.isArray(value) && !/^(0|[1-9]\d*)$/.test(segment)) return { found: false };
     if (!value || typeof value !== 'object' || !Object.hasOwn(value, segment)) return { found: false };
     value = value[segment];
   }
   return { found: true, value };
+}
+
+// Compare supplied decimals before rounding the reported numeric total (0.1 + 0.2 at a 0.3 limit).
+function sumCosts(costs, limit = 0) {
+  const parts = [...costs, limit].map(value => {
+    const [digits, exponent = '0'] = String(value).split('e');
+    return { amount: BigInt(digits.replace('.', '')), power: Number(exponent) - (digits.split('.')[1]?.length ?? 0) };
+  });
+  const scale = Math.min(...parts.map(item => item.power));
+  const amounts = parts.map(item => item.amount * 10n ** BigInt(item.power - scale));
+  const cap = amounts.pop();
+  const sum = amounts.reduce((a, b) => a + b, 0n);
+  const digits = String(sum).padStart(1 - scale, '0');
+  const exact = scale < 0
+    ? (digits.slice(0, scale) + '.' + digits.slice(scale)).replace(/0+$/, '').replace(/\.$/, '')
+    : digits + '0'.repeat(scale);
+  const total = Number(exact);
+  assert(Number.isFinite(total), 'Measured cost total exceeds numeric range');
+  return { total, exact, overLimit: sum > cap };
+}
+
+function budgetStatus(limit, exceeded, complete) {
+  if (limit === undefined) return 'not_requested';
+  if (exceeded) return 'fail';
+  return complete ? 'pass' : 'unknown';
 }
 function assertion(output, item) {
   if (item.type === 'equals') return equal(output, item.value);
@@ -29,7 +55,7 @@ export const run = createHelper(import.meta.url, 'agent-evaluation', (input, pol
     assert(item.assertions.length <= policy.maxAssertionsPerCase, 'Assertion budget exceeded');
     for (const check of item.assertions) {
       assert(policy.assertionTypes.includes(check.type), 'Executable or unknown assertions are unsupported');
-      if (check.type === 'contains') assert(typeof check.value === 'string', 'contains requires a text value');
+      if (check.type === 'contains') assert(typeof check.value === 'string' && check.value.trim(), 'contains requires nonempty text');
       if (check.type === 'json_pointer_equals') pointer({}, check.path);
     }
   }
@@ -57,27 +83,35 @@ export const run = createHelper(import.meta.url, 'agent-evaluation', (input, pol
     const currency = input.budget?.currency;
     if (input.budget?.maxTotalCost !== undefined) assert(currency, 'A cost budget requires its currency');
     const observedCurrencies = new Set(caseRows.filter(row => row.cost !== null).map(row => row.currency));
-    const costs = caseRows.map(row => row.cost !== null && (!currency || row.currency === currency) ? row.cost : null);
-    const latency = caseRows.map(row => row.latencyMs);
-    const knownCosts = costs.filter(item => item !== null);
-    const knownLatencies = latency.filter(item => item !== null);
-    const budget = { cost: input.budget?.maxTotalCost === undefined ? 'not_requested' : costs.some(item => item === null) ? 'unknown' : knownCosts.reduce((a,b)=>a+b,0) <= input.budget.maxTotalCost ? 'pass' : 'fail',
-      latency: input.budget?.maxCaseLatencyMs === undefined ? 'not_requested' : latency.some(item => item === null) ? 'unknown' : Math.max(...knownLatencies) <= input.budget.maxCaseLatencyMs ? 'pass' : 'fail' };
+    const unit = currency ?? (observedCurrencies.size === 1 ? [...observedCurrencies][0] : null);
+    const knownCosts = caseRows.filter(row => row.cost !== null && row.currency === unit).map(row => row.cost);
+    const knownLatencies = caseRows.map(row => row.latencyMs).filter(value => value !== null);
+    const { maxTotalCost, maxCaseLatencyMs } = input.budget ?? {};
+    const costs = sumCosts(knownCosts, maxTotalCost);
+    const maxLatency = Math.max(...knownLatencies);
     const total = caseRows.length; const passed = caseRows.filter(item => item.status === 'passed').length;
+    const budget = {
+      cost: budgetStatus(maxTotalCost, costs.overLimit, knownCosts.length === total),
+      latency: budgetStatus(maxCaseLatencyMs, maxLatency > maxCaseLatencyMs, knownLatencies.length === total)
+    };
     const slices = [...new Set(caseRows.flatMap(item => item.tags))].sort().map(tag => { const selected = caseRows.filter(item => item.tags.includes(tag)); return { tag, passed: selected.filter(item => item.status === 'passed').length, total: selected.length }; });
     summaries.push({ runId: candidate.id, client: candidate.client, provider: candidate.provider, model: candidate.model,
       passed, failed: caseRows.filter(item => item.status === 'failed').length, missing: caseRows.filter(item => item.status === 'missing').length, total, passRate: passed / total,
-      criticalFailures, slices, measuredTotalCost: knownCosts.length === total && observedCurrencies.size === 1 ? knownCosts.reduce((a,b)=>a+b,0) : null,
-      measuredMaxLatencyMs: knownLatencies.length === total ? Math.max(...knownLatencies) : null,
-      currency: currency ?? (observedCurrencies.size === 1 ? [...observedCurrencies][0] : null), measurementProvenance: 'supplied_not_independently_observed', budget,
+      criticalFailures, slices, measuredTotalCost: knownCosts.length === total ? costs.total : null,
+      measuredTotalCostExact: knownCosts.length === total ? costs.exact : null,
+      measuredMaxLatencyMs: knownLatencies.length === total ? maxLatency : null,
+      currency: unit, measurementProvenance: 'supplied_not_independently_observed', budget,
       gate: criticalFailures.length || passed !== total || Object.values(budget).includes('fail') ? 'blocked' : Object.values(budget).includes('unknown') ? 'incomplete' : 'eligible_for_review' });
     rows.push(...caseRows);
   }
   const baseline = input.baselineRunId ?? input.runs[0].id;
   const base = summaries.find(item => item.runId === baseline); assert(base, 'Unknown baseline run');
-  const comparisons = summaries.filter(item => item !== base).map(item => ({ baselineRunId: baseline, candidateRunId: item.runId, passRateDelta: item.passRate - base.passRate,
-    regressions: dataset.cases.filter(testCase => rows.find(row => row.runId === baseline && row.caseId === testCase.id).status === 'passed' && rows.find(row => row.runId === item.runId && row.caseId === testCase.id).status !== 'passed').map(testCase => testCase.id),
-    candidateGate: item.gate }));
+  const baselinePasses = rows.filter(row => row.runId === baseline && row.status === 'passed');
+  const comparisons = summaries.filter(item => item !== base).map(item => {
+    const passed = new Set(rows.filter(row => row.runId === item.runId && row.status === 'passed').map(row => row.caseId));
+    return { baselineRunId: baseline, candidateRunId: item.runId, passRateDelta: item.passRate - base.passRate,
+      regressions: baselinePasses.filter(row => !passed.has(row.caseId)).map(row => row.caseId), candidateGate: item.gate };
+  });
   return { result: { datasetSha256, rows, summaries, comparisons,
     semanticQuality: 'not_evaluated', generalization: 'not_evaluated', providerExecutionObserved: false } };
 });

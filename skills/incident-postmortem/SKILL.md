@@ -12,10 +12,12 @@ description: 整理客户影响、故障时间线、系统促因和可验证改�
 读取[专业方法](references/professional-method.md)与[交付模板](references/delivery-template.md)，按 `method.json` 顺序处理实际材料。
 
 ```sh
-node skills/incident-postmortem/scripts/run.mjs --input-json - < skills/incident-postmortem/examples/input.json
+node scripts/run.mjs --example
 ```
 
-该示例是合成数据。替换输入时保持单位、身份和版本一致。脚本从 stdin 读取 JSON，stdout 返回一个带输入/规则哈希的回执；没有网络、付费模型调用或业务写入。脚本输出需配合领域说明，不能当成全部专业判断。完整机器结构见 `capability.json`，示例期望和反例见[案例](evals/professional-cases.json)。
+在技能目录运行上面的合成样例。核对故障时间线，区分修复动作已提出和已有验证证据。
+
+使用自己的数据时，按[示例](examples/input.json)准备 JSON，用 `node scripts/run.mjs --input-json -` 从标准输入读取。输出包含输入和规则摘要，仍需按实际资料复核结论。完整机器结构见 `capability.json`，示例期望和反例见[案例](evals/professional-cases.json)。
 
 ## 工作顺序
 

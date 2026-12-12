@@ -23,6 +23,12 @@ node mcp/gemini-server.mjs
 
 Set `KIM_CCG_WORKSPACE_ROOT` to an existing project root before starting a server when the host process starts elsewhere.
 
+### Checking a busy bridge
+
+Send `{"jsonrpc":"2.0","id":"health","method":"ping"}` on its own line. The bridge replies with an empty result and the same ID even while a CLI call is running. This checks the bridge only. It does not start a model or confirm CLI availability.
+
+Use a string or safe integer ID for every request. Messages without an ID are notifications and cannot launch tools. If a response reports `-32000`, the queue was full and that request was never started. Wait for a pending call to finish before retrying the rejected ID. For `-32602`, check the tool arguments and make sure `cwd` names a directory inside the declared workspace.
+
 ## Install Claude host assets
 
 Plan only (default, no writes):

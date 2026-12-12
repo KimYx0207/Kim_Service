@@ -20,6 +20,38 @@ test('dataset, input and output evidence mismatches reject independently',()=>{
  const y=example();y.runs[0].outputs[0].caseInputSha256='0'.repeat(64);assert.throws(()=>run(y),/case input/);
  const z=example();z.runs[0].outputs[0].outputSha256='0'.repeat(64);assert.throws(()=>run(z),/output hash/);
 });
+test('a known budget breach survives missing measurements without inventing totals',()=>{
+ const input=example();
+ input.budget={currency:'CNY',maxTotalCost:1,maxCaseLatencyMs:500};
+ input.runs[0].outputs[0].measurement={currency:'CNY',cost:2,latencyMs:800};
+ const summary=run(input).result.summaries[0];
+ assert.deepEqual(summary.budget,{cost:'fail',latency:'fail'});
+ assert.equal(summary.measuredTotalCost,null);
+ assert.equal(summary.measuredMaxLatencyMs,null);
+ assert.equal(summary.gate,'blocked');
+});
+test('a decimal cost exactly at budget passes, but a higher cost fails',()=>{
+ const input=example();
+ input.budget={currency:'CNY',maxTotalCost:0.3};
+ const candidate=input.runs[1];
+ candidate.outputs.forEach((output,i)=>{output.measurement={cost:[0.1,0.2,0][i],currency:'CNY'};});
+ const summary=run(input).result.summaries[1];
+ assert.equal(summary.measuredTotalCost,0.3);
+ assert.equal(summary.budget.cost,'pass');
+ candidate.outputs[2].measurement.cost=1e-18;
+ const over=run(input).result.summaries[1];
+ assert.equal(over.budget.cost,'fail');
+ assert.equal(over.measuredTotalCostExact,'0.300000000000000001');
+});
+test('JSON pointers cannot match JavaScript array properties and contains requires meaningful text',()=>{
+ const input=example();
+ const check=input.dataset.cases[0].assertions[0];
+ check.path='/length';check.value=1;
+ for(const item of input.runs){item.datasetSha256=hash(input.dataset);item.outputs[0].value=['a'];}
+ assert.equal(run(input).result.rows[0].checks[0].pass,false);
+ check.type='contains';check.value='';
+ assert.throws(()=>run(input),/contains/);
+});
 test('unknown code assertions, duplicate case IDs and cross-company output are rejected',()=>{
  const x=example();x.dataset.cases[0].assertions[0].type='javascript';assert.throws(()=>run(x),/unsupported/);
  const y=example();y.runs[0].outputs.push(y.runs[0].outputs[0]);assert.throws(()=>run(y),/duplicate/);

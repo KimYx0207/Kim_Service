@@ -4,9 +4,12 @@ export const run = createHelper(import.meta.url, 'feedback-to-requirements', (in
   assert(input.records.length <= policy.maxRecords && input.groups.length <= policy.maxGroups, 'Feedback/group budget exceeded');
   const records = unique(input.records, 'feedback'); const groups = unique(input.groups, 'groups');
   const members = unique(input.members, 'members'); unique(input.decisions ?? [], 'decisions', 'candidateId');
+  unique(input.contradictions ?? [], 'contradictions');
   const roots = new Map(); const lineages = new Map();
   for (const record of input.records) {
     assert(record.projectId === input.projectId, 'Feedback from another project cannot be merged');
+    assert(record.customerId === null || (record.customerId && record.customerId === record.customerId.trim()),
+      'Use a trimmed customerId or null for anonymous feedback: ' + record.id);
     const seen = new Set(); const lineage = [record.id]; let current = record;
     while (current.duplicateOf) {
       assert(!seen.has(current.id), 'Cyclic duplicate reference'); seen.add(current.id);

@@ -97,11 +97,12 @@ function isContained(root, candidate) {
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
 }
 
-export async function resolveContainedCwd(requested, workspaceRoot = process.env.KIM_CCG_WORKSPACE_ROOT || process.cwd()) {
+export async function resolveContainedCwd(requested = '.', workspaceRoot = process.env.KIM_CCG_WORKSPACE_ROOT || process.cwd()) {
+  if (typeof requested !== 'string') throw new TypeError('cwd must be a string');
   const root = await realpath(path.resolve(workspaceRoot));
-  const candidatePath = path.resolve(root, requested || '.');
-  const candidate = await realpath(candidatePath);
+  const candidate = await realpath(path.resolve(root, requested));
   if (!isContained(root, candidate)) throw new Error('cwd resolves outside KIM_CCG_WORKSPACE_ROOT');
+  if (!(await lstat(candidate)).isDirectory()) throw new TypeError('cwd must be a directory');
   return { root, cwd: candidate };
 }
 
@@ -295,11 +296,25 @@ function jsonRpcError(id, code, message) {
   return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
 }
 
-export async function handleRequest(adapter, request) {
-  if (!request || typeof request !== 'object' || Array.isArray(request) || request.jsonrpc !== '2.0') {
-    return jsonRpcError(request?.id, -32600, 'Invalid Request');
+function routeMessage(request, dispatch) {
+  if (!request || typeof request !== 'object' || Array.isArray(request) ||
+      request.jsonrpc !== '2.0' || typeof request.method !== 'string') {
+    return jsonRpcError(null, -32600, 'Invalid Request');
   }
-  if (request.method === 'notifications/initialized') return null;
+  // Notifications have no response channel and must never launch a CLI.
+  if (!Object.hasOwn(request, 'id')) return null;
+  if (typeof request.id !== 'string' && !Number.isSafeInteger(request.id)) {
+    return jsonRpcError(null, -32600, 'Invalid Request');
+  }
+  if (request.method === 'ping') return { jsonrpc: '2.0', id: request.id, result: {} };
+  return dispatch(request);
+}
+
+export async function handleRequest(adapter, request) {
+  return routeMessage(request, value => executeRequest(adapter, value));
+}
+
+async function executeRequest(adapter, request) {
   if (request.method === 'initialize') {
     return {
       jsonrpc: '2.0', id: request.id,
@@ -327,36 +342,36 @@ export function runStdioServer(adapter, { input = process.stdin, output = proces
   let chain = Promise.resolve();
   let stopped = false;
   const send = (message) => { if (message !== null) output.write(`${JSON.stringify(message)}\n`); };
-  const enqueue = (line) => {
-    if (++queued > LIMITS.queueDepth) {
-      queued--;
-      send(jsonRpcError(null, -32000, 'MCP request queue is full'));
-      return;
-    }
+  const enqueue = (request) => {
+    if (queued >= LIMITS.queueDepth) return jsonRpcError(request.id, -32000, 'MCP request queue is full');
+    queued++;
     chain = chain.then(async () => {
-      let request;
-      try { request = JSON.parse(line.toString('utf8')); }
-      catch { send(jsonRpcError(null, -32700, 'Parse error')); return; }
-      send(await handleRequest(adapter, request));
-    }).catch((error) => send(jsonRpcError(null, -32603, error.message))).finally(() => { queued--; });
+      send(await executeRequest(adapter, request));
+    }).catch((error) => send(jsonRpcError(request.id, -32603, error.message))).finally(() => { queued--; });
+    return null;
+  };
+  const receive = (line) => {
+    let request;
+    try { request = JSON.parse(line.toString('utf8')); }
+    catch { send(jsonRpcError(null, -32700, 'Parse error')); return; }
+    send(routeMessage(request, enqueue));
   };
   input.on('data', (chunk) => {
     if (stopped) return;
     buffer = Buffer.concat([buffer, chunk]);
-    if (buffer.length > LIMITS.frameBytes && !buffer.includes(0x0a)) {
-      stopped = true;
-      send(jsonRpcError(null, -32001, 'MCP frame exceeds 1 MiB'));
-      input.destroy();
-      return;
-    }
     let newline;
     while ((newline = buffer.indexOf(0x0a)) !== -1) {
       const line = buffer.subarray(0, newline);
       buffer = buffer.subarray(newline + 1);
       if (line.length > LIMITS.frameBytes) send(jsonRpcError(null, -32001, 'MCP frame exceeds 1 MiB'));
-      else if (line.length > 0) enqueue(line);
+      else if (line.length > 0) receive(line);
+    }
+    if (buffer.length > LIMITS.frameBytes) {
+      stopped = true;
+      send(jsonRpcError(null, -32001, 'MCP frame exceeds 1 MiB'));
+      input.destroy();
     }
   });
-  input.on('end', () => { if (buffer.length) enqueue(buffer); });
+  input.on('end', () => { if (!stopped && buffer.length) receive(buffer); });
   return { done: () => chain };
 }

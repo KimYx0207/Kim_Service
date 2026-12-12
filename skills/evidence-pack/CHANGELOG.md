@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-12
+
+- Run the bundled offline example with `node scripts/run.mjs --example` without shell redirection.
+- The preview uses a separate in-memory fixture. The file interface still requires explicit paths.
+
 ## 0.1.1
 
 - Exercise a real junction in the source path on Windows when creating a file symlink is denied. No change to runtime behavior.

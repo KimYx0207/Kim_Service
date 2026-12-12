@@ -1,6 +1,6 @@
 {
   "name": "@kim-service/claudecode-codex-gemini",
-  "version": "1.0.0-kim-service.1",
+  "version": "1.0.0-kim-service.2",
   "private": true,
   "type": "module",
   "description": "Hardened local MCP bridge and Claude host assets for Codex and Gemini CLIs",

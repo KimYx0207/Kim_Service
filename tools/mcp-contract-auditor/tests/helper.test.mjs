@@ -59,3 +59,34 @@ test('boolean input schema is retained for diagnosis but never certified as a va
   assert.equal(r.result.schemaReviews.find(v=>v.name==='lookup_customer').inputAssessment,'requires_schema_review');
  }
 });
+
+test('recursive references and schema dependencies require review even on unchanged tools', () => {
+  for (const nested of [{ properties: { tree: { $recursiveRef: '#' } } }, { dependencies: { name: { required: ['id'] } } }]) {
+    const x = example();
+    const tool = {
+      name: 'inspect_tree', inputSchema: { type: 'object', ...nested },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    };
+    x.previous.tools = [structuredClone(tool)];
+    x.current.tools = [tool];
+    x.approvedToolNames = [tool.name];
+    const r = run(x);
+    assert.equal(r.status, 'needs_review');
+    assert.equal(r.result.schemaReviews[0].inputAssessment, 'requires_schema_review');
+    assert.equal(r.result.schemaReviews[0].referenceCount, nested.properties ? 1 : 0);
+  }
+});
+
+test('count every declared reference keyword, excluding property names and instance data', () => {
+  const x = example();
+  const tool = x.current.tools[0];
+  tool.inputSchema = {
+    type: 'object',
+    properties: { $recursiveRef: { type: 'string' }, node: { $ref: '#/a', $dynamicRef: '#b' } },
+    default: { $recursiveRef: 'data' }
+  };
+  tool.outputSchema = { items: { $recursiveRef: '#' } };
+  const row = run(x).result.schemaReviews.find(v => v.name === tool.name);
+  assert.equal(row.referenceCount, 3);
+  assert.equal(row.outputAssessment, 'requires_schema_review');
+});
