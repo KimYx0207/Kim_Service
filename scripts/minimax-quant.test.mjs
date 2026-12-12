@@ -26,6 +26,8 @@ test('MiniMax Quant is a single directly usable skill with the full reference se
   assert.equal(draft.id, research.id);
   assert.ok(draft.request.includes(goal));
   assert.match(draft.request, /skills\/minimax-quant\/SKILL\.md/);
+  assert.match(draft.request, /skills\/minimax-quant\/README\.md/);
+  assert.doesNotMatch(draft.request, /（question）.*填写/);
   assert.match(run('use', 'a-share-review').request, /skills\/a-share-review\/SKILL\.md/);
   const method = readFileSync(new URL('../skills/minimax-quant/SKILL.md', import.meta.url), 'utf8');
   assert.match(method, /^name: minimax-quant$/m);
@@ -40,7 +42,8 @@ test('MiniMax Quant is a single directly usable skill with the full reference se
 
 test('a stated task can draft a request without knowing the skill ID', t => {
   const run = cli(t);
-  for (const goal of ['做一轮收盘复盘', '帮我做一轮A股收盘复盘', '更新 A 股看板', '模拟仓位', '板块强弱分组']) {
+  for (const goal of ['做一轮收盘复盘', '帮我做一轮A股收盘复盘', '更新 A 股看板', '模拟仓位', '板块强弱分组',
+    '帮我算仓位', '请帮我算仓位', '帮我做A股复盘', '请帮我做一轮 A 股收盘复盘。']) {
     const draft = run('use', '--goal', goal);
     assert.equal(draft.id, 'minimax-quant');
     assert.ok(draft.request.includes(goal));

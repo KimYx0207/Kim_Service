@@ -57,6 +57,7 @@ function printHelp() {
     '  ' + npx + ' info <pack-or-component-id>',
     '  ' + npx + ' preview <component-id> [--json]',
     '  ' + npx + ' use <skill-or-workflow-id> [--goal <text>] [--lang zh-CN|en] [--json]  (print a request for a cloned repository)',
+    '  ' + npx + ' use --goal <declared task phrase> [--lang zh-CN|en] [--json]  (draft only on a unique match)',
     '  ' + npx + ' verify-install <pack-or-component...> [--target <client>] [--dir <path>] [--scope project|global] [--featured] [--json]',
     '  ' + npx + ' install <pack-or-component...> [--target ' + SUPPORTED_TARGETS.join('|') + '] [--scope project|global] [--featured] [--dir <path>] [--dry-run] [--force]',
     '',
@@ -160,7 +161,9 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
   }
 
   if (command === 'use') {
-    if (positionals.length !== 2) throw new Error('Usage: kim-service use <skill-or-workflow-id>');
+    if (positionals.length > 2 || (!positionals[1] && !flags.goal)) {
+      throw new Error('Usage: kim-service use <skill-or-workflow-id> or kim-service use --goal <declared task phrase>');
+    }
     const result = skillRequest(capabilities, positionals[1], flags);
     console.log(flags.json ? JSON.stringify(result, null, 2) : result.request);
     return 0;

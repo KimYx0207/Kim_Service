@@ -30,9 +30,30 @@ export function describeComponent(component, capabilities, preview) {
   return { ...result, ...contents };
 }
 
+// Only whole phrases can replace an explicit selector. Substring matching
+// here would also accept negated requests and unrelated markets.
+function matchTaskPhrases(skills, goal) {
+  const key = text => text.normalize('NFKC').toLowerCase().replace(/\s+/gu, '')
+    .replace(/^(?:请)?(?:帮我|给我)?(?:做(?:一轮)?)?/u, '').replace(/[。.!?]$/u, '');
+  const query = key(goal);
+  if (!query) return [];
+  return skills.filter(task => {
+    if (task.id === query || task.componentId === query) return true;
+    if (task.summary.split(/[，。；、]/u).some(name => key(name) === query)) return true;
+    return task.useWhen.some(example => key(example) === query ||
+      [...example.matchAll(/「([^」]+)」/gu)].some(([, phrase]) => key(phrase) === query));
+  });
+}
+
 export function skillRequest(capabilities, selector, { lang, goal }) {
   const skills = capabilities.filter(item => item.componentType === 'skill');
-  const matches = skills.filter(item => item.componentId === selector);
+  const implicit = selector === undefined && Boolean(goal);
+  const matches = implicit
+    ? matchTaskPhrases(skills, goal)
+    : skills.filter(item => item.componentId === selector);
+  if (implicit && !matches.length) {
+    throw new Error('No matching skill. Run "kim-service list --kind skill --search <keyword>" and supply the workflow ID.');
+  }
   if (matches.length > 1) {
     throw new Error('Choose a skill workflow: ' + matches.map(item => item.id).join(', '));
   }
@@ -48,5 +69,7 @@ export function skillRequest(capabilities, selector, { lang, goal }) {
   if (browser.requestAttachments(task, { goal }).length) {
     throw new Error('Shorten --goal or use the workbench to include an attachment.');
   }
-  return { id: task.id, request: browser.buildRequest(task, { goal }) };
+  // Every installable skill ships its own README with host and script requirements.
+  const readme = task.componentPath + '/README.md';
+  return { id: task.id, request: browser.buildRequest({ ...task, readme }, { goal }) };
 }

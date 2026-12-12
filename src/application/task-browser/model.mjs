@@ -204,7 +204,10 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
       text('request.goal', { goal: goalFile ? fileReference(goalFile) : goal.trim() || text('request.goalPlaceholder') }), '',
       text('request.materials'), ...(materialsFile ? [fileReference(materialsFile), ''] : materials.trim() ? [materials.trim(), ''] : []),
       ...(attachments.length ? [text('request.readAttachments'), ''] : []),
-      ...inputs.map(field => `- ${fieldName(field)}${english ? ': ' : '：'}${text('request.requiredUnknown')}`),
+      ...inputs.map(field => {
+        const supplied = goal.trim() && inputs.length === 1 && field.key === 'question';
+        return `- ${fieldName(field)}${english ? ': ' : '：'}${text(supplied ? 'request.goalReference' : 'request.requiredUnknown')}`;
+      }),
       ...(inputs.length ? [] : [text('request.emptyMaterials')]), '',
       text('request.deliver'),
       ...(outputs.length ? outputs.map(field => `- ${field.description || field.label}${english ? ' (' : '（'}${field.key}${english ? ', ' : '，'}${text(field.required ? 'request.outputRequired' : 'request.outputOptional')}${english ? ')' : '）'}`) : [text('request.outputUnspecified')]),

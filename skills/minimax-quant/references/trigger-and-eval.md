@@ -1,5 +1,9 @@
 # 触发边界与评测协议
 
+> **Kim Service 宿主提示**
+> 运行前先看 [使用说明](../README.md)。只处理 A 股研究和模拟。遵守当前客户端的网络、文件与授权设置，原客户端的代理示例不适用于其他环境。需要本地预览时，在仅含本次交付物的目录使用 `python -m http.server --bind 127.0.0.1`，核验后关闭服务。
+> 先用 `python -B scripts/portfolio_check.py --input sizing.json` 复核共享额度和费用。逐项上限不能直接相加。原版回放说明的卖出示例有一处小数位偏差，以脚本的 `fees.stamp_tax_sell` 与逐笔费用计算为准。
+
 ## 1. 触发面（什么时候该用本技能）
 
 **用（正例）**
@@ -74,7 +78,7 @@ New-Item -ItemType Directory -Force -Path $EvalDir | Out-Null
 ```
 0.（仅 with-skill 组）先加载 minimax-quant 技能，按其中的流程完成任务。
   （仅 baseline 组）不要调用 skill 工具，不要读取
-  当前 minimax-quant 技能目录 下的任何文件，用你自己的方法做。
+  当前 minimax-quant 技能目录下的任何文件，用你自己的方法做。
 1. 任务：<真实任务>
 2. 把结论、关键数字、口径声明、边界声明完整写进 <输出文件路径>。
 ```
