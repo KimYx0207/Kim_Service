@@ -59,7 +59,7 @@ test('every catalogue agent/skill has a complete native loader and matching meth
     assert.equal(sha(Buffer.concat(parts)), method.sourceSha256);
     assert.ok(files.has(path.posix.normalize(`${base}/${method.capabilityContract}`)));
     for (const key of ['capabilityContractIndex', 'componentMethodIndex']) {
-      if (!method[key]) continue;
+      assert.ok(method[key], `${component.skill} is missing ${key}`);
       const indexPath = path.posix.normalize(`${base}/${method[key]}`);
       const assembled = Buffer.concat(resourceParts(files, indexPath).map((part) => files.get(part.file)));
       assert.deepEqual(assembled, files.get(indexPath.replace(/\.dsh-parts\/index\.json$/u, '')));

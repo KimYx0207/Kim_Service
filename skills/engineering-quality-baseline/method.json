@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "roleId": "engineering-quality-baseline",
+  "protocol": "host-bound-task-method-v1",
+  "runtimeStatus": "needs_probe",
+  "automaticInvocation": false,
+  "coordinationOwner": "caller",
+  "finalAcceptance": "caller_only",
+  "steps": [
+    "确认用户要保留的行为和允许的操作。只读评审只分析已有材料。",
+    "从真实入口跟到数据来源和结果接收方，核对变更位置、运行版本、已有实现和测试。",
+    "按实际风险选取工程检查方法。给出至少一个能区分正确行为和候选错误的具体场景，优先复用已有验证。",
+    "对照实际版本和独立依据交付发现、建议或获准的改动，列出未验证项和后续责任人。"
+  ],
+  "acceptance": [
+    "每项问题都能定位到受影响的行为和来源，建议保留项目约定与授权边界。",
+    "证据对应当前改动与实际验收目标。模拟、执行记录和待确认事项分别说明。"
+  ],
+  "knowledgeAssets": [
+    {
+      "id": "engineering-checks",
+      "path": "references/engineering-checks.md",
+      "appliesTo": ["always"],
+      "sourceRefs": ["package-method", "observable-behavior", "test-maintenance", "test-layers"]
+    }
+  ],
+  "expertise": {
+    "schemaVersion": 1,
+    "domain": "工程设计、代码和配置的质量评审",
+    "scope": [
+      "确认业务规则和数据由谁维护，定位用户可感知的错误。",
+      "选择能验证本次变更的检查，区分源码、构建、运行与发布证据。"
+    ],
+    "knowledgeAssetIds": ["engineering-checks"],
+    "diagnosticSequence": [
+      {
+        "id": "impact",
+        "question": "哪个入口、数据版本和使用者会受影响？",
+        "evidenceRequired": ["实际入口和改动位置", "读写链路或产物版本"],
+        "whenMissing": "先查当前项目资料，仍无法确认时标出影响范围未知的部分。"
+      },
+      {
+        "id": "authority",
+        "question": "预期结果由哪个独立来源确定，现有授权覆盖哪些动作？",
+        "evidenceRequired": ["项目规则和授权", "用户约定、批准版本或可复算样例"],
+        "whenMissing": "只评审有依据的部分，不推定获得写入或发布权限。"
+      },
+      {
+        "id": "counterexample",
+        "question": "错误的实现能否通过现有检查？",
+        "evidenceRequired": ["已有测试覆盖", "可观察的失败场景和对应预期"],
+        "whenMissing": "给出最小复现步骤，标明尚未执行。"
+      }
+    ],
+    "decisionRules": [
+      {
+        "id": "preserve-scope",
+        "when": "任务只允许审查或缺少执行条件",
+        "action": "提供定位依据、修复建议和复核步骤，保留未执行状态。",
+        "avoid": "修改项目、安装依赖或把建议写成已修复。"
+      },
+      {
+        "id": "independent-evidence",
+        "when": "结果与校验值可能由同一个错误来源生成",
+        "action": "对照独立批准值和实际内容，核对交付版本与使用位置。",
+        "avoid": "只比较由同一过程生成的文件和摘要就认定正确。"
+      },
+      {
+        "id": "targeted-checks",
+        "when": "已有检查不能识别一个实际失败场景",
+        "action": "在能观察该错误的最小层验证，涉及跨层行为时检查真实交接处。",
+        "avoid": "重复覆盖同一个内部细节，或把单元测试当成真实交互验收。"
+      }
+    ],
+    "contractGuidance": [
+      {
+        "capabilityId": "engineering-quality-method",
+        "inputGuidance": [
+          { "field": "scope", "interpretation": "待审对象、期望结果及授权范围。", "onMissing": "先定位项目与问题，无法确认时暂缓推断。" },
+          { "field": "constraints", "interpretation": "项目规则、版本和权威来源。", "onMissing": "查阅本地约定，注明缺失的依据。" },
+          { "field": "acceptanceCriteria", "interpretation": "要保持的行为和可观察的通过条件。", "onMissing": "从现有合同与样例提出可复核条件，明确假设。" },
+          { "field": "handoffContext", "interpretation": "相关产物、上游结论和责任范围。", "onMissing": "根据当前材料独立判断，保留交接缺口。" }
+        ],
+        "outputChecks": [
+          { "id": "locate-impact", "field": "findings", "criterion": "问题指向具体行为、影响和可定位的来源。", "rejectWhen": "仅根据文件名或岗位推定影响。", "verificationMethod": "source_check", "evidenceRequired": ["调用路径、相关改动或实际材料"], "blocking": true },
+          { "id": "bounded-delivery", "field": "deliverable", "criterion": "建议、设计或改动与授权及项目约定一致。", "rejectWhen": "只读审查越权执行或无依据改变数据来源。", "verificationMethod": "artifact_inspection", "evidenceRequired": ["任务范围和交付内容"], "blocking": true },
+          { "id": "verify-outcome", "field": "verificationEvidence", "criterion": "说明能识别缺陷的反例、实际结果和未执行项。", "rejectWhen": "以测试数量、自报或同源摘要证明正确，或虚报实测。", "verificationMethod": "domain_review", "evidenceRequired": ["独立预期和实际记录，或未验说明与复核步骤"], "blocking": true },
+          { "id": "remaining-work", "field": "handoff", "criterion": "剩余风险有明确的下一步和责任方。", "rejectWhen": "隐瞒关键限制或自行代替调用方验收。", "verificationMethod": "domain_review", "evidenceRequired": ["待确认事项、处理人或无遗留的依据"], "blocking": true }
+        ]
+      }
+    ],
+    "reviewBoundary": {
+      "humanReviewTriggers": ["处理方案会实质改变既有架构、范围、成本、兼容性或授权。"],
+      "prohibitedClaims": ["通过离线评测就证明真实系统已可用。", "审查意见自动授予修改或发布权限。"]
+    },
+    "evaluation": { "casesPath": "evals/professional-cases.json", "professionalEffect": "not_evaluated", "evidenceKind": "authored_examples" }
+  }
+}

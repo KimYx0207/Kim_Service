@@ -6426,7 +6426,7 @@
       ]
     },
     {
-      "componentContentSha256": "95ff989f9d7ea38846f2347e03e52e2cd971742f377b52e1ec1eee7b116478a1",
+      "componentContentSha256": "0eece3ab52a9357c6767ee06dced3507f22a87b70787098f8b23b064912f8f36",
       "componentId": "engineering-quality-baseline",
       "componentPath": "skills/engineering-quality-baseline",
       "componentType": "skill",
@@ -26083,7 +26083,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.1.0",
-      "contentSha256": "95ff989f9d7ea38846f2347e03e52e2cd971742f377b52e1ec1eee7b116478a1",
+      "contentSha256": "0eece3ab52a9357c6767ee06dced3507f22a87b70787098f8b23b064912f8f36",
       "contractSha256": "08ccd9a4b5105028bf9a4f40adf2e1834070141047dc36814c7fe3a0d85633bb",
       "entrypoint": "SKILL.md",
       "id": "engineering-quality-baseline",

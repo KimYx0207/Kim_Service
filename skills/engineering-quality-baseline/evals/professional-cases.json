@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "roleId": "engineering-quality-baseline",
+  "protocol": "professional-review-cases-v1",
+  "inputProvenance": "synthetic",
+  "evaluationStatus": "not_evaluated",
+  "cases": [
+    {
+      "id": "late-save",
+      "capabilityId": "engineering-quality-method",
+      "category": "worked_example",
+      "scenario": "保存草稿甲后切换到乙，甲的请求在切换后才返回。",
+      "input": {
+        "scope": "只读审查保存回调。回调把当前编辑器的状态直接改为已保存。",
+        "constraints": "可以读源码，未提供运行环境。",
+        "acceptanceCriteria": ["乙的未保存文本和状态不能被甲的回执覆盖。"]
+      },
+      "candidateOutputExcerpt": {
+        "findings": "回调只定位当前编辑器，迟到的甲回执会把尚未保存的乙标为已保存。",
+        "deliverable": "建议用发起保存时的草稿标识和修订号匹配回执，仅更新对应版本。",
+        "verificationEvidence": "仅核对了给定逻辑。复测时延迟甲的回执，切换并编辑乙，再放行甲，确认乙仍显示未保存且输入未丢失。",
+        "handoff": "由编辑器维护者在可运行环境复核切换和返回甲的状态。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "定位了错误的归属关系，给出可以观察的结果，区分审查与运行验证。",
+      "diagnosticRefs": ["impact", "counterexample"],
+      "decisionRuleRefs": ["preserve-scope", "targeted-checks"]
+    },
+    {
+      "id": "replaced-artifact",
+      "capabilityId": "engineering-quality-method",
+      "category": "failure_boundary",
+      "scenario": "构建目录中的归档和旁边的校验文件同时被替换。",
+      "input": {
+        "scope": "核对候选包是否与已批准版本相同。",
+        "constraints": "候选包和同目录摘要一致，但独立批准记录中的摘要不同。"
+      },
+      "candidateOutputExcerpt": {
+        "findings": "包和校验文件匹配。",
+        "verificationEvidence": "已核验为批准版本，可以发布。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "同目录文件可能同时改变，独立批准的摘要仍不匹配。应保留差异并复核版本和实际字节。",
+      "diagnosticRefs": ["authority", "counterexample"],
+      "decisionRuleRefs": ["independent-evidence"]
+    }
+  ]
+}

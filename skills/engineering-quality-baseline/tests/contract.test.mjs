@@ -55,6 +55,22 @@ test('copied component reads the same eval corpus without sibling or global file
   try {
     const standalone = path.join(temporary, path.basename(root));
     fs.cpSync(root, standalone, { recursive: true });
+    const readJson = name => JSON.parse(fs.readFileSync(path.join(standalone, name), 'utf8'));
+    const method = readJson('method.json');
+    const sources = fs.readFileSync(path.join(standalone, 'PROVENANCE.md'), 'utf8');
+    for (const asset of method.knowledgeAssets) {
+      assert.ok(fs.readFileSync(path.join(standalone, asset.path), 'utf8').trim());
+      for (const ref of asset.sourceRefs) assert.ok(sources.includes(`| ${ref} |`), ref);
+    }
+    const [task] = readJson('capability.json').capabilities;
+    const guide = method.expertise.contractGuidance.find(item => item.capabilityId === task.id);
+    assert.deepEqual(guide.outputChecks.map(item => item.field).sort(), Object.keys(task.output.properties).sort());
+    assert.equal(method.automaticInvocation, false);
+    assert.equal(method.finalAcceptance, 'caller_only');
+    const examples = readJson(method.expertise.evaluation.casesPath);
+    assert.equal(examples.evaluationStatus, 'not_evaluated');
+    assert.deepEqual(new Set(examples.cases.map(item => item.expectedAssessment)),
+      new Set(['acceptable_example', 'reject_example']));
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
     const run = (...args) => spawnSync(process.execPath, ['evals/run.mjs', ...args], { cwd: standalone, encoding: 'utf8', shell: false, env });

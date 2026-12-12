@@ -21,4 +21,6 @@ description: 工程质量检查与工程质量基线。审查设计、代码、�
 - 本技能不会自动安装依赖、读取项目外资料、改变权限、运行项目命令或发布。调用方需明确允许相应操作。缺少本技能时可沿用已有可核验的方法，同时遵守用户指定的要求。
 - 文案和事实查询无需套用工程流程。分别记录技能选用、实际读取、执行和效果。没有可比的独立对照时，不作提升结论。
 
-评测时按 [README](README.md) 核对[公开案例](evals/engineering-quality.cases.json)。未提供实际响应时报告 `not_run`，答项一致仍需独立审阅。
+评审交付物时，按[方法与验收条件](method.json)核对发现、建议、证据和交接，必要时对照[合格与拒收样例](evals/professional-cases.json)。
+
+离线评测按 [README](README.md) 核对[九个判断案例](evals/engineering-quality.cases.json)。未提供实际响应时报告 `not_run`，答项一致仍需独立审阅。

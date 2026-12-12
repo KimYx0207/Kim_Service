@@ -4,6 +4,8 @@
 
 在 Kim_Service 仓库根目录执行 `node bin/kim-service.mjs use --goal "工程质量检查"` 可以生成任务说明。独立使用时复制整个技能目录，让当前工具读取 [技能入口](SKILL.md) 和[工程检查方法](references/engineering-checks.md)。具体操作遵守项目授权。
 
+[方法说明](method.json)把输入、判断规则和验收条件对应起来。[两份交付评审样例](evals/professional-cases.json)分别演示如何检查迟到的保存回执，以及为什么要拒绝与批准记录不一致的归档。参考资料见[来源说明](PROVENANCE.md)。
+
 ## 离线检查
 
 在本技能目录运行以下命令。需要 Node.js 20 或更新版本，仅使用内置模块。
