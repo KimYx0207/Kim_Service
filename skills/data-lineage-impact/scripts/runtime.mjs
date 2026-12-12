@@ -77,7 +77,10 @@ export function createHelper(metaUrl, id, operation, schemas = {}) {
     requireValue(bytes(JSON.stringify(result)) <= policy.maxOutputBytes, 'Output exceeds configured byte budget; narrow this operation');
     return result;
   };
-  if (process.argv[1] && pathToFileURL(process.argv[1]).href === metaUrl) {
+  // Node may resolve a linked parent for the module while keeping the CLI spelling in argv.
+  const entry = process.argv[1];
+  if (entry && entry !== '-' && (pathToFileURL(entry).href === metaUrl ||
+      (fs.existsSync(entry) && pathToFileURL(fs.realpathSync(entry)).href === metaUrl))) {
     try {
       const example = schemas.example !== false && process.argv.length === 3 && process.argv[2] === '--example';
       const stdin = process.argv.length === 4 && process.argv[2] === '--input-json' && process.argv[3] === '-';

@@ -32,6 +32,29 @@ test('installed comparison skills accept an editable file and produce the same r
   }
 });
 
+test('installed helper CLI runs via a linked directory and stays silent on import', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kim-linked-helper-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const { operations: [installed] } = executeInstall({
+    selectors: ['agent-evaluation'], projectDir: root, target: 'codex'
+  });
+  const alias = path.join(root, '技能入口');
+  fs.symlinkSync(installed.destinationPath, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const script = path.join(alias, 'scripts', 'run.mjs');
+  const input = fs.readFileSync(path.join(alias, 'examples', 'input.json'), 'utf8');
+  for (const args of [['--example'], ['--input-json', '-']]) {
+    const result = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', input });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout, 'expected a receipt when invoked through a linked directory');
+    assert.equal(JSON.parse(result.stdout).capabilityId, 'agent-evaluation-deliver');
+  }
+  const imported = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    cwd: root, encoding: 'utf8', input: "import './技能入口/scripts/run.mjs';"
+  });
+  assert.equal(imported.status, 0, imported.stderr);
+  assert.equal(imported.stdout, '');
+});
+
 test('installed helper examples run offline from a different working directory', t => {
   const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kim-installed-examples-'));
   t.after(() => fs.rmSync(projectDir, { recursive: true, force: true }));
