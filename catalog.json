@@ -1530,7 +1530,7 @@
       "kind": "skill",
       "path": "skills/engineering-quality-baseline",
       "source": "canonical:skills/engineering-quality-baseline",
-      "revision": "852420e3b4d830871496f2529551f86a805841c8",
+      "revision": "88b51b8644b1e3feeb97e5dc7b1305cb23684292",
       "snapshot": "committed-component-tree",
       "version": "0.1.0",
       "contractSha256": "08ccd9a4b5105028bf9a4f40adf2e1834070141047dc36814c7fe3a0d85633bb",
