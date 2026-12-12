@@ -51,6 +51,23 @@ The retrieval candidate misses the tracking query and loses recall on refunds. B
 
 After installation, run `node scripts/run.mjs --example` inside a supported skill directory. Look for this option in `SKILL.md` for evaluation, evidence packs, customer cases, feedback, lineage, incidents, inventory, tender review, visual explanations and the two calculators above.
 
+### Inspect a skill before installing
+
+Run these from the current source directory. The first three commands only read local files. The last one compares two sets of synthetic answers.
+
+```sh
+node bin/kim-service.mjs preview agent-evaluation
+node bin/kim-service.mjs use agent-evaluation --lang en --goal "Find critical mistakes hidden by a higher score"
+node bin/kim-service.mjs verify-install agent-evaluation --target codex --dir ./my-project
+node skills/agent-evaluation/scripts/run.mjs --example
+```
+
+- `preview` shows the entry document, permissions, file list and available example command. Inspect `hookprompt` for hook events or `claudecode-codex-gemini` for MCP inputs and effects. Check registration in your client separately.
+- `use` prints a workbench request to paste into a client that can read the source. It performs no installation, network access or model calls. For skills with several workflows, choose one of the listed IDs, such as `use memory-3layer-read`.
+- `verify-install` compares expected files with the current source. Replace `./my-project` with your project path and use the original target and scope. Exit code 0 means a match, 2 indicates missing or changed files and 1 indicates an error. Review changes and preserve your edits. The command leaves files untouched and does not check upstream.
+
+All three commands support `--json`. The evaluation example reports fixed answers, restored outputs, missing answers and individual regressions separately. See the [feature comparison and design decisions (Chinese)](docs/research/skill-workflows-2026-12-12.md).
+
 ## Try an offline A-share review
 
 From the source root with Node.js 20 or later, run the command below. Open `review.html` to compare sources, disagreements, supporting and opposing evidence, and open questions by date.

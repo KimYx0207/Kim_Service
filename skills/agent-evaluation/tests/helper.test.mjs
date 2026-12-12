@@ -10,6 +10,39 @@ test('a higher average does not hide a critical regression or a missing baseline
  const result=run(example()).result;assert.equal(result.summaries[0].total,3);assert.equal(result.summaries[0].missing,1);assert.equal(result.summaries[0].passRate,1/3);
  assert.equal(result.summaries[1].passRate,2/3);assert.equal(result.summaries[1].gate,'blocked');assert.deepEqual(result.comparisons[0].regressions,['amount']);assert.equal(result.providerExecutionObserved,false);
 });
+test('restored outputs are separate from improvements, even when the restored answer fails',()=>{
+ const input=example();
+ const other=structuredClone(input.runs[1]);
+ other.id='other';
+ other.outputs.reverse();
+ other.outputs[0].value='wrong';
+ input.runs.push(other);
+ const {comparisons}=run(input).result;
+ assert.equal(comparisons.length,2);
+ for(const comparison of comparisons){
+   assert.deepEqual(comparison.improvements,['status']);
+   assert.deepEqual(comparison.restored,['owner']);
+   assert.deepEqual(comparison.newlyMissing,[]);
+   assert.deepEqual(comparison.assertionImprovements,[{caseId:'status',assertionId:'claim',critical:true}]);
+ }
+ input.baselineRunId='candidate';
+ const [reverse]=run(input).result.comparisons;
+ assert.deepEqual(reverse.newlyMissing,['owner']);
+ assert.deepEqual(reverse.regressions,['status','owner']);
+ assert.deepEqual(reverse.assertionRegressions,[{caseId:'status',assertionId:'claim',critical:true}]);
+});
+test('a case that fails twice can lose a critical check while fixing another',()=>{
+ const input=example();
+ const item=input.dataset.cases[0];
+ item.assertions.push({id:'currency',type:'json_pointer_equals',path:'/currency',value:'CNY',critical:false});
+ input.runs[1].outputs[0].value.currency='CNY';
+ for(const runInput of input.runs)runInput.datasetSha256=hash(input.dataset);
+ const [comparison]=run(input).result.comparisons;
+ assert.deepEqual(comparison.regressions,[]);
+ assert.deepEqual(comparison.assertionRegressions,[{caseId:'amount',assertionId:'amount',critical:true}]);
+ assert.deepEqual(comparison.assertionImprovements[0],{caseId:'amount',assertionId:'currency',critical:false});
+ assert.equal(comparison.candidateGate,'blocked');
+});
 test('unknown measurements stay unknown; mixed currencies are never summed',()=>{
  const input=example();let result=run(input).result;assert.equal(result.summaries[1].budget.cost,'unknown');assert.equal(result.summaries[1].measuredTotalCost,null);
  delete input.budget;input.runs[1].outputs.forEach((output,index)=>{output.measurement={cost:1,currency:index?'CNY':'USD',latencyMs:10};});result=run(input).result;assert.equal(result.summaries[1].measuredTotalCost,null);

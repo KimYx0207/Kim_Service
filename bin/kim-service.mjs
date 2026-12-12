@@ -7,7 +7,9 @@ import { SUPPORTED_TARGETS, DEFAULT_TARGET } from '../src/data/install-targets.m
 import { loadCatalogData } from '../src/data/install-catalog.mjs';
 import { createTaskBrowser } from '../src/application/task-browser/model.mjs';
 import { readBrowserConfig } from '../src/data/task-browser.mjs';
-import { executeInstall } from '../src/application/install.mjs';
+import { executeInstall, verifyInstall } from '../src/application/install.mjs';
+import { describeComponent, skillRequest } from '../src/application/skill-discovery.mjs';
+import { renderComponentPreview } from '../src/presentation/component-preview.mjs';
 
 export { loadCatalogData, executeInstall };
 export { planInstall } from '../src/application/install.mjs';
@@ -19,12 +21,21 @@ function parseCliArgs(args) {
       'dry-run': { type: 'boolean' }, force: { type: 'boolean' }, json: { type: 'boolean' },
       featured: { type: 'boolean' }, global: { type: 'boolean', short: 'g' }, help: { type: 'boolean', short: 'h' },
       target: { type: 'string', short: 't' }, dir: { type: 'string', short: 'C' }, scope: { type: 'string' },
-      pack: { type: 'string' }, kind: { type: 'string' }, search: { type: 'string', short: 'q' }
+      pack: { type: 'string' }, kind: { type: 'string' }, search: { type: 'string', short: 'q' },
+      goal: { type: 'string' }, lang: { type: 'string' }
     }
   });
+  const command = positionals[0];
   for (const [name, value] of Object.entries(values)) {
     if (typeof value === 'string' && !value.trim()) throw new Error('Missing value for --' + name);
-    if (['install', 'add'].includes(positionals[0]) && ['pack', 'kind', 'search'].includes(name)) {
+    if (['goal', 'lang'].includes(name) && command !== 'use') throw new Error('--' + name + ' requires use');
+    if (['use', 'preview'].includes(command) && !['goal', 'lang', 'json', 'help'].includes(name)) {
+      throw new Error('--' + name + ' is not supported by ' + command);
+    }
+    if (command === 'verify-install' && ['force', 'dry-run'].includes(name)) {
+      throw new Error('verify-install is read-only and does not support --' + name);
+    }
+    if (['install', 'add', 'verify-install'].includes(command) && ['pack', 'kind', 'search'].includes(name)) {
       throw new Error('--' + name + ' is a list filter. Install by pack or component ID.');
     }
   }
@@ -44,6 +55,9 @@ function printHelp() {
     '  ' + npx + ' packs',
     '  ' + npx + ' list [--pack <pack-id>] [--kind agent|skill|hook|tool] [--search <keyword>]',
     '  ' + npx + ' info <pack-or-component-id>',
+    '  ' + npx + ' preview <component-id> [--json]',
+    '  ' + npx + ' use <skill-or-workflow-id> [--goal <text>] [--lang zh-CN|en] [--json]  (print a request for a cloned repository)',
+    '  ' + npx + ' verify-install <pack-or-component...> [--target <client>] [--dir <path>] [--scope project|global] [--featured] [--json]',
     '  ' + npx + ' install <pack-or-component...> [--target ' + SUPPORTED_TARGETS.join('|') + '] [--scope project|global] [--featured] [--dir <path>] [--dry-run] [--force]',
     '',
     'Examples:',
@@ -61,9 +75,10 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
     return 0;
   }
 
-  if (command === 'install' || command === 'add') {
+  if (command === 'install' || command === 'add' || command === 'verify-install') {
     const selectors = positionals.slice(1);
-    const result = executeInstall({
+    const verify = command === 'verify-install';
+    const result = (verify ? verifyInstall : executeInstall)({
       selectors,
       target: flags.target,
       scope: flags.scope,
@@ -74,6 +89,15 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
       env: options.env ?? process.env,
       userHome: options.userHome
     });
+    if (verify) {
+      if (flags.json) console.log(JSON.stringify(result, null, 2));
+      else {
+        console.log(`${result.target} (${result.scope}): ${result.checkedFiles} files checked, ${result.missing.length} missing, ${result.changed.length} changed.`);
+        for (const file of result.missing) console.log('  Missing: ' + file);
+        for (const file of result.changed) console.log('  Changed: ' + file);
+      }
+      return result.ok ? 0 : 2;
+    }
     if (flags.json) {
       console.log(JSON.stringify(result, null, 2));
       return 0;
@@ -130,23 +154,28 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
     return 0;
   }
 
-  if (command === 'info') {
+  if (command === 'use') {
+    if (positionals.length !== 2) throw new Error('Usage: kim-service use <skill-or-workflow-id>');
+    const result = skillRequest(capabilities, positionals[1], flags);
+    console.log(flags.json ? JSON.stringify(result, null, 2) : result.request);
+    return 0;
+  }
+
+  if (command === 'info' || command === 'preview') {
+    const preview = command === 'preview';
+    if (preview && positionals.length !== 2) throw new Error('Usage: kim-service preview <component-id>');
     const id = positionals[1];
     if (!id) throw new Error('Usage: kim-service info <pack-or-component-id>');
     const pack = packs.find(item => item.id === id);
     if (pack) {
+      if (preview) throw new Error(`Preview one component at a time. List the pack with "kim-service info ${id}".`);
       console.log(JSON.stringify(pack, null, 2));
       return 0;
     }
     const comp = components.find(item => item.id === id);
     if (!comp) throw new Error(`Unknown pack or component: ${id}`);
-    const workflows = capabilities.filter(item => item.componentId === id).map(item => ({
-      id: item.id, summary: item.summary, entrypoint: item.componentPath + '/' + item.entrypoint,
-      useWhen: item.useWhen, doNotUseWhen: item.doNotUseWhen,
-      requiredInputs: item.input.required ?? [], outputs: Object.keys(item.output.properties ?? {}),
-      humanGate: item.humanGate, permissions: item.permissions, sideEffects: item.sideEffects
-    }));
-    console.log(JSON.stringify({ ...comp, workflows }, null, 2));
+    const view = describeComponent(comp, capabilities, preview);
+    console.log(preview && !flags.json ? renderComponentPreview(view) : JSON.stringify(view, null, 2));
     return 0;
   }
 

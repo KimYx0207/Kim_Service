@@ -77,13 +77,14 @@ function* installationFiles(plan) {
   }
 }
 
-export function executeInstall(options) {
-  const plan = planInstall(options);
+function inspectInstall(plan) {
   const changes = [];
   const conflicts = [];
+  let checkedFiles = 0;
   // Check all destinations before writing the first component of a multi-selection.
   const directories = new Set();
   for (const file of installationFiles(plan)) {
+    checkedFiles++;
     for (let dir = path.dirname(file.target); !directories.has(dir); dir = path.dirname(dir)) {
       const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
       if (stat && !stat.isDirectory()) throw new Error('Invalid install directory (file, link or junction): ' + dir);
@@ -99,7 +100,20 @@ export function executeInstall(options) {
     }
     changes.push({ ...file, replace: Boolean(stat) });
   }
+  return { changes, conflicts, checkedFiles };
+}
 
+export function verifyInstall(options) {
+  const plan = planInstall(options);
+  const { target, scope, count, targetRoot } = plan;
+  const { checkedFiles, changes, conflicts } = inspectInstall(plan);
+  const missing = changes.filter(file => !file.replace).map(file => file.target);
+  return { target, scope, count, targetRoot, checkedFiles, missing, changed: conflicts, ok: changes.length === 0 };
+}
+
+export function executeInstall(options) {
+  const plan = planInstall(options);
+  const { changes, conflicts } = inspectInstall(plan);
   const result = { ...plan, conflicts, changedFiles: changes.length, applied: !options.dryRun };
   if (options.dryRun) return result;
   if (conflicts.length && !options.force) {

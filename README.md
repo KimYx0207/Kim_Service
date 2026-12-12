@@ -51,6 +51,23 @@ node tools/mcp-contract-auditor/scripts/run.mjs --example
 
 安装单个技能后，在其目录运行 `node scripts/run.mjs --example`。支持此命令的技能会在 `SKILL.md` 标明用法，包括离线评测、证据包、客户事项、反馈转需求、数据血缘、故障复盘、库存补货、投标核对、可视化讲解，以及上面两项计算。
 
+### 先看技能，再决定是否安装
+
+在当前源码目录运行下面的命令。前三条只读取本地文件，最后一条直接用包内合成数据比较两版回答。
+
+```sh
+node bin/kim-service.mjs preview agent-evaluation
+node bin/kim-service.mjs use agent-evaluation --goal "找出总分上升时仍然答错的关键项"
+node bin/kim-service.mjs verify-install agent-evaluation --target codex --dir ./my-project
+node skills/agent-evaluation/scripts/run.mjs --example
+```
+
+- `preview` 展开入口原文、权限、文件清单和可用的样例命令。预览 `hookprompt` 可看触发事件，预览 `claudecode-codex-gemini` 可看 MCP 工具的输入和操作范围。客户端是否启用仍需在客户端核对。
+- `use` 按工作台模板生成可复制的任务说明。将说明交给能读到源码的客户端即可。命令不会安装、联网或调用模型。多用途技能会列出可选任务，例如 `use memory-3layer-read`。用 `--lang en` 切换英文。
+- `verify-install` 只比较当前源码和指定位置应有的文件。把 `./my-project` 换成项目路径，使用与安装时相同的目标和范围。退出码 0 表示一致，2 表示缺失或内容不同，1 表示检查出错。先查看差异并保留自己的修改。命令不会查询远端版本或改动文件。
+
+三条命令都支持 `--json`。评测样例把答对、恢复输出、缺失和关键检查退步分别列出。[查看竞品功能对照与取舍](docs/research/skill-workflows-2026-12-12.md)。
+
 ## 用两期样例试跑 A 股复盘
 
 在源码根目录运行以下命令，使用 Node.js 20 或更高版本。打开生成的 `review.html`，可以按日期核对来源、分歧、正反证据和待查问题。

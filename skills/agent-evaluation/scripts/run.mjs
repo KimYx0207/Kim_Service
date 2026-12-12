@@ -35,6 +35,29 @@ function budgetStatus(limit, exceeded, complete) {
   if (exceeded) return 'fail';
   return complete ? 'pass' : 'unknown';
 }
+function compareRows(baseline, candidate) {
+  const regressions = [], improvements = [], restored = [], newlyMissing = [];
+  const assertionRegressions = [], assertionImprovements = [];
+  // Both runs follow the same dataset case and assertion order, including missing rows.
+  for (const [index, before] of baseline.entries()) {
+    const after = candidate[index];
+    const { caseId } = before;
+    if (before.status === 'passed' && after.status !== 'passed') regressions.push(caseId);
+    if (before.status === 'failed' && after.status === 'passed') improvements.push(caseId);
+    if (before.status === 'missing' || after.status === 'missing') {
+      if (before.status !== 'missing') newlyMissing.push(caseId);
+      if (after.status !== 'missing') restored.push(caseId);
+      continue;
+    }
+    for (const [i, check] of before.checks.entries()) {
+      if (check.pass === after.checks[i].pass) continue;
+      const changes = check.pass ? assertionRegressions : assertionImprovements;
+      changes.push({ caseId, assertionId: check.id, critical: check.critical });
+    }
+  }
+  return { regressions, improvements, restored, newlyMissing, assertionRegressions, assertionImprovements };
+}
+
 function assertion(output, item) {
   if (item.type === 'equals') return equal(output, item.value);
   if (item.type === 'contains') return typeof output === 'string' && typeof item.value === 'string' && output.includes(item.value);
@@ -59,7 +82,7 @@ export const run = createHelper(import.meta.url, 'agent-evaluation', (input, pol
       if (check.type === 'json_pointer_equals') pointer({}, check.path);
     }
   }
-  const datasetSha256 = hash(dataset); const rows = []; const summaries = [];
+  const datasetSha256 = hash(dataset); const rowsByRun = new Map(); const summaries = [];
   for (const candidate of input.runs) {
     assert(candidate.datasetSha256 === datasetSha256, 'Run binds a different dataset version/hash');
     assert(equal(candidate.context, input.context), 'Run organization/Work/revision mismatch');
@@ -102,16 +125,15 @@ export const run = createHelper(import.meta.url, 'agent-evaluation', (input, pol
       measuredMaxLatencyMs: knownLatencies.length === total ? maxLatency : null,
       currency: unit, measurementProvenance: 'supplied_not_independently_observed', budget,
       gate: criticalFailures.length || passed !== total || Object.values(budget).includes('fail') ? 'blocked' : Object.values(budget).includes('unknown') ? 'incomplete' : 'eligible_for_review' });
-    rows.push(...caseRows);
+    rowsByRun.set(candidate.id, caseRows);
   }
   const baseline = input.baselineRunId ?? input.runs[0].id;
   const base = summaries.find(item => item.runId === baseline); assert(base, 'Unknown baseline run');
-  const baselinePasses = rows.filter(row => row.runId === baseline && row.status === 'passed');
-  const comparisons = summaries.filter(item => item !== base).map(item => {
-    const passed = new Set(rows.filter(row => row.runId === item.runId && row.status === 'passed').map(row => row.caseId));
-    return { baselineRunId: baseline, candidateRunId: item.runId, passRateDelta: item.passRate - base.passRate,
-      regressions: baselinePasses.filter(row => !passed.has(row.caseId)).map(row => row.caseId), candidateGate: item.gate };
-  });
+  const comparisons = summaries.filter(item => item !== base).map(item => ({
+    baselineRunId: baseline, candidateRunId: item.runId, passRateDelta: item.passRate - base.passRate,
+    ...compareRows(rowsByRun.get(baseline), rowsByRun.get(item.runId)), candidateGate: item.gate
+  }));
+  const rows = [...rowsByRun.values()].flat();
   return { result: { datasetSha256, rows, summaries, comparisons,
     semanticQuality: 'not_evaluated', generalization: 'not_evaluated', providerExecutionObserved: false } };
 });

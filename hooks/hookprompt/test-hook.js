@@ -606,7 +606,6 @@ function runTest(testCase, hookTarget) {
     return new Promise((resolve) => {
         log(`\n${'='.repeat(60)}`, 'cyan');
         log(`测试: ${hookTarget.name} / ${testCase.name}`, 'blue');
-        log(`输入: "${testCase.input}"`, 'blue');
         log('='.repeat(60), 'cyan');
 
         const hookPath = hookTarget.path;
@@ -618,41 +617,34 @@ function runTest(testCase, hookTarget) {
             return;
         }
 
+        const timeout = 10000;
+        const started = performance.now();
         const hookProcess = spawn(hookTarget.command || process.execPath, [hookPath], {
             stdio: ['pipe', 'pipe', 'pipe'],
             env: cleanHookEnvironment(testCase.env),
-            timeout: 10000,
+            timeout,
             windowsHide: true
         });
 
-        hookProcess.once('error', (error) => resolve({ passed: false, error: error.message }));
+        let processError, stdinError;
+        hookProcess.once('error', (error) => { processError = error.code || error.name; });
+        hookProcess.stdin.once('error', (error) => { stdinError = error.code || error.name; });
 
         let stdout = '';
-        let stderr = '';
+        let stderrBytes = 0;
+        hookProcess.stdout.setEncoding('utf8').on('data', (data) => { stdout += data; });
+        hookProcess.stderr.on('data', (data) => { stderrBytes += data.length; });
 
-        hookProcess.stdout.on('data', (data) => {
-            stdout += data.toString();
-        });
-
-        hookProcess.stderr.on('data', (data) => {
-            stderr += data.toString();
-        });
-
-        hookProcess.on('close', (code) => {
-            log(`\n进程退出码: ${code}`, code === 0 ? 'green' : 'red');
-
-            if (stderr) {
-                log(`\nStderr输出:`, 'yellow');
-                console.log(stderr);
-            }
-
-            if (stdout) {
-                log(`\nStdout输出:`, 'yellow');
-                console.log(stdout.substring(0, 500)); // 只显示前500字符
-                if (stdout.length > 500) {
-                    log(`... (输出已截断，总长度: ${stdout.length})`, 'yellow');
-                }
-            }
+        hookProcess.on('close', (code, signal) => {
+            const elapsed = Math.round(performance.now() - started);
+            const diagnostic = `耗时 ${elapsed} ms，退出码 ${code}，信号 ${signal ?? '无'}，stdout ${Buffer.byteLength(stdout)} B，stderr ${stderrBytes} B`;
+            const fail = reason => resolve({ passed: false, error: `${reason}（${diagnostic}）` });
+            if (processError) return fail(`Hook 进程错误 ${processError}`);
+            // 只有 spawn 的超时计时器会主动终止这个子进程，外部信号不算超时。
+            if (hookProcess.killed) return fail(`Hook 超时，限时 ${timeout} ms`);
+            if (signal) return fail('Hook 收到终止信号');
+            if (code !== 0) return fail('Hook 异常退出');
+            if (stdinError) return fail(`Hook 输入写入失败 ${stdinError}`);
 
             // 验证输出
             let result = { passed: false };
@@ -662,9 +654,7 @@ function runTest(testCase, hookTarget) {
                 const hasOptimization = jsonOutput.hookSpecificOutput &&
                                       jsonOutput.hookSpecificOutput.additionalContext;
 
-                if (code !== 0) {
-                    result.error = `Hook退出码为 ${code}`;
-                } else if (testCase.expectOptimization) {
+                if (testCase.expectOptimization) {
                     if (hasOptimization) {
                         const context = jsonOutput.hookSpecificOutput.additionalContext;
                         const forbiddenItems = Array.isArray(testCase.expectNotContains)
@@ -673,18 +663,16 @@ function runTest(testCase, hookTarget) {
 
                         if (testCase.expectContains && !context.includes(testCase.expectContains)) {
                             log(`\n❌ 测试失败：优化内容没有包含预期文本`, 'red');
-                            result.error = `缺少: ${testCase.expectContains}`;
+                            result.error = '缺少预期文本';
                         } else if (forbiddenItems.some((item) => context.includes(item))) {
-                            const found = forbiddenItems.filter((item) => context.includes(item));
                             log(`\n❌ 测试失败：优化内容包含了不应出现的原始JSON字段`, 'red');
-                            result.error = `不应包含: ${found.join(', ')}`;
+                            result.error = '包含不应出现的原始 JSON 字段';
                         } else if (
                             testCase.expectAllContains &&
                             testCase.expectAllContains.some((item) => !context.includes(item))
                         ) {
-                            const missing = testCase.expectAllContains.filter((item) => !context.includes(item));
                             log(`\n❌ 测试失败：优化内容没有包含全部预期文本`, 'red');
-                            result.error = `缺少: ${missing.join(', ')}`;
+                            result.error = '未包含全部预期文本';
                         } else if (
                             testCase.expectMaxContextLength &&
                             context.length > testCase.expectMaxContextLength
@@ -709,8 +697,7 @@ function runTest(testCase, hookTarget) {
                     }
                 }
             } catch (e) {
-                log(`\n❌ 测试失败：输出不是有效的JSON`, 'red');
-                result.error = `JSON解析错误: ${e.message}`;
+                return fail(e instanceof SyntaxError ? 'Hook 输出不是有效 JSON' : 'Hook 输出结构不符合预期');
             }
 
             resolve(result);

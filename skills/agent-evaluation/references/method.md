@@ -13,8 +13,10 @@
 |---|---|---|
 | **1. 分母完整性** | `passed + failed + missing === total`。逐题检查 `caseInputSha256` 和数据集摘要 | 输入不一致时拒绝比较。缺失题保留在总分母内，逐题记录见 `rows` |
 | **2. 关键断言硬门禁** | 将断言分为普通质量项与 `critical: true` 硬门禁项（如 Schema 合法、无越权副作用、核心数值精确匹配） | 任意 `critical` 断言出现失败或从基线 `pass -> fail`，无论均分高低，禁止直接判定胜出 |
-| **3. 逐题比较** | `comparisons[].regressions` 列出基准通过、候选失败或缺失的题。各标签的通过数和总数见 `slices` | 对照同一标签复核退步题，不能只比较总通过率 |
+| **3. 逐题比较** | `comparisons[].regressions` 列出基准通过、候选失败或缺失的题。`improvements` 只计失败变通过。各标签的通过数和总数见 `slices` | 对照同一标签复核退步题，不能只比较总通过率 |
 | **4. 费用与延迟** | 对照输入 `budget.maxTotalCost` 和 `budget.maxCaseLatencyMs`，核算同币种费用总额和单题最大延迟 | 已有数据足以证明超限时记 `fail`。缺少必要数据且无法判断时记 `unknown`。未设上限记 `not_requested` |
+
+每个候选都与同一基准比较。`restored` 记录从缺失到有输出的题，输出可能仍然错误。`newlyMissing` 记录新增缺失，原先通过的题也会列入 `regressions`。只有两边都有输出时才比较单条断言。`assertionRegressions` 记录由对变错的断言，`assertionImprovements` 记录由错变对的断言。按 `caseId` 和 `assertionId` 定位，优先复核 `critical` 为真的退步项。
 
 ## 判断顺序
 

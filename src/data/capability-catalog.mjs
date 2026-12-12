@@ -172,7 +172,8 @@ export function componentFilesSha256(files) {
   return hash.digest('hex');
 }
 
-function componentTreeSha256(componentRoot) {
+export function listComponentFiles(componentRoot) {
+  assert(fs.lstatSync(componentRoot).isDirectory(), `Expected a real component directory: ${componentRoot}`);
   const files = [];
   function walk(directory, relativeDirectory = '') {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -188,7 +189,11 @@ function componentTreeSha256(componentRoot) {
     }
   }
   walk(componentRoot);
-  return componentFilesSha256(files.map((relativePath) => ({
+  return files.sort(compareText);
+}
+
+function componentTreeSha256(componentRoot) {
+  return componentFilesSha256(listComponentFiles(componentRoot).map((relativePath) => ({
     relativePath,
     contents: fs.readFileSync(path.join(componentRoot, ...relativePath.split('/')))
   })));

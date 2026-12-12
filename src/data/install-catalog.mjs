@@ -2,10 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPacksConfig } from './task-browser.mjs';
+import { listComponentFiles } from './capability-catalog.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
+}
+
+export function readComponentPreview(component) {
+  const root = path.join(ROOT, component.path);
+  const files = listComponentFiles(root);
+  const document = ({ skill: 'SKILL.md', agent: 'AGENT.md' })[component.kind] ?? 'README.md';
+  if (!files.includes(document)) throw new Error(`Missing ${component.path}/${document}`);
+  const instructions = fs.readFileSync(path.join(root, document), 'utf8');
+  return { document, instructions, files };
 }
 
 export function loadCatalogData() {

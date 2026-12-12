@@ -14,7 +14,7 @@ description: 用相同数据集比较不同模型客户端的已有输出，保�
 
 ## 本地执行
 
-在技能目录执行 `node scripts/run.mjs --example` 试跑合成数据。查看 `summaries[].gate` 和 `comparisons[].regressions`。样例里候选通过的题更多，但金额题退步，仍需拦下。
+在技能目录执行 `node scripts/run.mjs --example` 试跑合成数据。先看 `summaries[].gate`，再看 `comparisons`。样例里状态题由错变对（`improvements`），负责人题补回了结果（`restored`），但金额题退步（`regressions`），仍需拦下。即使同一题两次都失败，也要查 `assertionRegressions` 里是否有新出错的关键断言。
 
 按同一币种逐题累加费用。即使有些题没上报，已知费用或延迟超过上限仍算超支。资料完整时，可用 `measuredTotalCostExact` 复核按输入数值的十进制表示求得的合计。为避免精度丢失，不要把超过 JSON 数值精度的原始金额直接转成数字。
 
