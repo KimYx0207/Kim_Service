@@ -336,7 +336,7 @@
       ]
     },
     {
-      "componentContentSha256": "1b6e3ac846dfd33a6b4bfc302dc2166cf84fe316c1b557fb9c8579701a2b665f",
+      "componentContentSha256": "f5a52ce82707d5fe3013a32a2ad248e2233477a158eff66f1387d0f70634ecdf",
       "componentId": "agent-evaluation",
       "componentPath": "skills/agent-evaluation",
       "componentType": "skill",
@@ -1920,7 +1920,7 @@
       ]
     },
     {
-      "componentContentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
+      "componentContentSha256": "1f61061742b006490739e9d07da7c005cfc00b7a3a80436f21ce27f52e6f1a89",
       "componentId": "hookprompt",
       "componentPath": "hooks/hookprompt",
       "componentType": "hook",
@@ -17178,7 +17178,7 @@
       ]
     },
     {
-      "componentContentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
+      "componentContentSha256": "1f61061742b006490739e9d07da7c005cfc00b7a3a80436f21ce27f52e6f1a89",
       "componentId": "hookprompt",
       "componentPath": "hooks/hookprompt",
       "componentType": "hook",
@@ -24503,7 +24503,7 @@
       ],
       "componentType": "hook",
       "componentVersion": "1.3.1",
-      "contentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
+      "contentSha256": "1f61061742b006490739e9d07da7c005cfc00b7a3a80436f21ce27f52e6f1a89",
       "contractSha256": "463de39f7803b98143f60bbbf274b93ce8b592df2b1766c2abb44e71d6453071",
       "entrypoint": ".claude/hooks/user-prompt-submit.js",
       "id": "hookprompt",
@@ -24548,7 +24548,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "1b6e3ac846dfd33a6b4bfc302dc2166cf84fe316c1b557fb9c8579701a2b665f",
+      "contentSha256": "f5a52ce82707d5fe3013a32a2ad248e2233477a158eff66f1387d0f70634ecdf",
       "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
       "entrypoint": "SKILL.md",
       "id": "agent-evaluation",

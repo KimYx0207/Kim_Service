@@ -1244,7 +1244,7 @@
       "kind": "hook",
       "path": "hooks/hookprompt",
       "source": "canonical:hooks/hookprompt",
-      "revision": "ad8a516d745994cd6934649d7206a3b99783a999",
+      "revision": "c38e05c3475e16aafc73725bf9d0dd5633e30df2",
       "snapshot": "committed-component-tree",
       "priorSources": [
         {
@@ -1255,7 +1255,7 @@
       ],
       "version": "1.3.1",
       "contractSha256": "463de39f7803b98143f60bbbf274b93ce8b592df2b1766c2abb44e71d6453071",
-      "contentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
+      "contentSha256": "1f61061742b006490739e9d07da7c005cfc00b7a3a80436f21ce27f52e6f1a89",
       "required": [
         "README.md",
         "README_EN.md",
@@ -1322,11 +1322,11 @@
       "kind": "skill",
       "path": "skills/agent-evaluation",
       "source": "canonical:skills/agent-evaluation",
-      "revision": "9d18cbd399a01c6318e8ce6c2f6f9f6dd68c07a8",
+      "revision": "c38e05c3475e16aafc73725bf9d0dd5633e30df2",
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
-      "contentSha256": "1b6e3ac846dfd33a6b4bfc302dc2166cf84fe316c1b557fb9c8579701a2b665f",
+      "contentSha256": "f5a52ce82707d5fe3013a32a2ad248e2233477a158eff66f1387d0f70634ecdf",
       "required": [
         "capability.json",
         "CHANGELOG.md",
