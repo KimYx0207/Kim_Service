@@ -6425,12 +6425,12 @@
       ]
     },
     {
-      "componentContentSha256": "a93ca74487586f752802589dcccee1883ddef0bf6ee78aa8153a25ebdf31eb8e",
+      "componentContentSha256": "bf13a97a7b2749b35f1bf7deb795d64658b3deb22298c68422b99ce30cab5e35",
       "componentId": "evidence-pack",
       "componentPath": "skills/evidence-pack",
       "componentType": "skill",
-      "componentVersion": "0.2.0",
-      "contractSha256": "6db682371f00032e656d8ea74adf797a2e8c53ce561b980beb031cb0f6dccaff",
+      "componentVersion": "0.3.0",
+      "contractSha256": "3733fca79ae832379bc12a31b2f7609955f9629b94ce7cd637fee5ea0c5ec89f",
       "doNotUseWhen": [
         "不复制上游代码，不安装 OCR 或模型，不声明已提取 PDF 页面。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -6511,6 +6511,11 @@
           },
           "packPath": {
             "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "query": {
+            "description": "只读时逐字查找，按来源顺序返回命中的完整分块及引用。不能与 chunkIds 同时使用。",
             "minLength": 1,
             "type": "string"
           },
@@ -17836,12 +17841,12 @@
       ]
     },
     {
-      "componentContentSha256": "199bc8c14fa9b2e2759a4b22f9b6deb39e6d8d45a823a344ac521b631219e995",
+      "componentContentSha256": "7fde4d568448f2dc2e0d0b73349c968ea63bdef9cdcd92fa44c8ba28b5b10cc4",
       "componentId": "requirements-traceability",
       "componentPath": "skills/requirements-traceability",
       "componentType": "skill",
-      "componentVersion": "0.1.2",
-      "contractSha256": "6de495556b12820d0ac03a6e26efa83be659ac5a2c97e411215c10714a3e483e",
+      "componentVersion": "0.2.0",
+      "contractSha256": "f5d4d4d9380914e267c8cecf9ddb5a09282f1d88c2ec86b32628ccfe21459d81",
       "doNotUseWhen": [
         "追踪表不替代实际测试或人工接受；本包不决定跨模块调度和最终批准。",
         "要求自动发布、付款、修改生产系统或联系第三方时交调用方授权处理。",
@@ -17973,7 +17978,8 @@
         "需求变化后定位旧代码、失效证据与需重验范围。"
       ],
       "validation": [
-        "tests/contract.test.mjs"
+        "tests/contract.test.mjs",
+        "tests/review.test.mjs"
       ]
     },
     {
@@ -24668,9 +24674,9 @@
         "evidence-pack-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.2.0",
-      "contentSha256": "a93ca74487586f752802589dcccee1883ddef0bf6ee78aa8153a25ebdf31eb8e",
-      "contractSha256": "6db682371f00032e656d8ea74adf797a2e8c53ce561b980beb031cb0f6dccaff",
+      "componentVersion": "0.3.0",
+      "contentSha256": "bf13a97a7b2749b35f1bf7deb795d64658b3deb22298c68422b99ce30cab5e35",
+      "contractSha256": "3733fca79ae832379bc12a31b2f7609955f9629b94ce7cd637fee5ea0c5ec89f",
       "entrypoint": "SKILL.md",
       "id": "evidence-pack",
       "path": "skills/evidence-pack",
@@ -24930,14 +24936,15 @@
         "requirements-traceability-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.2",
-      "contentSha256": "199bc8c14fa9b2e2759a4b22f9b6deb39e6d8d45a823a344ac521b631219e995",
-      "contractSha256": "6de495556b12820d0ac03a6e26efa83be659ac5a2c97e411215c10714a3e483e",
+      "componentVersion": "0.2.0",
+      "contentSha256": "7fde4d568448f2dc2e0d0b73349c968ea63bdef9cdcd92fa44c8ba28b5b10cc4",
+      "contractSha256": "f5d4d4d9380914e267c8cecf9ddb5a09282f1d88c2ec86b32628ccfe21459d81",
       "entrypoint": "SKILL.md",
       "id": "requirements-traceability",
       "path": "skills/requirements-traceability",
       "validation": [
-        "tests/contract.test.mjs"
+        "tests/contract.test.mjs",
+        "tests/review.test.mjs"
       ]
     },
     {
