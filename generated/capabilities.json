@@ -14650,12 +14650,12 @@
       ]
     },
     {
-      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "componentContentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "doNotUseWhen": [
         "内容含秘密、私钥、Cookie、支付凭证、个人隐私或机器私有路径",
         "内容只是模型推测、普通工具输出、完整聊天记录或无法追溯来源的断言",
@@ -14786,12 +14786,12 @@
       ]
     },
     {
-      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "componentContentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "doNotUseWhen": [
         "没有可追溯证据或结论仍是模型推测",
         "目标是自动覆盖冲突事实或物理删除历史条目",
@@ -14875,12 +14875,12 @@
       ]
     },
     {
-      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "componentContentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "doNotUseWhen": [
         "用户只要求读取或记录记忆而不需要安装运行时接线",
         "项目根目录不明确、现有配置无法安全合并或目标宿主不受支持",
@@ -15008,12 +15008,12 @@
       ]
     },
     {
-      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "componentContentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "doNotUseWhen": [
         "用户没有明确要求迁移",
         "目标目录含冲突、非法状态、秘密、私有机器路径或不安全链接",
@@ -15093,12 +15093,12 @@
       ]
     },
     {
-      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "componentContentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "doNotUseWhen": [
         "任务与长期项目上下文无关",
         "目标是读取秘密、完整聊天转储或未经授权的项目外数据",
@@ -24885,9 +24885,9 @@
         "memory-3layer-read"
       ],
       "componentType": "skill",
-      "componentVersion": "1.2.1",
-      "contentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
+      "componentVersion": "1.2.2",
+      "contentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
       "entrypoint": "SKILL.md",
       "id": "memory-3layer",
       "path": "skills/memory-3layer",

@@ -1835,9 +1835,9 @@
       "source": "canonical:skills/memory-3layer",
       "revision": "canonical-direct-sync:2592d1f68b3a005355148b5cdccceedeb74d7755e037970087639602537832fb",
       "snapshot": "canonical-direct-sync",
-      "version": "1.2.1",
-      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
-      "contentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "version": "1.2.2",
+      "contractSha256": "1cee5f3396aade7f2ab14359de3df3ebd94bcf514e93ddaaee6c4764acb0e7fb",
+      "contentSha256": "85ea94103751832c94839d01537c020c6d0839c22711bc98c9598ba1d4180f58",
       "required": [
         "SKILL.md",
         "README.md",
