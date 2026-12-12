@@ -153,7 +153,8 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
   throw new Error(`Unknown command "${command}". Run "kim-service --help" for usage.`);
 }
 
-const isMain = process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+const entry = process.argv[1];
+const isMain = entry && entry !== '-' && fs.realpathSync(entry) === fileURLToPath(import.meta.url);
 if (isMain) {
   try {
     process.exitCode = runCli();

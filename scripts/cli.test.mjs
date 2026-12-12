@@ -8,6 +8,15 @@ import { executeInstall, loadCatalogData, planInstall, runCli } from '../bin/kim
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
+test('workflows piped through Node stdin can import the CLI without triggering it', () => {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    cwd: ROOT, encoding: 'utf8',
+    input: "import { loadCatalogData } from './bin/kim-service.mjs'; console.log(loadCatalogData().components.some(c => c.kind === 'skill'));"
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), 'true');
+});
+
 test('skill info exposes every supported workflow, its inputs and boundaries without loading a model', t => {
   const { capabilities, components } = loadCatalogData();
   const log = t.mock.method(console, 'log', () => {});
