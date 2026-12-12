@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "memory-3layer",
   "componentType": "skill",
-  "componentVersion": "1.2.1",
+  "componentVersion": "1.2.2",
   "entrypoint": "SKILL.md",
   "capabilities": [
     {

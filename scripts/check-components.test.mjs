@@ -11,19 +11,19 @@ function temporaryRepository(t) {
   return root;
 }
 
-function addComponent(root, validationPath = 'tests/check.mjs', kind = 'tool') {
-  const componentRoot = path.join(root, kind + 's', 'runner-test');
+function addComponent(root, validationPath = 'tests/check.mjs', kind = 'tool', id = 'runner-test') {
+  const componentRoot = path.join(root, kind + 's', id);
   fs.mkdirSync(path.dirname(path.join(componentRoot, validationPath)), { recursive: true });
   fs.writeFileSync(path.join(componentRoot, 'index.mjs'), 'export default true;\n');
   fs.writeFileSync(path.join(componentRoot, validationPath), 'process.exitCode = 0;\n');
   fs.writeFileSync(path.join(componentRoot, 'capability.json'), JSON.stringify({
     schemaVersion: 1,
-    id: 'runner-test',
+    id,
     componentType: kind,
     componentVersion: '1.0.0',
     entrypoint: 'index.mjs',
     capabilities: [{
-      id: 'runner-test-run',
+      id: id + '-run',
       summary: 'Exercise the restricted component validation runner.',
       useWhen: ['The component runner is under test.'],
       doNotUseWhen: ['The test is outside the runner contract.'],
@@ -71,6 +71,61 @@ test('runs discovered validation files with shell false', (t) => {
   assert.equal(calls[0].options.env.PYTHONDONTWRITEBYTECODE, '1');
   assert.equal(fs.existsSync(calls[0].options.env.PYTHONPYCACHEPREFIX), false);
   assert.deepEqual(calls[0].args, [path.join(root, 'tools', 'runner-test', 'tests', 'check.mjs')]);
+});
+
+test('reports changed, removed and new components when an earlier result goes stale', (t) => {
+  const root = temporaryRepository(t);
+  const first = addComponent(root);
+  const removed = addComponent(root, 'tests/check.mjs', 'tool', 'second');
+  const last = addComponent(root, 'tests/check.mjs', 'tool', 'third');
+  const calls = [];
+  const logs = [];
+  assert.throws(() => runComponentChecks(root, {
+    log: line => logs.push(line),
+    spawn: (_command, _args, { cwd }) => {
+      calls.push(cwd);
+      if (cwd === last) {
+        fs.writeFileSync(path.join(first, 'index.mjs'), 'export default false;\n');
+        fs.renameSync(removed, path.join(root, 'outside-components'));
+        addComponent(root, 'tests/check.mjs', 'tool', 'new-tool');
+      }
+      return { status: 0 };
+    }
+  }), error => {
+    assert.match(error.message, /changed: runner-test/);
+    assert.match(error.message, /removed: second/);
+    assert.match(error.message, /added: new-tool/);
+    assert.doesNotMatch(error.message, /third/);
+    return true;
+  });
+  assert.deepEqual(calls, [first, removed, last]);
+  assert.ok(!logs.some(line => line.includes('execution completed')));
+});
+
+test('timestamps and logs outside component trees do not invalidate results', (t) => {
+  const root = temporaryRepository(t);
+  const componentRoot = addComponent(root);
+  const result = runComponentChecks(root, {
+    log: () => {},
+    spawn: () => {
+      fs.utimesSync(path.join(componentRoot, 'index.mjs'), 1, 1);
+      fs.writeFileSync(path.join(root, 'run.log'), 'checked\n');
+      return { status: 0 };
+    }
+  });
+  assert.deepEqual(result, { componentCount: 1, validationCount: 1 });
+});
+
+test('a real validation failure takes precedence over concurrent source changes', (t) => {
+  const root = temporaryRepository(t);
+  const componentRoot = addComponent(root);
+  assert.throws(() => runComponentChecks(root, {
+    log: () => {},
+    spawn: () => {
+      fs.writeFileSync(path.join(componentRoot, 'capability.json'), '{');
+      return { status: 3 };
+    }
+  }), /Component validation failed \(3\): runner-test: tests\/check\.mjs/);
 });
 
 test('an authored non-Agent method must meet professional standards before declared validation can run', (t) => {

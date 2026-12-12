@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-12
+
+- Respect superseded facts when loading legacy topics and matching automatic daily notes. Keep the original files, handwritten history and unrelated topics intact.
+
 ## 1.2.1 - 2026-12-12
 
 - Limit installer test cleanup to touched variables so empty Windows Git configuration values survive the full suite.

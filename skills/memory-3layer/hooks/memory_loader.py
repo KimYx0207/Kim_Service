@@ -5,13 +5,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from hook_io import context_output, emit_json, read_hook_payload
 from memory_paths import get_read_memory_dirs
+from memory_store import daily_marker, normalize_fact
 from session_state import get_working_context
+
+FactKey = Tuple[str, str]
+_DAILY_ENTRY = re.compile(
+    r"^## \d{2}:\d{2}\n(?P<marker><!-- memory-id:[0-9a-f]{16} -->)\n"
+    r"(?P<fact>[^\n]+)\nTopics: (?P<topic>[\w.-]+)(?:, [\w.-]+)*$",
+    re.MULTILINE,
+)
 
 
 def _integer_env(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -22,8 +31,16 @@ def _integer_env(name: str, default: int, minimum: int, maximum: int) -> int:
     return max(minimum, min(maximum, value))
 
 
-def _normalized_fact(value: object) -> str:
-    return " ".join(str(value or "").split()).casefold()
+def _filter_daily_entries(content: str, superseded: Set[FactKey]) -> str:
+    def keep_current(entry: re.Match[str]) -> str:
+        # The writer stores the structured fact under the first topic only.
+        fact = entry["fact"]
+        key = (entry["topic"].casefold(), normalize_fact(fact))
+        if key in superseded and entry["marker"] == daily_marker(fact):
+            return ""
+        return entry.group(0)
+
+    return _DAILY_ENTRY.sub(keep_current, content).strip()
 
 
 def load_layer3_memory(read_dirs: Sequence[Path]) -> str:
@@ -39,7 +56,7 @@ def load_layer3_memory(read_dirs: Sequence[Path]) -> str:
     return ""
 
 
-def load_layer2_daily_notes(read_dirs: Sequence[Path]) -> str:
+def load_layer2_daily_notes(read_dirs: Sequence[Path], superseded: Optional[Set[FactKey]] = None) -> str:
     """Load each recent date once, preferring the canonical copy."""
     days = _integer_env("MEMORY_DAILY_DAYS", 3, 0, 30)
     parts: List[str] = []
@@ -51,9 +68,13 @@ def load_layer2_daily_notes(read_dirs: Sequence[Path]) -> str:
                 content = note_file.read_text(encoding="utf-8").strip()
             except (FileNotFoundError, OSError, UnicodeError):
                 continue
+            if not content:
+                continue
+            if superseded:
+                content = _filter_daily_entries(content, superseded)
             if content:
                 parts.append(f"### {date_string}\n{content}")
-                break
+            break
     return "## Layer 2: Recent notes\n\n" + "\n\n".join(parts) if parts else ""
 
 
@@ -73,7 +94,9 @@ def _read_topic_items(items_file: Path, warnings: Optional[List[str]] = None) ->
     return value
 
 
-def load_layer1_knowledge_graph(read_dirs: Sequence[Path], warnings: Optional[List[str]] = None) -> str:
+def load_layer1_knowledge_graph(
+    read_dirs: Sequence[Path], warnings: Optional[List[str]] = None, superseded: Optional[Set[FactKey]] = None
+) -> str:
     """Merge active facts across roots without repeating legacy duplicates."""
     per_topic: Dict[str, List[Dict[str, object]]] = {}
     seen: Dict[str, set[str]] = {}
@@ -84,16 +107,22 @@ def load_layer1_knowledge_graph(read_dirs: Sequence[Path], warnings: Optional[Li
         for topic_dir in sorted(topics_dir.iterdir(), key=lambda item: item.name):
             if not topic_dir.is_dir() or topic_dir.is_symlink():
                 continue
-            topic = topic_dir.name
+            topic = topic_dir.name.casefold()
             topic_seen = seen.setdefault(topic, set())
+            retired: Set[str] = set()
             for item in _read_topic_items(topic_dir / "items.json", warnings):
-                if item.get("status", "active") != "active":
-                    continue
-                normalized = _normalized_fact(item.get("fact"))
+                normalized = normalize_fact(item.get("fact"))
                 if not normalized or normalized in topic_seen:
                     continue
-                topic_seen.add(normalized)
-                per_topic.setdefault(topic, []).append(item)
+                if item.get("status") == "superseded":
+                    retired.add(normalized)
+                elif item.get("status", "active") == "active":
+                    topic_seen.add(normalized)
+                    per_topic.setdefault(topic, []).append(item)
+            # An explicit active copy here wins, but lower priority roots cannot revive a correction.
+            if superseded is not None:
+                superseded.update((topic, fact) for fact in retired - topic_seen)
+            topic_seen.update(retired)
 
     max_items = _integer_env("MEMORY_MAX_ITEMS", 10, 1, 100)
     parts: List[str] = []
@@ -109,11 +138,12 @@ def load_layer1_knowledge_graph(read_dirs: Sequence[Path], warnings: Optional[Li
 def load_memory_context() -> str:
     read_dirs = get_read_memory_dirs()
     warnings: List[str] = []
-    layer1 = load_layer1_knowledge_graph(read_dirs, warnings)
+    superseded: Set[FactKey] = set()
+    layer1 = load_layer1_knowledge_graph(read_dirs, warnings, superseded)
     sections = [
         "## Memory warnings\n" + "\n".join(f"- {item}" for item in warnings) if warnings else "",
         load_layer3_memory(read_dirs),
-        load_layer2_daily_notes(read_dirs),
+        load_layer2_daily_notes(read_dirs, superseded),
         layer1,
         get_working_context(),
     ]

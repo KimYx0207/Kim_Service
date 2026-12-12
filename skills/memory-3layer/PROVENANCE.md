@@ -10,6 +10,8 @@
 
 ## 可评审范围
 
+2026-12-12 参考 [GBrain 的记忆修正语义](https://github.com/garrytan/gbrain/blob/cc7f24d8acd465db2f9c13864e6f833ca2c54684/docs/protocol/MEMORY_VERBS_v1.md)，独立实现会话启动时的失效记录过滤。复用本包原有的主题、状态和日记标记，未引入外部代码或存储服务。
+
 method.json 的 field/criterion/rejectWhen 说明具体判据，verificationMethod/evidenceRequired/blocking 说明怎么核验、需要什么证据与哪些项不能抵消。references/acceptance.md 包含任务推理、完整交付示例与拒收边界。两者服务同一现有 capability，不另造业务状态。作者案例只记录 expectedAssessment，evaluationStatus 始终 not_evaluated。专业前测应在独立执行后保留原始产物与失败，不把本文件中的预期当实际结果。
 
 ## 2026-11-12 事项与经验闭环

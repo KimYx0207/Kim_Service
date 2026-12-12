@@ -52,6 +52,20 @@ export function buildValidationInvocation(componentRoot, relativeValidationPath)
   );
 }
 
+function assertComponentsUnchanged(before, after) {
+  const remaining = new Map(before.map(component => [component.id, component.contentSha256]));
+  const changes = [];
+  for (const { id, contentSha256 } of after) {
+    if (!remaining.has(id)) changes.push(`added: ${id}`);
+    else if (remaining.get(id) !== contentSha256) changes.push(`changed: ${id}`);
+    remaining.delete(id);
+  }
+  for (const id of remaining.keys()) changes.push(`removed: ${id}`);
+  if (changes.length) {
+    throw new Error(`Component sources changed during validation (${changes.join('; ')}). Rerun after edits finish.`);
+  }
+}
+
 export function runComponentChecks(rootPath = DEFAULT_ROOT, options = {}) {
   const root = path.resolve(rootPath);
   const spawn = options.spawn ?? spawnSync;
@@ -98,6 +112,7 @@ export function runComponentChecks(rootPath = DEFAULT_ROOT, options = {}) {
     }
   }
 
+  assertComponentsUnchanged(index.components, buildCapabilityIndex(root).components);
   log(
     `Declared validation execution completed: ${String(index.componentCount)} components, ` +
     `${String(validationCount)} validation files. Exit status alone is not lifecycle or promotion evidence.`

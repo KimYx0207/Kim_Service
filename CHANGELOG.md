@@ -4,6 +4,31 @@
 
 Kim Service collection releases use `V<major>.<minor>`. Each component keeps its own version and source history. Detailed past checks are in the [testing record](docs/verification-history.md).
 
+## V1.22 - 2026-12-12
+
+### Affected components
+
+This release updates skill previews, installation checks, session memory, MCP tools and hooks. It retains existing components and external integrations.
+
+### User-visible changes
+
+- Preview inputs, draft a request and run bundled examples offline. Use `verify-install` to compare installed files without changing them.
+- Compare answers check by check, find passages with their sources and review requirements in an offline report.
+- Session startup skips superseded facts in matching legacy topics and automatic daily entries. Handwritten history stays intact.
+- Component checks identify sources that changed during validation. Hooks isolate prompt content and verify receipt file identity.
+
+### Breaking changes and migration
+
+No memory migration or dependency removal is required. Review file differences and preserve local edits before updating existing installations.
+
+### Verification
+
+Regressions cover offline examples, installation differences, superseded memory and concurrent edits. Publication requires CI on the same main commit and a comparison with the V1.21 ZCode bundle.
+
+### Source revisions
+
+Kim Service V1.22 and Meta_Kim v3.16.2. See SOURCE-REVISION.txt in the release for the exact commit.
+
 ## V1.21 - 2026-12-12
 
 ### Affected components

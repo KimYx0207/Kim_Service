@@ -41,6 +41,103 @@ class RecordingContractTests(unittest.TestCase):
         finally:
             os.chdir(self._cwd)
 
+    def _read_session_context(self, project: Path, *, legacy: bool, daily_days: int) -> str:
+        def snapshot() -> dict:
+            return {p.relative_to(project): (p.read_bytes(), p.stat().st_mtime_ns)
+                    for p in project.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        result = subprocess.run(
+            [sys.executable, "-B", str(HOOKS_ROOT / "memory_loader.py")],
+            input=json.dumps({"hook_event_name": "SessionStart"}), cwd=project, capture_output=True, text=True,
+            env={**os.environ, "MEMORY_LEGACY_READ": "1" if legacy else "0",
+                 "MEMORY_DAILY_DAYS": str(daily_days), "MEMORY_MAX_ITEMS": "10", "MEMORY_MAX_CONTEXT_CHARS": "9000"},
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(snapshot(), before)
+        return json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    def _record_server_change(self, project: Path) -> Path:
+        root = project / ".memory-3layer"
+        for fact in ("Use server A.", "Use server B."):
+            report = self._extract_in_project(project, {"memory_fact": fact, "memory_topic": "production"})
+            self.assertEqual(len(report["written"]), 2)
+        items_file = root / "areas" / "topics" / "production" / "items.json"
+        items = json.loads(items_file.read_text(encoding="utf-8"))
+        items[0]["status"] = "superseded"
+        items_file.write_text(json.dumps(items), encoding="utf-8")
+        return root
+
+    def test_superseded_fact_does_not_return_from_legacy_topic(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            project = Path(value)
+            self._record_server_change(project)
+            topics = project / ".claude" / "memory" / "areas" / "topics"
+            for topic, facts in {
+                "Production": ["USE  SERVER A.", "Retain production logs."],
+                "staging": ["Use server A."],
+            }.items():
+                folder = topics / topic
+                folder.mkdir(parents=True)
+                rows = [{"fact": fact, "status": "active"} for fact in facts]
+                (folder / "items.json").write_text(json.dumps(rows), encoding="utf-8")
+
+            context = self._read_session_context(project, legacy=True, daily_days=0)
+            self.assertIn("Use server B.", context)
+            self.assertIn("Retain production logs.", context)
+            self.assertIn("Use server A.", context)
+            self.assertEqual(" ".join(context.casefold().split()).count("use server a."), 1)
+
+    def test_superseded_fact_does_not_return_from_managed_daily_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            project = Path(value)
+            root = self._record_server_change(project)
+            handwritten = "Handwritten history: Use server A. was the previous instruction."
+            for note in (root / "memory").glob("*.md"):
+                with note.open("a", encoding="utf-8") as stream:
+                    stream.write("\n" + handwritten + "\n")
+
+            context = self._read_session_context(project, legacy=False, daily_days=3)
+            self.assertIn(handwritten, context)
+            self.assertNotIn("Use server A.", context.replace(handwritten, ""))
+            self.assertIn("Use server B.\nTopics: production", context)
+
+    def test_superseded_fact_keeps_managed_notes_in_other_topics(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            project = Path(value)
+            self._extract_in_project(project, {"memory_fact": "Use server A.", "memory_topic": "staging"})
+            production = project / ".memory-3layer" / "areas" / "topics" / "production"
+            production.mkdir()
+            retired = [{"fact": "Use server A.", "status": "superseded"}]
+            (production / "items.json").write_text(json.dumps(retired), encoding="utf-8")
+
+            context = self._read_session_context(project, legacy=False, daily_days=3)
+            self.assertIn("Use server A.\nTopics: staging", context)
+
+    def test_superseded_legacy_copy_cannot_hide_active_primary_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            project = Path(value)
+            self._extract_in_project(project, {"memory_fact": "Use server B.", "memory_topic": "production"})
+            legacy = project / ".claude" / "memory" / "areas" / "topics" / "production"
+            legacy.mkdir(parents=True)
+            retired = [{"fact": "Use server B.", "status": "superseded"}]
+            (legacy / "items.json").write_text(json.dumps(retired), encoding="utf-8")
+            context = self._read_session_context(project, legacy=True, daily_days=3)
+            self.assertIn("Use server B.\nTopics: production", context)
+            self.assertIn("- Use server B.", context)
+
+    def test_superseded_fact_keeps_a_manually_edited_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            project = Path(value)
+            root = self._record_server_change(project)
+            for note in (root / "memory").glob("*.md"):
+                text = note.read_text(encoding="utf-8").replace("Use server B.", "Use server A.")
+                note.write_text(text, encoding="utf-8")
+
+            context = self._read_session_context(project, legacy=False, daily_days=3)
+            self.assertEqual(context.count("Use server A.\nTopics: production"), 1)
+
     def test_ordinary_tool_response_is_not_memory(self) -> None:
         with tempfile.TemporaryDirectory() as value:
             project = Path(value)

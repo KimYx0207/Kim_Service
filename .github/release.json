@@ -8,8 +8,8 @@
     ".github/workflows/validate.yml"
   ],
   "metaRelease": "v3.16.2",
-  "previousZcodeRelease": "V1.20",
-  "previousZcodeAsset": "Kim-ZCode-V1.20.zip",
+  "previousZcodeRelease": "V1.21",
+  "previousZcodeAsset": "Kim-ZCode-V1.21.zip",
   "changelogs": [
     {
       "file": "CHANGELOG.md",

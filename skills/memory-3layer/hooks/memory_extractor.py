@@ -12,13 +12,13 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from hook_io import detect_host, emit_json, read_hook_payload, reported_model
 from memory_paths import get_memory_dir
-from memory_store import atomic_write_json, atomic_write_text, file_lock
+from memory_store import atomic_write_json, atomic_write_text, daily_marker, file_lock, normalize_fact
 from session_state import update_working_files
 
 
@@ -48,10 +48,6 @@ def _now_date() -> str:
 
 def _now_time() -> str:
     return datetime.now().strftime("%H:%M")
-
-
-def normalize_fact(value: object) -> str:
-    return " ".join(str(value or "").split()).casefold()
 
 
 def contains_sensitive_value(text: str) -> bool:
@@ -178,8 +174,7 @@ def save_to_items_json(
 def update_daily_note(memory_dir: Path, fact: str, topics: List[str]) -> Tuple[Path, bool]:
     note_file = Path(memory_dir) / "memory" / f"{_now_date()}.md"
     note_file.parent.mkdir(parents=True, exist_ok=True)
-    digest = hashlib.sha256(normalize_fact(fact).encode("utf-8")).hexdigest()[:16]
-    marker = f"<!-- memory-id:{digest} -->"
+    marker = daily_marker(fact)
     with file_lock(note_file):
         try:
             content = note_file.read_text(encoding="utf-8")

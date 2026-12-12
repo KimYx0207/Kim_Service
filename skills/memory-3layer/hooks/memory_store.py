@@ -3,13 +3,23 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Iterator
+from typing import Any, Iterator
+
+
+def normalize_fact(value: object) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def daily_marker(fact: str) -> str:
+    digest = hashlib.sha256(normalize_fact(fact).encode("utf-8")).hexdigest()[:16]
+    return f"<!-- memory-id:{digest} -->"
 
 
 @contextmanager
