@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 - 2026-12-12
+
+- Check each save response against its own committed version and retain existing concurrency and history guarantees.
+- Scope evidence to affected operations and explain when no migration is needed.
+
 ## 0.4.1 - 2026-11-11
 
 - Use task-specific handling for material unknowns and existing authorization.

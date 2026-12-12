@@ -245,6 +245,38 @@
       "title": "Compare energy-project options",
       "summary": "Connect generation, consumption, time-of-use tariffs, and cash flows to compare efficiency, solar, or storage options."
     },
+    "engineering-quality-method": {
+      "sourceSummary": "审查工程设计与代码配置，核对项目职责及数据来源并验证实际影响。",
+      "title": "Review engineering quality",
+      "summary": "Review a design, code change or configuration. Trace the affected workflows and data sources, then choose checks that can verify the result.",
+      "detail": {
+        "useWhen": [
+          "Check module responsibilities, data sources and existing implementations against an engineering baseline.",
+          "Review engineering quality.",
+          "Check version compatibility, large inputs, built artifacts or affected user interactions.",
+          "Identify the failures a new test can catch and which existing checks you can reuse."
+        ],
+        "doNotUseWhen": [
+          "Editing copy or looking up facts without evaluating engineering work.",
+          "Expecting this skill to install software, schedule work, grant permissions, publish a release or accept the result.",
+          "Bypassing project rules, explicit refusals, trust boundaries or required safety checks."
+        ],
+        "humanGate": [
+          "Refer decisions that materially change scope, architecture, cost, compatibility or permissions to the caller. Continue routine work that is already authorized."
+        ],
+        "fields": {
+          "scope": "Authorized scope, expected user outcome and project materials",
+          "constraints": "Project rules, authoritative sources and limitations",
+          "acceptanceCriteria": "Conditions for acceptance or rejection and the evidence required",
+          "handoffContext": "Existing work, responsibilities and related artifacts for context",
+          "findings": "Affected behavior, verified facts, reusable work and which checks apply",
+          "deliverable": "Design or patch within the approved scope and links to related artifacts",
+          "verificationEvidence": "Checks performed, results, remaining gaps and reasons to expand testing",
+          "handoff": "Conflicts, missing evidence and the next owner. The caller decides whether to accept the result."
+        },
+        "sourceContractSha256": "08ccd9a4b5105028bf9a4f40adf2e1834070141047dc36814c7fe3a0d85633bb"
+      }
+    },
     "evidence-pack-deliver": {
       "sourceSummary": "把长文原文保留成带来源哈希的分页分块索引，按字节预算取回当前模块所需材料。 evidence source chunk context budget",
       "title": "Build a bounded evidence pack",

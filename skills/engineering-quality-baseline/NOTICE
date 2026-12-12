@@ -1,0 +1,12 @@
+Copyright (c) 2026 KimYx0207.
+
+This package is independently authored and distributed under the MIT License.
+Its public, synthetic evaluation cases contain no private project data.
+
+Testing references were read and abstracted into local methods; no source code,
+long-form prose, fixed test ratios, or external publication rights are imported:
+https://testing.googleblog.com/2015/01/testing-on-toilet-change-detector-tests.html
+https://abseil.io/resources/swe-book/html/ch12.html
+https://martinfowler.com/articles/practical-test-pyramid.html#AvoidTestDuplication
+
+Third-party titles and names remain the property of their respective owners.

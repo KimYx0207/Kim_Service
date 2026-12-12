@@ -6,6 +6,7 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadCatalogData, runCli } from '../bin/kim-service.mjs';
+import { skillRequest } from '../src/application/skill-discovery.mjs';
 
 const binary = fileURLToPath(new URL('../bin/kim-service.mjs', import.meta.url));
 const cli = (cwd, ...args) => spawnSync(process.execPath, [binary, ...args], { cwd, encoding: 'utf8' });
@@ -52,6 +53,19 @@ test('read-only commands explain selection mistakes without swallowing install f
   assert.throws(() => runCli(['use', 'agent-evaluation', '--lang', 'fr']), /--lang/);
   assert.throws(() => runCli(['install', 'agent-evaluation', '--goal', 'test', '--dry-run']), /--goal/);
   assert.throws(() => runCli(['verify-install', 'agent-evaluation', '--dry-run']), /--dry-run/);
+});
+
+test('engineering checks are discoverable by goal without claiming a vague or negated request', () => {
+  const { capabilities, packs } = loadCatalogData();
+  assert.ok(packs.find(pack => pack.id === 'engineering').components.includes('engineering-quality-baseline'));
+  for (const goal of ['请帮我做工程质量检查', '工程质量基线', 'Review engineering quality']) {
+    const draft = skillRequest(capabilities, undefined, { goal });
+    assert.equal(draft.id, 'engineering-quality-method', goal);
+    assert.match(draft.request, /skills\/engineering-quality-baseline\/SKILL\.md/);
+  }
+  for (const goal of ['数据来源', '不要做工程质量检查', '直接批准发布']) {
+    assert.throws(() => skillRequest(capabilities, undefined, { goal }), /No matching skill/, goal);
+  }
 });
 
 test('every skill workflow can render a request without installing or guessing a multi-purpose action', t => {

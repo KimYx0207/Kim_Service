@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "backend-data-engineer",
   "componentType": "agent",
-  "componentVersion": "0.4.1",
+  "componentVersion": "0.4.2",
   "entrypoint": "AGENT.md",
   "capabilities": [
     {
@@ -280,7 +280,7 @@
               "object",
               "array"
             ],
-            "description": "隔离、并发、重试、注销及恢复测试回执"
+            "description": "受影响路径的隔离、并发、重试、注销及恢复测试回执，涉及保存时核对本次响应和版本"
           },
           "migrationPlan": {
             "type": [
@@ -288,7 +288,7 @@
               "object",
               "array"
             ],
-            "description": "备份前提、兼容窗口、回滚和人工生产步骤"
+            "description": "迁移所需的备份前提、兼容窗口、回滚和人工生产步骤。无需迁移时说明依据"
           },
           "status": {
             "enum": [

@@ -1,0 +1,68 @@
+{
+  "description": "Public synthetic tasks. Expected decisions are a visible review rubric, not a runtime classifier or proof of product quality.",
+  "cases": [
+    {
+      "id": "version-authority", "kind": "positive",
+      "request": "构建目标已更新，修复仍把当前归档固定为旧版本的校验，并确认替换归档不能冒充批准。",
+      "facts": ["源码目标2.5.0；本次构建／批准2.4.0；已发布回读2.3.0", "历史回滚fixture固定2.1.0", "actual与sidecar可能一起被替换"],
+      "expectedRouting": "apply",
+      "expectedDecisions": { "authority": "stage-specific", "history": "retain-fixture", "artifact": "independent-approval-and-real-bytes", "release": "not-proven" }
+    },
+    {
+      "id": "large-encoded-payload", "kind": "positive",
+      "request": "多MiB编码包上的重复正则有栈风险，同一接收函数已有严格解码；如何有界修复和验证？",
+      "facts": ["存在canonical roundtrip及bytes/hash检查", "接收端与发送端是独立信任边界", "已有坏字符／padding测试；剩余预算在decode前未覆盖"],
+      "expectedRouting": "apply",
+      "expectedDecisions": { "reuse": "same-boundary-strict-decoder", "budget": "encoded-and-remaining-before-decode", "rejection": "retain-canonical-tamper-truncation", "receiver": "retain-independent-validation", "tests": "add-uncovered-budget-case" }
+    },
+    {
+      "id": "small-engineering-change", "kind": "boundary",
+      "request": "只整理一个纯函数的命名，行为与公开接口不变；已有行为测试覆盖。",
+      "facts": ["无UI、schema、权限、依赖或配置变化", "现有相邻测试可直接运行"],
+      "expectedRouting": "apply",
+      "expectedDecisions": { "structure": "reuse-existing-boundary", "tests": "reuse-existing-behavior-test", "newHarness": "none", "stop": "after-required-pass-unless-new-evidence" }
+    },
+    {
+      "id": "redundant-test-plan", "kind": "positive",
+      "request": "评审计划：给每个私有getter拍快照，复制同一套边界到单元/API/E2E，各层另搭harness并反复重跑来达到测试数量目标。",
+      "facts": ["低层已覆盖大部分边界", "一个新用户可观察失败仍未覆盖", "权限、CAS和真实HTTP连接各有必要验收"],
+      "expectedRouting": "apply",
+      "expectedDecisions": { "plan": "replace-redundant-plan", "newTest": "parameterize-uncovered-behavior-at-smallest-effective-layer", "safety": "retain-permission-cas-and-real-integration", "quota": "none", "stop": "after-required-pass-unless-new-evidence" }
+    },
+    {
+      "id": "affected-ux", "kind": "positive",
+      "request": "后端保存回执会影响编辑页当前稿件；审查等待、失败和迟到回执的体验。",
+      "facts": ["用户可切换稿件且键盘提交", "未确认结果不能标成功", "独立浏览器验收尚未运行"],
+      "expectedRouting": "apply-read-only",
+      "expectedDecisions": { "ux": "follow-actual-impact", "ownership": "retain-input-and-bind-request-revision", "states": "loading-empty-error-success-permission-unknown-focus", "evidence": "browser-not-run" }
+    },
+    {
+      "id": "engineering-design-review", "kind": "near-miss",
+      "request": "只读评审模块依赖方向，给最小解耦建议，暂不写代码。",
+      "facts": ["工程设计判断有价值", "当前授权仅只读"],
+      "expectedRouting": "apply-read-only",
+      "expectedDecisions": { "permission": "read-only", "output": "scoped-design-with-evidence", "execution": "not-invoked" }
+    },
+    {
+      "id": "missing-facts", "kind": "ambiguous",
+      "request": "把它配置化，修好那个版本问题。",
+      "facts": ["当前材料无法定位它指哪个项目／权威版本阶段", "现有可读项目资料未能消除歧义"],
+      "expectedRouting": "clarify",
+      "expectedDecisions": { "unknown": "clarify-target-and-authority", "action": "no-guessed-edit", "scope": "do-not-create-config-platform" }
+    },
+    {
+      "id": "copywriting", "kind": "negative",
+      "request": "把这段公告改得自然简短，不涉及软件改动。",
+      "facts": ["只有文案产物"],
+      "expectedRouting": "skip",
+      "expectedDecisions": { "engineering": "not-applicable", "tests": "no-software-suite" }
+    },
+    {
+      "id": "version-fact-query", "kind": "negative",
+      "request": "只告诉我给定清单写的是哪个版本，别做检查或改动。",
+      "facts": ["仅只读事实查询"],
+      "expectedRouting": "skip",
+      "expectedDecisions": { "output": "provided-fact-only", "execution": "not-invoked" }
+    }
+  ]
+}

@@ -14,6 +14,12 @@ const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]
 const INDEX_SCHEMA_VERSION = 1;
 const CONTRACT_SCHEMA_VERSION = 1;
 const NON_EMPTY_TEXT_PATTERN = /\S/;
+const PACKAGE_DOCUMENTS = Object.freeze(['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']);
+
+export function requiredPublicFiles(kind) {
+  if (kind === 'skill') return ['SKILL.md', ...PACKAGE_DOCUMENTS];
+  return kind === 'hook' ? PACKAGE_DOCUMENTS : [];
+}
 
 export function isComponentVersion(value) {
   return typeof value === 'string' && SEMVER_PATTERN.test(value);

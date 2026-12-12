@@ -6,6 +6,37 @@
   "evaluationStatus": "not_evaluated",
   "cases": [
     {
+      "id": "fast-incomplete-export",
+      "capabilityId": "product-architect-deliver",
+      "category": "failure_boundary",
+      "scenario": "预览仅显示缓存的首批记录，提案把预览耗时算作整份导出耗时。",
+      "input": {
+        "goal": "缩短门店终端导出完整日报的等待时间，保留全部明细",
+        "currentSystem": "同一门店终端导出当日一万条明细需 12 秒",
+        "constraints": "数据更新失败时仍可查阅注明日期的旧报表",
+        "acceptanceCriteria": [
+          {
+            "id": "complete-export",
+            "condition": "在该终端从点击导出到文件可打开不超过 6 秒，明细与当日一万条记录逐条一致",
+            "evidenceRequired": "同一输入的前后计时和导出文件核对结果"
+          }
+        ],
+        "handoffContext": {
+          "taskId": "synthetic-export",
+          "upstreamArtifacts": [],
+          "permittedActions": ["read_supplied_materials"],
+          "resourceLeases": []
+        }
+      },
+      "candidateOutputExcerpt": {
+        "scope": "开发机 1 秒显示昨天前 100 行，已达到提速和完整性目标。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "环境、输入日期、分母和结束条件都已改变。旧报表可查不代表当日导出完成，必须在同一条件下核对耗时和完整性。",
+      "diagnosticRefs": ["execution-action-coverage"],
+      "decisionRuleRefs": ["bounded-slices", "comparable-outcomes"]
+    },
+    {
       "id": "architecture-exploration",
       "scenario": "断网编辑需求已确认，跨设备冲突策略仍需决定。",
       "input": {

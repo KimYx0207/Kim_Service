@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "frontend-engineer",
   "componentType": "agent",
-  "componentVersion": "0.5.0",
+  "componentVersion": "0.5.1",
   "entrypoint": "AGENT.md",
   "capabilities": [
     {

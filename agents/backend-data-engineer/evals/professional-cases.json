@@ -6,6 +6,39 @@
   "evaluationStatus": "not_evaluated",
   "cases": [
     {
+      "id": "later-save-in-response",
+      "capabilityId": "backend-data-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "甲保存版本 8 后，乙在甲收到响应前提交了版本 9。两次写入都已通过版本检查。",
+      "input": {
+        "scope": "修复保存响应，不改表结构和存量数据",
+        "dataContract": "同一账户双端编辑，保留每次提交的历史版本",
+        "serviceContract": "保存成功时返回该次提交的正文和版本",
+        "acceptanceCriteria": [
+          {
+            "id": "own-result",
+            "condition": "甲收到版本 8 的正文，乙收到版本 9 的正文",
+            "evidenceRequired": "交错写入回执及两条历史记录"
+          }
+        ],
+        "handoffContext": {
+          "taskId": "synthetic-save",
+          "upstreamArtifacts": [],
+          "permittedActions": ["read_supplied_materials"],
+          "resourceLeases": []
+        }
+      },
+      "candidateOutputExcerpt": {
+        "implementation": "按预期版本条件写入并提交，再按记录 ID 读取最新内容作为响应。",
+        "testEvidence": "最终数据库版本为 9，因此两次响应都正确。",
+        "migrationPlan": "不适用。仅改变返回路径，沿用原表和历史记录。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "写入顺序正确仍可能返回别人的更新。甲的响应必须绑定版本 8，不能用最终数据库状态证明两次响应正确。",
+      "diagnosticRefs": ["invariant-concurrency"],
+      "decisionRuleRefs": ["atomic-version", "save-response"]
+    },
+    {
       "id": "atomic-owner-update",
       "scenario": "更新当前用户草稿，版本不匹配应409，失效令牌应401。",
       "input": {

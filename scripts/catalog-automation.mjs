@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   buildCapabilityIndex,
   componentFilesSha256,
+  requiredPublicFiles,
   serializeCapabilityIndex
 } from './capability-catalog.mjs';
 
@@ -50,8 +51,7 @@ function derivedRequired(component) {
   return unique([
     'capability.json',
     component.entrypoint,
-    ...(['skill', 'hook'].includes(component.componentType)
-      ? ['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE'] : []),
+    ...requiredPublicFiles(component.componentType),
     ...component.validation
   ]).sort(compareText);
 }

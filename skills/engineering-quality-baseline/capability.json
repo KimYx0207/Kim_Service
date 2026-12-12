@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "engineering-quality-baseline",
+  "componentType": "skill",
+  "componentVersion": "0.1.0",
+  "entrypoint": "SKILL.md",
+  "capabilities": [
+    {
+      "id": "engineering-quality-method",
+      "summary": "审查工程设计与代码配置，核对项目职责及数据来源并验证实际影响。",
+      "useWhen": [
+        "做「工程质量检查」或核对「工程质量基线」时，确认模块职责、数据来源和已有实现。",
+        "Review engineering quality",
+        "检查版本对应关系、大文件处理、实际构建产物或受影响的用户操作。",
+        "审查新增测试能发现哪些问题，哪些已有检查可以复用。"
+      ],
+      "doNotUseWhen": [
+        "纯文案或只读事实查询，不涉及工程方案／产物判断",
+        "希望本包自动安装、调度、授权执行、发布或最终接受",
+        "以此绕过项目规则、明确拒绝、独立信任边界或必要安全检查"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope": { "type": ["string", "object", "array"], "description": "当前授权范围、用户结果与项目材料" },
+          "constraints": { "type": ["string", "object", "array"], "description": "当前项目规则、权威来源与限制" },
+          "acceptanceCriteria": { "type": "array", "description": "当前成功／拒绝条件与所需证据" },
+          "handoffContext": { "type": "object", "description": "相关上游产物、责任与已有工单信息，仅作背景说明" }
+        },
+        "required": ["scope"]
+      },
+      "output": {
+        "type": "object",
+        "deliveryFormat": "conceptual-human-delivery",
+        "description": "沿用工单格式交付可读的正文，模型输出可以是普通文本。",
+        "properties": {
+          "findings": { "type": ["string", "object", "array"], "description": "影响范围、权威事实、复用路线与适用判断" },
+          "deliverable": { "type": ["string", "object", "array"], "description": "当前授权内的设计／补丁及相关产物引用" },
+          "verificationEvidence": { "type": ["string", "object", "array"], "description": "已做的检查和结果、未验证项，以及需要扩大检查范围的原因" },
+          "handoff": { "type": ["string", "object", "array"], "description": "冲突、缺口和下一责任方，最终验收由调用方决定" }
+        },
+        "required": []
+      },
+      "permissions": ["filesystem:read-user-materials"],
+      "sideEffects": [],
+      "humanGate": {
+        "required": true,
+        "when": ["实质改变范围、架构、成本、兼容性或授权时由调用方决定。已获授权的常规工作无需重复审批。"]
+      },
+      "validation": ["tests/contract.test.mjs", "evals/run.mjs"]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repository": "KimYx0207/Kim_Service",
-  "componentCount": 102,
+  "componentCount": 103,
   "release": {
     "repository": "KimYx0207/Kim_Service",
     "remoteName": "origin",
@@ -106,9 +106,9 @@
       "source": "canonical:agents/backend-data-engineer",
       "revision": "2ced5b407c206072041dae4604352eb13715ba9d",
       "snapshot": "committed-component-tree",
-      "version": "0.4.1",
-      "contractSha256": "e4563877f661f7e855cf675bbf3706fd3510f66c9d57051e5bbd4c729e8cfd42",
-      "contentSha256": "d7ec54c9ba51a3c03d1c38eb041b10d3d54e18673289410de609ba090b4e8ea5",
+      "version": "0.4.2",
+      "contractSha256": "17b039502ef96ed53c434f873fa73fc8231abe55ad653e6e8981c13552455b8b",
+      "contentSha256": "400fab6c31784d860eb41deb8cce4fc222e3511126a5dced359ca572e09b90f4",
       "required": [
         "AGENT.md",
         "capability.json",
@@ -466,9 +466,9 @@
       "source": "canonical:agents/frontend-engineer",
       "revision": "fa2ad6cce9463be4c7aa607e26230adaa297352d",
       "snapshot": "committed-component-tree",
-      "version": "0.5.0",
-      "contractSha256": "91cf73b1d7802f6846fda9375d808f2983fca5ff7d5f85a81f1c1466c406a2dc",
-      "contentSha256": "c524b790ebaf68f397f6ffe54320b654159cd7aa41297d922c9dbc42cce8002d",
+      "version": "0.5.1",
+      "contractSha256": "3b68d03bc4f4ca0226d1d2ab1f1644aee27c94770c8d470baf1182cfbb0cad8d",
+      "contentSha256": "06451aca8eb1912684740bd985c54ac35190c725bbf3a4b09d2043accf43ba4a",
       "required": [
         "AGENT.md",
         "capability.json",
@@ -814,9 +814,9 @@
       "source": "canonical:agents/product-architect",
       "revision": "af742e79291ae8cd3e584edc9358e67eb69a8bc3",
       "snapshot": "committed-component-tree",
-      "version": "0.6.0",
-      "contractSha256": "8b4c10ae655aeb224a12402af7c33473b29253ad3acdc06f739dde5b6007deff",
-      "contentSha256": "744a1a74a0e5c43aa85763b438f49d2519d91fff08780d00fbf573a573f883f9",
+      "version": "0.6.1",
+      "contractSha256": "733abcf2ddb9af9596ba116c16537537b3e6e675beb65fba3150453dde469e80",
+      "contentSha256": "d96a2ed350ca276df96e39be2d69b29677bb0ad200a0e32de1c7f70e601c1fca",
       "required": [
         "AGENT.md",
         "capability.json",
@@ -1522,6 +1522,31 @@
         "tests/contract.test.mjs"
       ],
       "validation": [
+        "node tests/contract.test.mjs"
+      ]
+    },
+    {
+      "id": "engineering-quality-baseline",
+      "kind": "skill",
+      "path": "skills/engineering-quality-baseline",
+      "source": "canonical:skills/engineering-quality-baseline",
+      "revision": "pending-local:08ccd9a4b5105028bf9a4f40adf2e1834070141047dc36814c7fe3a0d85633bb",
+      "snapshot": "capability-contract-pending-release",
+      "version": "0.1.0",
+      "contractSha256": "08ccd9a4b5105028bf9a4f40adf2e1834070141047dc36814c7fe3a0d85633bb",
+      "contentSha256": "95ff989f9d7ea38846f2347e03e52e2cd971742f377b52e1ec1eee7b116478a1",
+      "required": [
+        "capability.json",
+        "CHANGELOG.md",
+        "evals/run.mjs",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "SKILL.md",
+        "tests/contract.test.mjs"
+      ],
+      "validation": [
+        "node evals/run.mjs",
         "node tests/contract.test.mjs"
       ]
     },

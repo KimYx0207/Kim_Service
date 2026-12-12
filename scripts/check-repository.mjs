@@ -11,6 +11,7 @@ import {
   parsePublicVersion
 } from './release-contract.mjs';
 import { checkCatalogArtifacts } from './catalog-automation.mjs';
+import { requiredPublicFiles } from './capability-catalog.mjs';
 import { checkZcodeRelease } from './check-zcode-release.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -362,11 +363,7 @@ function checkCatalog(catalog) {
       }
     }
 
-    const publicFiles = component.kind === 'skill'
-      ? ['SKILL.md', 'README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']
-      : component.kind === 'hook'
-        ? ['README.md', 'LICENSE', 'CHANGELOG.md', 'NOTICE']
-        : [];
+    const publicFiles = requiredPublicFiles(component.kind);
     if (publicFiles.length) {
       for (const publicFile of publicFiles) {
         const absolutePublicFile = path.join(absoluteComponentPath, publicFile);

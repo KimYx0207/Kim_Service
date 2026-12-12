@@ -1,3 +1,7 @@
+## 0.5.1 — 2026-12-12
+
+- Reuse regression coverage that exercises the final change. Keep affected integration and browser checks and repeat them only when there is a new risk or an unresolved question.
+
 ## 0.5.0 — 2026-11-14
 
 - Keep required base rules for tasks outside a scoped override; validate shared page states separately per task. Invalid JSON diagnostics do not echo supplied input.

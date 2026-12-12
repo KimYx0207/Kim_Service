@@ -102,13 +102,13 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 [复盘技能](skills/a-share-review/SKILL.md)使用合成数据演示。替换为自己有权使用的数据后，按[样例](skills/a-share-review/example.json)追加记录并换一个输出文件名。工具不联网取数，不核实来源的真实独立性，也不下单。只安装这项技能可用 `npx github:KimYx0207/Kim_Service install a-share-review --target codex`。
 
-## 六大精选领域套件（102 个组件 · 117 项可检索能力）
+## 六大精选领域套件（103 个组件 · 118 项可检索能力）
 
-**V1.23** 共收录 **62 个专业 Agent、36 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**（含 [跨 Agent 通用思考方法](skills/agent-thinking-patterns/SKILL.md)，并与 ZCode `Meta_Kim` v3.16.2 对齐）。全部组件按受众与高频场景划分为 6 大套件：
+当前源码包含 **62 个专业 Agent、37 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**，分为 6 大套件。使用 [工程质量检查](skills/engineering-quality-baseline/README.md) 或 [现场交付核验](skills/field-delivery/README.md) 时，请从 `main` 获取源码。已发布的版本可从页面顶部下载。
 
 | 套件 ID（CLI 安装名） | 适用人群与场景 | 规模 | 代表性主力组件（点击直达） |
 | --- | --- | --- | --- |
-| **`engineering`**<br>研发与 AI 工程套件 | 全栈研发、架构师、测试与安全工程师 | 30 个<br>（8 精选） | [前端工程](agents/frontend-engineer/AGENT.md) · [后端与数据](agents/backend-data-engineer/AGENT.md) · [应用 AI 工程](agents/applied-ai-engineer/AGENT.md) · [API 契约审查](skills/api-contract-review/SKILL.md) · [数据库渐进迁移](skills/database-migration/SKILL.md) · [跨客户端离线评测](skills/agent-evaluation/SKILL.md) · [多 CLI 协同](tools/claudecode-codex-gemini/README.md) |
+| **`engineering`**<br>研发与 AI 工程套件 | 全栈研发、架构师、测试与安全工程师 | 31 个<br>（8 精选） | [前端工程](agents/frontend-engineer/AGENT.md) · [后端与数据](agents/backend-data-engineer/AGENT.md) · [应用 AI 工程](agents/applied-ai-engineer/AGENT.md) · [API 契约审查](skills/api-contract-review/SKILL.md) · [数据库渐进迁移](skills/database-migration/SKILL.md) · [跨客户端离线评测](skills/agent-evaluation/SKILL.md) · [多 CLI 协同](tools/claudecode-codex-gemini/README.md) |
 | **`product-design`**<br>产品架构与体验设计套件 | 产品经理、UI/UX 设计师、独立开发者 | 18 个<br>（6 精选） | [产品架构师](agents/product-architect/AGENT.md) · [设计系统](agents/design-system-designer/AGENT.md) · [交互设计](agents/interaction-designer/AGENT.md) · [无障碍审计](skills/accessibility-audit/SKILL.md) · [反馈转需求台账](skills/feedback-to-requirements/SKILL.md) · [游戏经济系统](agents/game-economy-designer/AGENT.md) |
 | **`creator-growth`**<br>创作者与增长视觉套件 | 自媒体博主、内容团队、品牌市场与短剧策划 | 11 个<br>（7 精选） | [选题策划](agents/topic-planner/AGENT.md) · [脚本与长文写作](agents/script-writer/AGENT.md) · [标题与封面优化](agents/headline-cover-optimizer/AGENT.md) · [小红书图文套图](skills/xiaohongshu-skill/SKILL.md) · [动态表情贴纸包](skills/kim-sticker-pack/SKILL.md) · [分阶段架构图解](skills/visual-explainer/SKILL.md) · [短剧商业策略](agents/short-drama-strategist/AGENT.md) |
 | **`commerce-finance`**<br>商业经营与财务投研套件 | 创业者、电商操盘手、财务分析与商务法务 | 20 个<br>（8 精选） | [MiniMax 量化](skills/minimax-quant/SKILL.md) · [A 股复盘看板](skills/a-share-review/SKILL.md) · [财务建模与现金预测](agents/financial-modeler/AGENT.md) · [电商经营策略](agents/ecommerce-strategy-planner/AGENT.md) · [出海业务策略](agents/global-expansion-strategist/AGENT.md) · [信用风险分析](agents/credit-risk-analyst/AGENT.md) · [资金流动性](agents/treasury-liquidity-analyst/AGENT.md) · [商业合同审查](agents/contract-review-analyst/AGENT.md) |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Trace each deliverable to its actual entry point, target environment and relevant data window.
+- Compare performance and quality under the same conditions, including complete inputs and the intended outcome.
+
 ## 0.6.0
 
 - Align projectDelta and module implementationNotes with Meta: preserve shared string arrays and legacy nonempty text without changing the source-bound representation.
