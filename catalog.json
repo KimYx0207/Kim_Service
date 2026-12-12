@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repository": "KimYx0207/Kim_Service",
-  "componentCount": 99,
+  "componentCount": 100,
   "release": {
     "repository": "KimYx0207/Kim_Service",
     "remoteName": "origin",
@@ -1276,11 +1276,11 @@
       "kind": "skill",
       "path": "skills/a-share-review",
       "source": "canonical:skills/a-share-review",
-      "revision": "cdf3714e6db5ab588e0028cc47200570e00d962b",
+      "revision": "03523e2c1cc22ca66a0f72b3e261e3aa2d2a8173",
       "snapshot": "committed-component-tree",
-      "version": "0.1.0",
-      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
-      "contentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
+      "version": "0.1.1",
+      "contractSha256": "870058cce68dcd0ade9641ccaf3c01e6b8a45f36ef2426cb2891bea83a70374d",
+      "contentSha256": "9b39b18e6771d74851ddb31d5e920718f9cd375549b68fb0b64564d306621eae",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1915,6 +1915,31 @@
       ],
       "validation": [
         "node tests/contract.test.mjs"
+      ]
+    },
+    {
+      "id": "minimax-quant",
+      "kind": "skill",
+      "path": "skills/minimax-quant",
+      "source": "canonical:skills/minimax-quant",
+      "revision": "e2200b91ca3bf124c28a21372409ef3269c58b59",
+      "snapshot": "committed-component-tree",
+      "version": "1.0.0",
+      "contractSha256": "a5ba5782882aef5623a1ddc3fed07e88e71e29895863d15c8df187884317136d",
+      "contentSha256": "461ba6c584485292ec1655f174966ac5257abcaad60ba294a97923806b6cd4d8",
+      "required": [
+        "capability.json",
+        "CHANGELOG.md",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "SKILL.md",
+        "tests/test_portfolio_check.py",
+        "tests/test_workflow.py"
+      ],
+      "validation": [
+        "python tests/test_portfolio_check.py",
+        "python tests/test_workflow.py"
       ]
     },
     {

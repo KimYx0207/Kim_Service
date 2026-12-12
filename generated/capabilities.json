@@ -1,12 +1,12 @@
 {
   "capabilities": [
     {
-      "componentContentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
+      "componentContentSha256": "9b39b18e6771d74851ddb31d5e920718f9cd375549b68fb0b64564d306621eae",
       "componentId": "a-share-review",
       "componentPath": "skills/a-share-review",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
+      "componentVersion": "0.1.1",
+      "contractSha256": "870058cce68dcd0ade9641ccaf3c01e6b8a45f36ef2426cb2891bea83a70374d",
       "doNotUseWhen": [
         "抓取即时行情、自动判断最新交易日或代替用户买卖证券。",
         "计算仓位、回测策略或估计投资收益。"
@@ -61,8 +61,9 @@
       "sideEffects": [
         "创建一个包含输入来源和研究记录的本地离线看板"
       ],
-      "summary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "summary": "A 股离线复盘。核对多来源股市数据与复权口径，标明数值分歧。",
       "useWhen": [
+        "用已有的「JSON 复盘」「JSON复盘」「JSON 数据复盘」「A 股 JSON」或「A股JSON」记录核对收盘数据。",
         "收盘后对照不同来源的 A 股行情，排查日期、单位和复权口径差异。",
         "按交易日追加研究记录，生成可离线打开的股票或板块复盘看板。"
       ],
@@ -15516,6 +15517,85 @@
       ]
     },
     {
+      "componentContentSha256": "461ba6c584485292ec1655f174966ac5257abcaad60ba294a97923806b6cd4d8",
+      "componentId": "minimax-quant",
+      "componentPath": "skills/minimax-quant",
+      "componentType": "skill",
+      "componentVersion": "1.0.0",
+      "contractSha256": "a5ba5782882aef5623a1ddc3fed07e88e71e29895863d15c8df187884317136d",
+      "doNotUseWhen": [
+        "港美股研究、单次报价、通用回测框架、实盘交易或收益承诺。",
+        "只需用已有 records 和 observations 离线对账时选 a-share-review，不额外取数。"
+      ],
+      "entrypoint": "SKILL.md",
+      "humanGate": {
+        "required": true,
+        "when": [
+          "付费取数、对外分享或覆盖现有记录前需要明确授权"
+        ]
+      },
+      "id": "minimax-quant",
+      "input": {
+        "properties": {
+          "question": {
+            "description": "本轮 A 股研究问题，可附授权材料、模拟约束或已有看板的位置。",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "type": "object"
+      },
+      "output": {
+        "properties": {
+          "evidence": {
+            "description": "来源、日期、口径、核对记录及适用的复算命令。",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limitations": {
+            "description": "未确认的数据、分歧、缺少的执行条件和模拟边界。",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "result": {
+            "description": "可复查的研究结论、模拟表格或已核对的交付文件位置。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result",
+          "evidence",
+          "limitations"
+        ],
+        "type": "object"
+      },
+      "permissions": [
+        "读取用户授权的研究材料和行情来源",
+        "按需运行本地 Python 校验并写入指定的研究文件"
+      ],
+      "sideEffects": [
+        "按任务生成报告或在已授权的看板中追加记录"
+      ],
+      "summary": "MiniMax 量化。A 股收盘复盘、板块强弱、个股研究、模拟仓位和交易规则检验。",
+      "useWhen": [
+        "做一轮「收盘复盘」「股市复盘」「股票复盘」「A 股复盘」或「A股复盘」，按最近完整交易日核对授权来源。",
+        "「更新 A 股看板」「更新A股看板」或「追加一节到看板」，核对复盘看板的导航、来源和历史记录。",
+        "「板块强弱分组」「深挖某只股票」或整理「买卖条件表」，列明支持证据、反例和未知项。",
+        "「模拟仓位」「帮我算仓位」、用模拟账户算「最多能买多少」，或按已有数据检验「A 股回测」规则。"
+      ],
+      "validation": [
+        "tests/test_workflow.py",
+        "tests/test_portfolio_check.py"
+      ]
+    },
+    {
       "componentContentSha256": "9e6027d21a77453c829bb3e651ad8776b131ffb735c7f190842bd841940c9422",
       "componentId": "mobile-app-engineer",
       "componentPath": "agents/mobile-app-engineer",
@@ -23551,8 +23631,8 @@
       ]
     }
   ],
-  "capabilityCount": 114,
-  "componentCount": 99,
+  "capabilityCount": 115,
+  "componentCount": 100,
   "components": [
     {
       "capabilityIds": [
@@ -24523,9 +24603,9 @@
         "a-share-review-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
-      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
+      "componentVersion": "0.1.1",
+      "contentSha256": "9b39b18e6771d74851ddb31d5e920718f9cd375549b68fb0b64564d306621eae",
+      "contractSha256": "870058cce68dcd0ade9641ccaf3c01e6b8a45f36ef2426cb2891bea83a70374d",
       "entrypoint": "SKILL.md",
       "id": "a-share-review",
       "path": "skills/a-share-review",
@@ -24929,6 +25009,22 @@
       "path": "skills/metric-contract",
       "validation": [
         "tests/contract.test.mjs"
+      ]
+    },
+    {
+      "capabilityIds": [
+        "minimax-quant"
+      ],
+      "componentType": "skill",
+      "componentVersion": "1.0.0",
+      "contentSha256": "461ba6c584485292ec1655f174966ac5257abcaad60ba294a97923806b6cd4d8",
+      "contractSha256": "a5ba5782882aef5623a1ddc3fed07e88e71e29895863d15c8df187884317136d",
+      "entrypoint": "SKILL.md",
+      "id": "minimax-quant",
+      "path": "skills/minimax-quant",
+      "validation": [
+        "tests/test_portfolio_check.py",
+        "tests/test_workflow.py"
       ]
     },
     {

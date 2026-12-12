@@ -8,7 +8,7 @@
 
 Kim Service 将软件工程、产品设计、自媒体创作、商业财务与垂直运营中的实战方法论封装为**可直接安装、可离线检索、带输入输出契约与验证脚本**的标准组件包。无论是用 Claude Code / Codex / Cursor / Antigravity 写代码审接口，还是策划爆款选题、制作动态贴纸、搭建 12 个月现金流预测模型，都可以按领域套件一键装入你的 AI 客户端，把“帮我分析一下”升级为可打开、可复算、可核验的真实交付物。
 
-**[打开交互式能力工作台](https://kimyx0207.github.io/Kim_Service/?lang=zh-CN)** · **[V1.22 Release 下载](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22)** · **[更新日志](CHANGELOG.zh-CN.md#v122---2026-12-12)** · **[GitHub 源码](https://github.com/KimYx0207/Kim_Service/tree/main)**
+**[打开交互式能力工作台](https://kimyx0207.github.io/Kim_Service/?lang=zh-CN)** · **[V1.23 Release 下载](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23)** · **[更新日志](CHANGELOG.zh-CN.md#v123---2026-12-12)** · **[GitHub 源码](https://github.com/KimYx0207/Kim_Service/tree/main)**
 
 ---
 
@@ -79,7 +79,20 @@ node skills/requirements-traceability/scripts/run.mjs --html docs/research/gstac
 
 样例有合成观察记录，真实清单默认显示“未观察”。[需求追踪](skills/requirements-traceability/SKILL.md)可导入各版本实测结果，按接口、异常与权限逐一核对。[证据包](skills/evidence-pack/SKILL.md)支持用原话跨分块检索，返回来源、行号和字节范围。
 
-## 用两期样例试跑 A 股复盘
+## 在客户端做 A 股研究
+
+安装 [MiniMax 量化](skills/minimax-quant/README.md) 后，直接说“帮我做一轮 A 股收盘复盘”或“更新 A 股看板，保留原来的分析记录”。使用已有数据源，缺少行情时会说明还需要什么。仓位测算使用模拟输入，实际回测需要已有的历史数据和回测引擎。
+
+```sh
+npx github:KimYx0207/Kim_Service install minimax-quant --target codex
+node bin/kim-service.mjs use --goal "帮我做一轮A股收盘复盘"
+```
+
+第一条命令在当前项目安装技能。第二条在源码目录生成请求草稿，不会取数、调用模型或下单。只有短语唯一匹配时才会选中技能。
+
+如果只想核对手头的 JSON，使用下方的离线复盘技能。升级时可先用 `verify-install` 查看各组件已装版本、源码版本及变动文件，不会覆盖本地内容。
+
+### 用两期样例试跑 A 股复盘
 
 在源码根目录运行以下命令，使用 Node.js 20 或更高版本。打开生成的 `review.html`，可以按日期核对来源、分歧、正反证据和待查问题。
 
@@ -89,16 +102,16 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 [复盘技能](skills/a-share-review/SKILL.md)使用合成数据演示。替换为自己有权使用的数据后，按[样例](skills/a-share-review/example.json)追加记录并换一个输出文件名。工具不联网取数，不核实来源的真实独立性，也不下单。只安装这项技能可用 `npx github:KimYx0207/Kim_Service install a-share-review --target codex`。
 
-## 六大精选领域套件（99 个组件 · 114 项可检索能力）
+## 六大精选领域套件（100 个组件 · 115 项可检索能力）
 
-**V1.22** 共收录 **61 个专业 Agent、34 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**（含 [跨 Agent 通用思考方法](skills/agent-thinking-patterns/SKILL.md)，并与 ZCode `Meta_Kim` v3.16.2 对齐）。全部组件按受众与高频场景划分为 6 大套件：
+**V1.23** 共收录 **61 个专业 Agent、35 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**（含 [跨 Agent 通用思考方法](skills/agent-thinking-patterns/SKILL.md)，并与 ZCode `Meta_Kim` v3.16.2 对齐）。全部组件按受众与高频场景划分为 6 大套件：
 
 | 套件 ID（CLI 安装名） | 适用人群与场景 | 规模 | 代表性主力组件（点击直达） |
 | --- | --- | --- | --- |
 | **`engineering`**<br>研发与 AI 工程套件 | 全栈研发、架构师、测试与安全工程师 | 29 个<br>（8 精选） | [前端工程](agents/frontend-engineer/AGENT.md) · [后端与数据](agents/backend-data-engineer/AGENT.md) · [应用 AI 工程](agents/applied-ai-engineer/AGENT.md) · [API 契约审查](skills/api-contract-review/SKILL.md) · [数据库渐进迁移](skills/database-migration/SKILL.md) · [跨客户端离线评测](skills/agent-evaluation/SKILL.md) · [多 CLI 协同](tools/claudecode-codex-gemini/README.md) |
 | **`product-design`**<br>产品架构与体验设计套件 | 产品经理、UI/UX 设计师、独立开发者 | 18 个<br>（6 精选） | [产品架构师](agents/product-architect/AGENT.md) · [设计系统](agents/design-system-designer/AGENT.md) · [交互设计](agents/interaction-designer/AGENT.md) · [无障碍审计](skills/accessibility-audit/SKILL.md) · [反馈转需求台账](skills/feedback-to-requirements/SKILL.md) · [游戏经济系统](agents/game-economy-designer/AGENT.md) |
 | **`creator-growth`**<br>创作者与增长视觉套件 | 自媒体博主、内容团队、品牌市场与短剧策划 | 11 个<br>（7 精选） | [选题策划](agents/topic-planner/AGENT.md) · [脚本与长文写作](agents/script-writer/AGENT.md) · [标题与封面优化](agents/headline-cover-optimizer/AGENT.md) · [小红书图文套图](skills/xiaohongshu-skill/SKILL.md) · [动态表情贴纸包](skills/kim-sticker-pack/SKILL.md) · [分阶段架构图解](skills/visual-explainer/SKILL.md) · [短剧商业策略](agents/short-drama-strategist/AGENT.md) |
-| **`commerce-finance`**<br>商业经营与财务投研套件 | 创业者、电商操盘手、财务分析与商务法务 | 19 个<br>（7 精选） | [A 股复盘看板](skills/a-share-review/SKILL.md) · [财务建模与现金预测](agents/financial-modeler/AGENT.md) · [电商经营策略](agents/ecommerce-strategy-planner/AGENT.md) · [出海业务策略](agents/global-expansion-strategist/AGENT.md) · [信用风险分析](agents/credit-risk-analyst/AGENT.md) · [资金流动性](agents/treasury-liquidity-analyst/AGENT.md) · [商业合同审查](agents/contract-review-analyst/AGENT.md) |
+| **`commerce-finance`**<br>商业经营与财务投研套件 | 创业者、电商操盘手、财务分析与商务法务 | 20 个<br>（8 精选） | [MiniMax 量化](skills/minimax-quant/SKILL.md) · [A 股复盘看板](skills/a-share-review/SKILL.md) · [财务建模与现金预测](agents/financial-modeler/AGENT.md) · [电商经营策略](agents/ecommerce-strategy-planner/AGENT.md) · [出海业务策略](agents/global-expansion-strategist/AGENT.md) · [信用风险分析](agents/credit-risk-analyst/AGENT.md) · [资金流动性](agents/treasury-liquidity-analyst/AGENT.md) · [商业合同审查](agents/contract-review-analyst/AGENT.md) |
 | **`career-education`**<br>教学设计与职业进阶套件 | 求职者、招聘面试官、课程讲师与知识工作者 | 7 个<br>（4 精选） | [简历优化](agents/resume-editor/AGENT.md) · [面试辅导](agents/interview-coach/AGENT.md) · [结构化招聘设计](agents/hiring-process-designer/AGENT.md) · [课程设计](agents/curriculum-designer/AGENT.md) · [测评题库设计](skills/learning-assessment-design/SKILL.md) · [SOP 规程](skills/sop-runbook/SKILL.md) |
 | **`industry-ops`**<br>企业合规与实体运营套件 | 供应链、制造质量、工程控制、酒旅与农林能源 | 15 个<br>（5 精选） | [供应链计划](agents/supply-chain-planner/AGENT.md) · [设备维护可靠性](agents/maintenance-reliability-engineer/AGENT.md) · [仓储运营](agents/warehouse-operations-analyst/AGENT.md) · [工程项目控制](agents/construction-project-controller/AGENT.md) · [酒店收益管理](agents/hospitality-revenue-analyst/AGENT.md) · [农艺灌溉规划](agents/agronomy-planner/AGENT.md) |
 
@@ -122,7 +135,7 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 如果已经通过 Meta_Kim 或当前客户端接入了 Service，可以直接在实际工作项目的对话里说明目标、材料位置和限制。下面的源码步骤适用于第一次单独接入。
 
-1. **取得源码。** 取得 V1.22 完整源码，或用下面两条命令取得 main 源码。
+1. **取得源码。** 取得 V1.23 完整源码，或用下面两条命令取得 main 源码。
 2. **让 AI 能读到文件。** 在 Codex、Claude Code、Cursor、Gemini CLI 等项目客户端打开 `Kim_Service` 目录。若任务项目在别处，告诉 AI 方法库和业务材料各自的完整路径。
 3. **直接说明任务。** 在 AI 客户端的对话里说出要做什么、材料在哪里、有什么要求，让它查找并读取适合的完整方法。客户端直接读取已安装的组件文件。查看目录和整理请求时才需要用到可选的网页入口。
 4. **打开成果再判断完成。** 让 AI 给出输出文件路径、实际执行的检查和未完成项。检查发现问题后，返回对应步骤修正并保留上一版。
@@ -214,7 +227,7 @@ Agent 从各目录的 `AGENT.md` 进入，Skill 从 `SKILL.md` 进入，再按�
 
 `examples/enterprise-knowledge/` 提供可运行的完整案例：导入固定公开 IBM Cloud 历史资料，逐条核对文档与段落，建立关键词和向量索引，用同一组 188 道公开问题比较 BM25、语义检索、RRF 混合与重排。你可以打开原文、查看引用和失败题，继续验证权限撤回、删除、索引回滚与中断恢复。固定原包实数为 8,578 篇文档、72,442 个段落；每次运行仍重新核对。
 
-本案例包含在 **V1.22 完整源码**中。下载源码包或用页首的 `git clone` 命令取得完整仓库。在 Linux 或 WSL 中，安装 Python 3.12 后，从仓库根目录运行：
+本案例包含在 **V1.23 完整源码**中。下载源码包或用页首的 `git clone` 命令取得完整仓库。在 Linux 或 WSL 中，安装 Python 3.12 后，从仓库根目录运行：
 
 ```bash
 cd examples/enterprise-knowledge
@@ -467,7 +480,7 @@ DSH 里，专业 Agent 方法和 Skill 会作为原生 Skills 被发现，并保
 npm install --global @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
-**准备 Service 包。** 本版 DSH 包为 `Kim_Service-DSH-V1.22.zip`，下载位置为 [V1.22 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22)；也可从对应源码构建。下面的输出路径要换成自己的完整路径，且目录尚不存在：
+**准备 Service 包。** 本版 DSH 包为 `Kim_Service-DSH-V1.23.zip`，下载位置为 [V1.23 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23)；也可从对应源码构建。下面的输出路径要换成自己的完整路径，且目录尚不存在：
 
 ```sh
 node scripts/build-dsh-package.mjs --output "/absolute/path/kim-service-dsh"
@@ -502,7 +515,7 @@ node bin/meta-kim.mjs dsh check --scope project --project-root "/absolute/path/m
 
 ### ZCode
 
-本版 ZCode 包为 **`Kim-ZCode-V1.22.zip`**，对应 Kim 插件版本 **1.22.0**、Meta_Kim 插件版本 **3.16.2**，下载位置为 [V1.22 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22)。完整解压到准备长期保留的位置，选择包含 `marketplace.json` 的目录，保留其下全部插件和资料。
+本版 ZCode 包为 **`Kim-ZCode-V1.23.zip`**，对应 Kim 插件版本 **1.23.0**、Meta_Kim 插件版本 **3.16.2**，下载位置为 [V1.23 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23)。完整解压到准备长期保留的位置，选择包含 `marketplace.json` 的目录，保留其下全部插件和资料。
 
 在 ZCode 打开一个项目，再进入**设置 → 插件 → 创建 → 添加市场**，选择刚才的本地目录。在个人来源里安装并启用 `kim-service-local`；想同时使用 Meta_Kim 的任务组织方法，再安装 `meta-kim-local`。安装后，在插件详情核对角色和技能，在子 Agent 列表找到对应角色，例如 `kim-service-local:financial-modeler`，然后带上目标与材料开始任务。
 
@@ -523,7 +536,7 @@ zcode plugins list --json
 
 这两个客户端当前提供**选定一个 Agent 或 Skill，导出完整技能 ZIP，再在客户端导入**的 beta 接入。包内保留原方法、知识、案例、脚本和许可；Agent 作为 Skill 里的专业方法使用。
 
-**准备文件。** 先安装 Node.js **22.13.0 或更高版本**，运行 `node --version` 核对。下载并完整解压 [Service V1.22](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22) 与 [Meta_Kim v3.16.2](https://github.com/KimYx0207/Meta_Kim/releases/tag/v3.16.2)。在终端进入 Kim_Service 根目录，把下面的 Meta 路径改成源码的实际绝对路径。输出目录必须是尚不存在的新目录，其父目录须已存在；例子导出财务建模：
+**准备文件。** 先安装 Node.js **22.13.0 或更高版本**，运行 `node --version` 核对。下载并完整解压 [Service V1.23](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23) 与 [Meta_Kim v3.16.2](https://github.com/KimYx0207/Meta_Kim/releases/tag/v3.16.2)。在终端进入 Kim_Service 根目录，把下面的 Meta 路径改成源码的实际绝对路径。输出目录必须是尚不存在的新目录，其父目录须已存在；例子导出财务建模：
 
 ```sh
 node scripts/build-desktop-skill-package.mjs --meta-root "/absolute/path/Meta_Kim" --host workbuddy --component financial-modeler --output "/absolute/path/new-workbuddy-finance"

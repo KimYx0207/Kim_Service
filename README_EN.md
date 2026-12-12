@@ -8,7 +8,7 @@
 
 Kim Service packages practitioner workflows across software engineering, product design, creator growth, corporate finance, and industry operations into **installable, contract-verified Agent and Skill bundles**—complete with structured input/output schemas, practitioner reference matrices, runnable scripts, and interactive deliverable showcases. Install curated domain packs into Claude Code, Codex, Cursor, or Antigravity in seconds, turning vague prompts into auditable, editable deliverables.
 
-**[Open Interactive Web Workbench](https://kimyx0207.github.io/Kim_Service/?lang=en)** · **[V1.22 Release Downloads](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22)** · **[Changelog](CHANGELOG.md#v122---2026-12-12)** · **[Browse Source](https://github.com/KimYx0207/Kim_Service/tree/main)**
+**[Open Interactive Web Workbench](https://kimyx0207.github.io/Kim_Service/?lang=en)** · **[V1.23 Release Downloads](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23)** · **[Changelog](CHANGELOG.md#v123---2026-12-12)** · **[Browse Source](https://github.com/KimYx0207/Kim_Service/tree/main)**
 
 ---
 
@@ -72,7 +72,20 @@ All three commands support `--json`. The evaluation example reports fixed answer
 
 Run `node skills/requirements-traceability/scripts/run.mjs --html --example > review-example.html` with a fresh filename. Open the offline report to inspect synthetic failures, missing observations and previous revisions. Replace `--example` with an [inventory](docs/research/independent-capabilities.md) and optional observation file. The [review skill](skills/requirements-traceability/SKILL.md) never infers acceptance from an inventory. The [evidence pack](skills/evidence-pack/README.md) can also find exact text across chunk boundaries and return source citations.
 
-## Try an offline A-share review
+## Research A-shares from your AI client
+
+Install [MiniMax Quant](skills/minimax-quant/README.md), then ask for an A-share closing review or a dashboard update that preserves earlier research. Supply authorized sources. Position checks use simulated inputs. Historical replay requires your own engine and data.
+
+```sh
+npx github:KimYx0207/Kim_Service install minimax-quant --target codex
+node bin/kim-service.mjs use --goal "帮我做一轮A股收盘复盘" --lang en
+```
+
+The first command installs the skill for this project. The second runs from the source root and drafts a request only for a unique phrase match. It fetches no data, calls no model and places no orders.
+
+For existing JSON observations, use the offline workflow below. Before upgrading, `verify-install` lists installed and source versions for affected components alongside file differences. It leaves your files untouched.
+
+### Try an offline A-share review
 
 From the source root with Node.js 20 or later, run the command below. Open `review.html` to compare sources, disagreements, supporting and opposing evidence, and open questions by date.
 
@@ -82,16 +95,16 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 The [review skill](skills/a-share-review/SKILL.md) uses [synthetic observations](skills/a-share-review/example.json). Append authorized records to your own copy and choose a fresh output filename. The tool cannot establish provider independence, fetch quotes or place orders. To install just this skill, run `npx github:KimYx0207/Kim_Service install a-share-review --target codex`.
 
-## Six Curated Domain Packs (99 Packages · 114 Searchable Capabilities)
+## Six Curated Domain Packs (100 Packages · 115 Searchable Capabilities)
 
-**V1.22** ships **61 specialist Agents, 34 workflow Skills, 2 Hooks, and 2 engineering Tools** (including [cross-Agent thinking patterns](skills/agent-thinking-patterns/SKILL.md) and ZCode `Meta_Kim` v3.16.2 alignment), organized into six domain packs:
+**V1.23** ships **61 specialist Agents, 35 workflow Skills, 2 Hooks, and 2 engineering Tools** (including [cross-Agent thinking patterns](skills/agent-thinking-patterns/SKILL.md) and ZCode `Meta_Kim` v3.16.2 alignment), organized into six domain packs:
 
 | Pack ID (CLI Selector) | Audience & Focus | Size | Flagship Packages |
 | --- | --- | --- | --- |
 | **`engineering`**<br>Engineering & AI Systems | Full-stack developers, architects, QA & AppSec engineers | 29 pkgs<br>(8 featured) | [Frontend Engineer](agents/frontend-engineer/AGENT.md) · [Backend & Data](agents/backend-data-engineer/AGENT.md) · [Applied AI](agents/applied-ai-engineer/AGENT.md) · [API Contract Review](skills/api-contract-review/SKILL.md) · [Database Migration](skills/database-migration/SKILL.md) · [Agent Evaluation](skills/agent-evaluation/SKILL.md) · [Multi-CLI Bridge](tools/claudecode-codex-gemini/README.md) |
 | **`product-design`**<br>Product & Design Systems | Product managers, UI/UX designers, indie builders | 18 pkgs<br>(6 featured) | [Product Architect](agents/product-architect/AGENT.md) · [Design System](agents/design-system-designer/AGENT.md) · [Interaction Design](agents/interaction-designer/AGENT.md) · [Accessibility Audit](skills/accessibility-audit/SKILL.md) · [Feedback to Requirements](skills/feedback-to-requirements/SKILL.md) · [Game Economy](agents/game-economy-designer/AGENT.md) |
 | **`creator-growth`**<br>Creator & Growth Studio | Content creators, video producers, brand marketers | 11 pkgs<br>(7 featured) | [Topic Planner](agents/topic-planner/AGENT.md) · [Script & Essay Writer](agents/script-writer/AGENT.md) · [Headline & Cover Optimizer](agents/headline-cover-optimizer/AGENT.md) · [Xiaohongshu Visual Kit](skills/xiaohongshu-skill/SKILL.md) · [Sticker Pack Studio](skills/kim-sticker-pack/SKILL.md) · [Visual Explainer](skills/visual-explainer/SKILL.md) · [Short-Drama Strategy](agents/short-drama-strategist/AGENT.md) |
-| **`commerce-finance`**<br>Commerce & Finance | Founders, ecommerce operators, FP&A, credit & legal teams | 19 pkgs<br>(7 featured) | [A-share review](skills/a-share-review/SKILL.md) · [Financial Modeler](agents/financial-modeler/AGENT.md) · [Ecommerce Strategy](agents/ecommerce-strategy-planner/AGENT.md) · [Global Expansion](agents/global-expansion-strategist/AGENT.md) · [Credit Risk](agents/credit-risk-analyst/AGENT.md) · [Treasury Liquidity](agents/treasury-liquidity-analyst/AGENT.md) · [Contract Review](agents/contract-review-analyst/AGENT.md) |
+| **`commerce-finance`**<br>Commerce & Finance | Founders, ecommerce operators, FP&A, credit & legal teams | 20 pkgs<br>(8 featured) | [MiniMax Quant](skills/minimax-quant/SKILL.md) · [A-share review](skills/a-share-review/SKILL.md) · [Financial Modeler](agents/financial-modeler/AGENT.md) · [Ecommerce Strategy](agents/ecommerce-strategy-planner/AGENT.md) · [Global Expansion](agents/global-expansion-strategist/AGENT.md) · [Credit Risk](agents/credit-risk-analyst/AGENT.md) · [Treasury Liquidity](agents/treasury-liquidity-analyst/AGENT.md) · [Contract Review](agents/contract-review-analyst/AGENT.md) |
 | **`career-education`**<br>Learning & Career | Job seekers, hiring managers, educators, ops leads | 7 pkgs<br>(4 featured) | [Resume Editor](agents/resume-editor/AGENT.md) · [Interview Coach](agents/interview-coach/AGENT.md) · [Hiring Process Design](agents/hiring-process-designer/AGENT.md) · [Curriculum Designer](agents/curriculum-designer/AGENT.md) · [Assessment Design](skills/learning-assessment-design/SKILL.md) · [SOP Runbook](skills/sop-runbook/SKILL.md) |
 | **`industry-ops`**<br>Enterprise & Vertical Ops | Supply chain, reliability, construction, hospitality & agronomy | 15 pkgs<br>(5 featured) | [Supply Chain Planner](agents/supply-chain-planner/AGENT.md) · [Maintenance Reliability](agents/maintenance-reliability-engineer/AGENT.md) · [Warehouse Ops](agents/warehouse-operations-analyst/AGENT.md) · [Construction Control](agents/construction-project-controller/AGENT.md) · [Hospitality Revenue](agents/hospitality-revenue-analyst/AGENT.md) · [Agronomy Planner](agents/agronomy-planner/AGENT.md) |
 
@@ -115,7 +128,7 @@ The actual research is recorded in dated notes for [ecommerce](docs/research/eco
 
 If Service is already connected through Meta_Kim or your current client, describe your goal, material locations, and constraints directly in the conversation for your actual work project. The source setup below is for a first standalone connection.
 
-1. **Get the source.** Obtain the complete V1.22 source, or use the two commands below to obtain main.
+1. **Get the source.** Obtain the complete V1.23 source, or use the two commands below to obtain main.
 2. **Make the files accessible to your AI.** Open `Kim_Service` in a project client such as Codex, Claude Code, Cursor, or Gemini CLI. If your work lives elsewhere, provide the full paths to both the method library and the task materials.
 3. **Describe the task directly.** In your AI client, say what you want to achieve, where the materials are, and what requirements apply. Ask it to find and read the appropriate complete method. The runtime reads the installed component files directly. The optional web catalog is only for discovery and preparing requests.
 4. **Open the delivery before calling it done.** Ask for file paths, checks actually performed, and unfinished items. Repair the affected step when a check fails, keeping the previous version.
@@ -207,7 +220,7 @@ See the [reference-adoption record](docs/verification/reference-adoption-2026111
 
 `examples/enterprise-knowledge/` contains a runnable case: import a fixed public IBM Cloud historical corpus, audit documents and passages, build lexical and vector indexes, and compare BM25, dense retrieval, RRF fusion and reranking on the same 188 public benchmark questions. Open source passages, inspect citations and failed queries, and exercise permission withdrawal, deletion, index rollback and interrupted-job recovery. The pinned archives contain 8,578 document records and 72,442 passages; every run audits its own inputs.
 
-This example is included in the **complete V1.22 source**. Download the source package or use the `git clone` command above. On Linux or WSL with Python 3.12 installed, run from the repository root:
+This example is included in the **complete V1.23 source**. Download the source package or use the `git clone` command above. On Linux or WSL with Python 3.12 installed, run from the repository root:
 
 ```bash
 cd examples/enterprise-knowledge
@@ -460,7 +473,7 @@ In DSH, specialist Agent methods and Skills are discovered as native Skills, ret
 npm install --global @deepseek-ai/dsh@0.2.2-rc.1
 ```
 
-**Prepare the Service package.** The DSH package for this version is `Kim_Service-DSH-V1.22.zip`; its download location is the [V1.22 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22). You can also build it from the matching source. Replace the output below with your own full path; the directory must not exist yet:
+**Prepare the Service package.** The DSH package for this version is `Kim_Service-DSH-V1.23.zip`; its download location is the [V1.23 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23). You can also build it from the matching source. Replace the output below with your own full path; the directory must not exist yet:
 
 ```sh
 node scripts/build-dsh-package.mjs --output "/absolute/path/kim-service-dsh"
@@ -495,7 +508,7 @@ Use the Git root if the project has a repository, or the project directory if it
 
 ### ZCode
 
-The ZCode package for this version is **`Kim-ZCode-V1.22.zip`**, with Kim plugin version **1.22.0** and Meta_Kim plugin version **3.16.2**; its download location is the [V1.22 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22). Extract it fully into a permanent location. Select the directory containing `marketplace.json` and keep all its plugin and resource folders.
+The ZCode package for this version is **`Kim-ZCode-V1.23.zip`**, with Kim plugin version **1.23.0** and Meta_Kim plugin version **3.16.2**; its download location is the [V1.23 Release](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23). Extract it fully into a permanent location. Select the directory containing `marketplace.json` and keep all its plugin and resource folders.
 
 Open a project in ZCode, then go to **Settings → Plugins → Create → Add marketplace** and choose that local directory. Install and enable `kim-service-local` from the personal source; add `meta-kim-local` if you also want Meta_Kim's task coordination. Inspect the installed roles and Skills in the plugin details, find a role such as `kim-service-local:financial-modeler` in the subagent list, and start with your goal and materials.
 
@@ -516,7 +529,7 @@ For an update, preserve personal changes and replace the original marketplace di
 
 The current beta integration lets you **select one Agent or Skill, export its complete Skill ZIP, and import it in the client**. Methods, knowledge, examples, scripts, and licenses stay together; an Agent is used as the professional method inside the Skill.
 
-**Prepare the sources.** Install Node.js **22.13.0 or later** and check it with `node --version`. Download and fully extract [Service V1.22](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.22) and [Meta_Kim v3.16.2](https://github.com/KimYx0207/Meta_Kim/releases/tag/v3.16.2). In a terminal at the Kim_Service root, replace the Meta path below with the source directory's actual absolute path. The output must be a new directory inside an existing parent directory. This exports financial modeling:
+**Prepare the sources.** Install Node.js **22.13.0 or later** and check it with `node --version`. Download and fully extract [Service V1.23](https://github.com/KimYx0207/Kim_Service/releases/tag/V1.23) and [Meta_Kim v3.16.2](https://github.com/KimYx0207/Meta_Kim/releases/tag/v3.16.2). In a terminal at the Kim_Service root, replace the Meta path below with the source directory's actual absolute path. The output must be a new directory inside an existing parent directory. This exports financial modeling:
 
 ```sh
 node scripts/build-desktop-skill-package.mjs --meta-root "/absolute/path/Meta_Kim" --host workbuddy --component financial-modeler --output "/absolute/path/new-workbuddy-finance"

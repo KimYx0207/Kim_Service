@@ -4,6 +4,30 @@
 
 Kim Service collection releases use `V<major>.<minor>`. Each component keeps its own version and source history. Detailed past checks are in the [testing record](docs/verification-history.md).
 
+## V1.23 - 2026-12-12
+
+### Affected components
+
+This release adds [MiniMax Quant](skills/minimax-quant/README.md) alongside the [offline A-share review](skills/a-share-review/README.md) and updates skill discovery, request drafts and installation checks.
+
+### User-visible changes
+
+- Ask your client to review an A-share close. The package includes the original nine-step workflow, four references, a position simulator and a dashboard checker. Market data and historical replay still require your authorized sources and tools.
+- Check combined simulated positions against current holdings, sector limits, overall exposure and purchase costs. Existing JSON reviews keep their original command.
+- Use `use --goal` to draft a request when a task phrase identifies one workflow. `verify-install` groups missing and changed files by component and shows source and installed versions when available.
+
+### Breaking changes and migration
+
+Install `minimax-quant` as needed. Existing components, records and external integrations stay in place. Client workflows do not require a web page. Users of the offline catalog can generate it with `npm run start:build` from the source root.
+
+### Verification
+
+Tests cover task selection, the original simulation example, damaged dashboards, shared limits and installation differences. Publication requires checks on the same main commit and a comparison against the V1.22 ZCode bundle. Synthetic examples verify calculation and workflow behavior only.
+
+### Source revisions
+
+Kim Service V1.23 and Meta_Kim v3.16.2. See SOURCE-REVISION.txt in the release for the exact revisions.
+
 ## V1.22 - 2026-12-12
 
 ### Affected components
