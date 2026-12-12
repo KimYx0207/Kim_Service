@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "minimax-quant",
+  "componentType": "skill",
+  "componentVersion": "1.0.0",
+  "entrypoint": "SKILL.md",
+  "capabilities": [
+    {
+      "id": "minimax-quant",
+      "summary": "MiniMax 量化。A 股收盘复盘、板块强弱、个股研究、模拟仓位和交易规则检验。",
+      "useWhen": [
+        "做一轮「收盘复盘」「股市复盘」「股票复盘」「A 股复盘」或「A股复盘」，按最近完整交易日核对授权来源。",
+        "「更新 A 股看板」「更新A股看板」或「追加一节到看板」，核对复盘看板的导航、来源和历史记录。",
+        "「板块强弱分组」「深挖某只股票」或整理「买卖条件表」，列明支持证据、反例和未知项。",
+        "「模拟仓位」「帮我算仓位」、用模拟账户算「最多能买多少」，或按已有数据检验「A 股回测」规则。"
+      ],
+      "doNotUseWhen": [
+        "港美股研究、单次报价、通用回测框架、实盘交易或收益承诺。",
+        "只需用已有 records 和 observations 离线对账时选 a-share-review，不额外取数。"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "description": "本轮 A 股研究问题，可附授权材料、模拟约束或已有看板的位置。" }
+        },
+        "required": ["question"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "result": { "type": "string", "description": "可复查的研究结论、模拟表格或已核对的交付文件位置。" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "来源、日期、口径、核对记录及适用的复算命令。" },
+          "limitations": { "type": "array", "items": { "type": "string" }, "description": "未确认的数据、分歧、缺少的执行条件和模拟边界。" }
+        },
+        "required": ["result", "evidence", "limitations"]
+      },
+      "permissions": ["读取用户授权的研究材料和行情来源", "按需运行本地 Python 校验并写入指定的研究文件"],
+      "sideEffects": ["按任务生成报告或在已授权的看板中追加记录"],
+      "humanGate": {
+        "required": true,
+        "when": ["付费取数、对外分享或覆盖现有记录前需要明确授权"]
+      },
+      "validation": ["tests/test_workflow.py", "tests/test_portfolio_check.py"]
+    }
+  ]
+}

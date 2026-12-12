@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "roleId": "minimax-quant",
+  "protocol": "host-bound-task-method-v1",
+  "runtimeStatus": "needs_probe",
+  "automaticInvocation": false,
+  "coordinationOwner": "caller",
+  "finalAcceptance": "caller_only",
+  "steps": [
+    "确认研究对象属于 A 股。单次行情、港美股或实盘执行不进入此流程。若只对已有 JSON 记录离线核对，转用 a-share-review。",
+    "按 SKILL.md 确定本轮问题。取数时阅读 data-discipline，更新看板时阅读 dashboard-spec，模拟或回放时阅读 sizing-and-backtest，触发条件不清时阅读 trigger-and-eval。",
+    "对每条观测保留日期、口径、来源和反例。缺数据就说明限制。模拟先运行 scripts/portfolio_check.py，合并超限时只列出约束，不采用各自独立的上限作为组合。",
+    "只交付本轮要求的材料。看板另核历史、正文与离线渲染，回放列出数据、基准、费用和未模拟条件。遵守当前宿主权限与交付方式。"
+  ],
+  "acceptance": [
+    "结论可以回到原始观测或输入，冲突与不可得项目明确列出。",
+    "模拟结果附上约束复算，未实际运行的取数、回放和浏览器检查不计为通过。"
+  ],
+  "knowledgeAssets": [
+    { "id": "host-guide", "path": "README.md", "appliesTo": ["always"], "sourceRefs": ["original-tools", "service-checks"] },
+    { "id": "data-discipline", "path": "references/data-discipline.md", "appliesTo": ["market-data"], "sourceRefs": ["original-workflow"] },
+    { "id": "dashboard-spec", "path": "references/dashboard-spec.md", "appliesTo": ["dashboard"], "sourceRefs": ["original-workflow"] },
+    { "id": "sizing-and-backtest", "path": "references/sizing-and-backtest.md", "appliesTo": ["simulation"], "sourceRefs": ["original-workflow"] },
+    { "id": "trigger-and-eval", "path": "references/trigger-and-eval.md", "appliesTo": ["evaluation"], "sourceRefs": ["original-workflow"] }
+  ],
+  "expertise": {
+    "schemaVersion": 1,
+    "domain": "A 股研究、模拟约束和历史规则检验",
+    "scope": ["依据完整交易日核实收盘资料。", "复查模拟约束、回放假设和研究记录。"],
+    "knowledgeAssetIds": ["host-guide", "data-discipline", "dashboard-spec", "sizing-and-backtest", "trigger-and-eval"],
+    "diagnosticSequence": [
+      { "id": "scope", "question": "市场、问题和资料是否适合本次研究？", "evidenceRequired": ["研究对象、口径、交易日或模拟参数"], "whenMissing": "只补问会改变结果的缺口，未获得材料前不猜测数值。" },
+      { "id": "sources", "question": "两个数字是否来自独立且可比的资料？", "evidenceRequired": ["日期、单位、来源链和原始取值"], "whenMissing": "将未经核实或有冲突的项目单列。" },
+      { "id": "replay", "question": "单项结果合并后是否仍符合共享限制？", "evidenceRequired": ["原有持仓、费用、总仓和行业上限及模拟复核结果"], "whenMissing": "限制结论为单项模拟，说明不能合并的原因。" }
+    ],
+    "decisionRules": [
+      { "id": "separate", "when": "样本或来源存在分歧", "action": "保留差异并说明如何复核。", "avoid": "把缺值当零，或把同一个上游的转载当独立验证。" },
+      { "id": "simulate", "when": "模拟存在共享额度或回放缺少必要数据", "action": "复核同一账户的合计占用，逐项列出未模拟条件。", "avoid": "把独立上限合并为委托，或将示例参数当成真实账户数据。" }
+    ],
+    "contractGuidance": [
+      {
+        "capabilityId": "minimax-quant",
+        "inputGuidance": [
+          { "field": "question", "interpretation": "本轮希望解决的研究问题及可用材料。", "onMissing": "说明缺少的对象或约束，只获取授权范围内的材料。" }
+        ],
+        "outputChecks": [
+          { "id": "scope-check", "field": "result", "criterion": "结果对应本轮任务与样本，模拟结论经原始参数复核。", "rejectWhen": "把不可用数据、冲突数值或超限组合写成可执行判断。", "verificationMethod": "domain_review", "evidenceRequired": ["原问题、交付内容及适用的计算结果"], "blocking": true },
+          { "id": "source-check", "field": "evidence", "criterion": "关键结果能回到输入、来源或脚本输出。", "rejectWhen": "没有复核记录，或将计划执行写成已完成。", "verificationMethod": "source_check", "evidenceRequired": ["来源、日期和对照记录或模拟输入与执行回执"], "blocking": true },
+          { "id": "limit-check", "field": "limitations", "criterion": "披露实际影响结论的缺项和模拟边界。", "rejectWhen": "隐去超限、数据缺失或回放假设。", "verificationMethod": "artifact_inspection", "evidenceRequired": ["待核项目或限制清单"], "blocking": true }
+        ]
+      }
+    ],
+    "reviewBoundary": {
+      "humanReviewTriggers": ["拟付费取数、对外发送或覆盖历史看板。"],
+      "prohibitedClaims": ["模拟验证了未来收益。", "单次结构测试证明看板已在浏览器实际运行。"]
+    },
+    "evaluation": { "casesPath": "evals/professional-cases.json", "professionalEffect": "not_evaluated", "evidenceKind": "authored_examples" }
+  }
+}

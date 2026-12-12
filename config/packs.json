@@ -145,6 +145,7 @@
       "audience": ["founder", "operator", "analyst"],
       "featured": [
         "financial-modeler",
+        "minimax-quant",
         "a-share-review",
         "ecommerce-strategy-planner",
         "global-expansion-strategist",
@@ -154,6 +155,7 @@
       ],
       "components": [
         "financial-modeler",
+        "minimax-quant",
         "a-share-review",
         "business-finance-analyst",
         "accounting-reconciliation-analyst",

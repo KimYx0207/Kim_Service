@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "id": "a-share-review",
   "componentType": "skill",
-  "componentVersion": "0.1.0",
+  "componentVersion": "0.1.1",
   "entrypoint": "SKILL.md",
   "capabilities": [
     {
       "id": "a-share-review-deliver",
-      "summary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "summary": "A 股离线复盘。核对多来源股市数据与复权口径，标明数值分歧。",
       "useWhen": [
+        "用已有的「JSON 复盘」「JSON复盘」「JSON 数据复盘」「A 股 JSON」或「A股JSON」记录核对收盘数据。",
         "收盘后对照不同来源的 A 股行情，排查日期、单位和复权口径差异。",
         "按交易日追加研究记录，生成可离线打开的股票或板块复盘看板。"
       ],

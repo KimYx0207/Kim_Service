@@ -3,11 +3,12 @@
   "locale": "en",
   "capabilities": {
     "a-share-review-deliver": {
-      "sourceSummary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "sourceSummary": "A 股离线复盘。核对多来源股市数据与复权口径，标明数值分歧。",
       "title": "Review A-share closing data",
       "summary": "Compare stock market observations across sources in an offline dashboard. Keep discrepancies separate from matched data, with supporting evidence, counterpoints and follow-up conditions.",
       "detail": {
         "useWhen": [
+          "Review existing JSON observations from an A-share close without fetching new data.",
           "Compare A-share closing figures and check dates, units and price adjustments across sources.",
           "Add observations by trading day and generate an offline dashboard for a stock or sector."
         ],
@@ -22,7 +23,32 @@
           "verified": "Number of records with matching observations.",
           "unresolved": "Number of records with missing or conflicting observations."
         },
-        "sourceContractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e"
+        "sourceContractSha256": "870058cce68dcd0ade9641ccaf3c01e6b8a45f36ef2426cb2891bea83a70374d"
+      }
+    },
+    "minimax-quant": {
+      "sourceSummary": "MiniMax 量化。A 股收盘复盘、板块强弱、个股研究、模拟仓位和交易规则检验。",
+      "title": "Research A-shares with MiniMax Quant",
+      "summary": "Review an A-share close, compare sectors, research a stock, check simulated position sizes or examine a historical rule test.",
+      "detail": {
+        "useWhen": [
+          "Cross-check authorized observations from the latest completed trading day.",
+          "Update an A-share dashboard and preserve its navigation, sources and history.",
+          "Compare sectors or investigate a stock with evidence, counterexamples and open questions.",
+          "Check simulated position sizes or evaluate assumptions in an A-share backtest."
+        ],
+        "doNotUseWhen": [
+          "Researching other markets, checking a single quote, building a generic backtester, executing orders or promising returns.",
+          "For a local reconciliation of existing JSON records, use a-share-review."
+        ],
+        "humanGate": ["Obtain explicit approval before paying for data, sharing externally or overwriting existing records."],
+        "fields": {
+          "question": "The research question and any authorized sources, simulation constraints or existing dashboard.",
+          "result": "Research findings, a simulation table or the verified output location.",
+          "evidence": "Sources, dates, definitions, comparisons and reproduction steps.",
+          "limitations": "Unverified inputs, discrepancies, missing tools and simulation assumptions."
+        },
+        "sourceContractSha256": "a5ba5782882aef5623a1ddc3fed07e88e71e29895863d15c8df187884317136d"
       }
     },
     "accessibility-audit-deliver": {

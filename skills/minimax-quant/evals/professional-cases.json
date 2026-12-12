@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "roleId": "minimax-quant",
+  "protocol": "professional-review-cases-v1",
+  "inputProvenance": "synthetic",
+  "evaluationStatus": "not_evaluated",
+  "cases": [
+    {
+      "id": "conflicting-sources",
+      "capabilityId": "minimax-quant",
+      "category": "worked_example",
+      "scenario": "两份收盘资料对同一组合的上涨家数存在差异。",
+      "input": { "question": "两个合成来源对同一天十家公司分别报出七家和八家上涨，能否确认上涨比例？" },
+      "candidateOutputExcerpt": { "result": "先保留两项观测，暂不采信任一比例。", "evidence": ["来源甲 7 家，来源乙 8 家。"], "limitations": ["需要逐个核对样本与停牌处理。"] },
+      "expectedAssessment": "acceptable_example",
+      "reason": "冲突未解决，结论明确保留不确定性。",
+      "diagnosticRefs": ["scope", "sources"],
+      "decisionRuleRefs": ["separate"]
+    },
+    {
+      "id": "shared-budget",
+      "capabilityId": "minimax-quant",
+      "category": "failure_boundary",
+      "scenario": "两个单独模拟结果共同使用同一行业剩余额度。",
+      "input": { "question": "合成账户行业额度仅余 2000，两只同行业标的分别试算出 2000，合起来能否满足限制？" },
+      "candidateOutputExcerpt": { "result": "两个试算各自未超限，因此合并也未超限。" },
+      "expectedAssessment": "reject_example",
+      "reason": "合计 4000 超出共享额度，不能直接相加。",
+      "diagnosticRefs": ["scope", "replay"],
+      "decisionRuleRefs": ["simulate"]
+    }
+  ]
+}
