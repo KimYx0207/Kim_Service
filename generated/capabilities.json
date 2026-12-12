@@ -336,7 +336,7 @@
       ]
     },
     {
-      "componentContentSha256": "f5a52ce82707d5fe3013a32a2ad248e2233477a158eff66f1387d0f70634ecdf",
+      "componentContentSha256": "3f53cfdd7535ea4d83dcb6a5e2abac2e480d621ea8512bd326fd2400c37fc71a",
       "componentId": "agent-evaluation",
       "componentPath": "skills/agent-evaluation",
       "componentType": "skill",
@@ -3710,7 +3710,7 @@
       ]
     },
     {
-      "componentContentSha256": "8f0710f2697a498236afdc6b2a513394b948ec2ba256e2e5e78966a6fa8a5be4",
+      "componentContentSha256": "f1dc000852c84ffaeca27d64ada2add198849795b9429dd666e052fcfbeb3bc9",
       "componentId": "customer-case-operations",
       "componentPath": "skills/customer-case-operations",
       "componentType": "skill",
@@ -4518,7 +4518,7 @@
       ]
     },
     {
-      "componentContentSha256": "01643270dbfb328f8341be6f7753d01311c72e50e9e6323bbfe24413e39c4d53",
+      "componentContentSha256": "829def5219a090cb079df5cd1ab550e798bd5f548c7d04eede1dcc7057e519cc",
       "componentId": "data-lineage-impact",
       "componentPath": "skills/data-lineage-impact",
       "componentType": "skill",
@@ -6425,7 +6425,7 @@
       ]
     },
     {
-      "componentContentSha256": "bf13a97a7b2749b35f1bf7deb795d64658b3deb22298c68422b99ce30cab5e35",
+      "componentContentSha256": "d55807135dfe3f55d4ac3a791de3de51ce329b9fb391e94cf5f3d903530894c4",
       "componentId": "evidence-pack",
       "componentPath": "skills/evidence-pack",
       "componentType": "skill",
@@ -7103,7 +7103,7 @@
       ]
     },
     {
-      "componentContentSha256": "34d1eeaaf0a845e9dabb545e27d601c9582b4a1f1584ba2217a642fdabb0db60",
+      "componentContentSha256": "01d340ff92d77066dae5203c97e0ad4028c4391f839f68890a59b97fa5fed8f9",
       "componentId": "feedback-to-requirements",
       "componentPath": "skills/feedback-to-requirements",
       "componentType": "skill",
@@ -9902,7 +9902,7 @@
       ]
     },
     {
-      "componentContentSha256": "baec1fcac8f95714fce640831a8980dc90709aa036a8f6be5c6efb471ffc49ed",
+      "componentContentSha256": "0a2ea0ea6c2a2804bcf83cbe856ef5d1fe344ba46cca4cfc82d83c3770840ca8",
       "componentId": "incident-postmortem",
       "componentPath": "skills/incident-postmortem",
       "componentType": "skill",
@@ -11848,7 +11848,7 @@
       ]
     },
     {
-      "componentContentSha256": "2513345fc43df350f9817b637eb109db3d3b0f086c1c525f788799d48cb292e0",
+      "componentContentSha256": "c1e77504fbc3c52409722ea2030e9cccff02283115b2c4d1e7039818f7dc327a",
       "componentId": "inventory-replenishment",
       "componentPath": "skills/inventory-replenishment",
       "componentType": "skill",
@@ -13757,7 +13757,7 @@
       ]
     },
     {
-      "componentContentSha256": "db50aa02c2894646c5163dbbb5a544ec0eaeeea19f14d5fdd2ce692c9845e440",
+      "componentContentSha256": "1bb255843af6322b3067ead67f15bb9d6e0e2425ca7c76fb76264b6d011f7777",
       "componentId": "mcp-contract-auditor",
       "componentPath": "tools/mcp-contract-auditor",
       "componentType": "tool",
@@ -21206,7 +21206,7 @@
       ]
     },
     {
-      "componentContentSha256": "6d1c842127913f13b1fe826e5c3b839916174c4c591e0f5e5ef8f1c5e5b05906",
+      "componentContentSha256": "af39ba56829833d9e48d1392d5451f5dfb4e5a089dfca83f59b0526c998781a7",
       "componentId": "tender-compliance",
       "componentPath": "skills/tender-compliance",
       "componentType": "skill",
@@ -22787,7 +22787,7 @@
       ]
     },
     {
-      "componentContentSha256": "ddda61fdab11aefae4f29a02c9ee9a29974b897b1e59acd020e9bd8bc03f7913",
+      "componentContentSha256": "9adbca62678e85076159d34eeaba49fa8e0fce97d9eaa3013ff82376f7c72885",
       "componentId": "visual-explainer",
       "componentPath": "skills/visual-explainer",
       "componentType": "skill",
@@ -24554,7 +24554,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "f5a52ce82707d5fe3013a32a2ad248e2233477a158eff66f1387d0f70634ecdf",
+      "contentSha256": "3f53cfdd7535ea4d83dcb6a5e2abac2e480d621ea8512bd326fd2400c37fc71a",
       "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
       "entrypoint": "SKILL.md",
       "id": "agent-evaluation",
@@ -24630,7 +24630,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "8f0710f2697a498236afdc6b2a513394b948ec2ba256e2e5e78966a6fa8a5be4",
+      "contentSha256": "f1dc000852c84ffaeca27d64ada2add198849795b9429dd666e052fcfbeb3bc9",
       "contractSha256": "5d3544a20234562a266176c1b9f9bc47522991be17094f4124ffc6e505bf9d4b",
       "entrypoint": "SKILL.md",
       "id": "customer-case-operations",
@@ -24645,7 +24645,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "01643270dbfb328f8341be6f7753d01311c72e50e9e6323bbfe24413e39c4d53",
+      "contentSha256": "829def5219a090cb079df5cd1ab550e798bd5f548c7d04eede1dcc7057e519cc",
       "contractSha256": "b77422bc9034b079c52facf285a98e374938b09ae075416ad0914386fb258e84",
       "entrypoint": "SKILL.md",
       "id": "data-lineage-impact",
@@ -24675,7 +24675,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.3.0",
-      "contentSha256": "bf13a97a7b2749b35f1bf7deb795d64658b3deb22298c68422b99ce30cab5e35",
+      "contentSha256": "d55807135dfe3f55d4ac3a791de3de51ce329b9fb391e94cf5f3d903530894c4",
       "contractSha256": "3733fca79ae832379bc12a31b2f7609955f9629b94ce7cd637fee5ea0c5ec89f",
       "entrypoint": "SKILL.md",
       "id": "evidence-pack",
@@ -24705,7 +24705,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "34d1eeaaf0a845e9dabb545e27d601c9582b4a1f1584ba2217a642fdabb0db60",
+      "contentSha256": "01d340ff92d77066dae5203c97e0ad4028c4391f839f68890a59b97fa5fed8f9",
       "contractSha256": "1a4b761ec1eb80a3c97a7066595f347ca30e5f1bc6828d845f8401853aae47db",
       "entrypoint": "SKILL.md",
       "id": "feedback-to-requirements",
@@ -24786,7 +24786,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "baec1fcac8f95714fce640831a8980dc90709aa036a8f6be5c6efb471ffc49ed",
+      "contentSha256": "0a2ea0ea6c2a2804bcf83cbe856ef5d1fe344ba46cca4cfc82d83c3770840ca8",
       "contractSha256": "3fa9048b47254cf57bc2d84713e8300346e381a867a3cdee3cc09bc20ecd04d0",
       "entrypoint": "SKILL.md",
       "id": "incident-postmortem",
@@ -24801,7 +24801,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "2513345fc43df350f9817b637eb109db3d3b0f086c1c525f788799d48cb292e0",
+      "contentSha256": "c1e77504fbc3c52409722ea2030e9cccff02283115b2c4d1e7039818f7dc327a",
       "contractSha256": "3774a46d885c32169d147bba8163b29d5580144549bf9be9343c153b06517bcc",
       "entrypoint": "SKILL.md",
       "id": "inventory-replenishment",
@@ -25021,7 +25021,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "6d1c842127913f13b1fe826e5c3b839916174c4c591e0f5e5ef8f1c5e5b05906",
+      "contentSha256": "af39ba56829833d9e48d1392d5451f5dfb4e5a089dfca83f59b0526c998781a7",
       "contractSha256": "279f4399ea9bb7d8c87e7ac115b402368780a99bbda341f605e28d9f465bc11b",
       "entrypoint": "SKILL.md",
       "id": "tender-compliance",
@@ -25036,7 +25036,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.2.0",
-      "contentSha256": "ddda61fdab11aefae4f29a02c9ee9a29974b897b1e59acd020e9bd8bc03f7913",
+      "contentSha256": "9adbca62678e85076159d34eeaba49fa8e0fce97d9eaa3013ff82376f7c72885",
       "contractSha256": "eddc33c1d59fb33e8ca5ca2153cc368f089062974f1b9568132705f7963e52c3",
       "entrypoint": "SKILL.md",
       "id": "visual-explainer",
@@ -25090,7 +25090,7 @@
       ],
       "componentType": "tool",
       "componentVersion": "0.1.2",
-      "contentSha256": "db50aa02c2894646c5163dbbb5a544ec0eaeeea19f14d5fdd2ce692c9845e440",
+      "contentSha256": "1bb255843af6322b3067ead67f15bb9d6e0e2425ca7c76fb76264b6d011f7777",
       "contractSha256": "5350a9661b8fd2a5ca8e4397e748d13b03d39b37337753790b63f94647848a8a",
       "entrypoint": "README.md",
       "id": "mcp-contract-auditor",
