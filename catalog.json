@@ -1276,11 +1276,11 @@
       "kind": "skill",
       "path": "skills/a-share-review",
       "source": "canonical:skills/a-share-review",
-      "revision": "32da1127000aad20f6429e03868c8d86b5b775c8",
+      "revision": "cdf3714e6db5ab588e0028cc47200570e00d962b",
       "snapshot": "committed-component-tree",
       "version": "0.1.0",
       "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
-      "contentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "contentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
       "required": [
         "capability.json",
         "CHANGELOG.md",

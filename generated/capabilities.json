@@ -1,7 +1,7 @@
 {
   "capabilities": [
     {
-      "componentContentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "componentContentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
       "componentId": "a-share-review",
       "componentPath": "skills/a-share-review",
       "componentType": "skill",
@@ -24518,7 +24518,7 @@
       ],
       "componentType": "skill",
       "componentVersion": "0.1.0",
-      "contentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "contentSha256": "51ee4bfb1a812a77fd79a659e4a6dddf52bc5a2d47919a354dd1467128041b52",
       "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
       "entrypoint": "SKILL.md",
       "id": "a-share-review",
