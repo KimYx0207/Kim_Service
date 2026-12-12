@@ -10,6 +10,47 @@ import {run as files} from '../scripts/files.mjs';
 import {hash,bytes} from '../scripts/runtime.mjs';
 const context={organizationId:'company',workId:'work',revision:'r1'};
 const build=text=>({context,operation:'build',sources:[{id:'source',title:'材料',revision:'v1',text}]});
+test('literal search spans UTF-8 chunks, keeps source order and never joins distinct documents', () => {
+  const source = (id,text) => ({id,title:id,revision:'r1',text});
+  const {pack} = run({context,operation:'build',chunkBytes:1024,sources:[
+    source('a','x'.repeat(1020)+'回执编号\n回执编号'),source('b','回执'),source('c','编号'),source('d','无关内容')
+  ]}).result;
+  const read = {context,operation:'read',pack,query:'回执编号'};
+  const page=run({...read,indexPageSize:1,contextBudgetBytes:1200}).result;
+  assert.equal(page.index.total,2);
+  assert.equal(page.index.nextOffset,1);
+  assert.equal(page.context.nextSelectionOffset,1);
+  const next=run({...read,selectionOffset:1,indexOffset:1}).result;
+  assert.deepEqual([...page.context.citations,...next.context.citations].map(c=>c.id),pack.chunks.slice(0,2).map(c=>c.id));
+  assert.equal(next.context.citations[0].startByte,1023);
+  assert.equal(next.context.complete,true);
+  assert.equal(next.index.items[0].sourceId,'a');
+  assert.doesNotMatch(next.context.text,/无关内容/);
+  for (const query of ['.*','不存在']) {
+    const empty=run({...read,query}).result;
+    assert.deepEqual(empty.context.citations,[]);
+    assert.equal(empty.index.total,0);
+    assert.equal(empty.context.text,'');
+  }
+  assert.throws(()=>run({...read,chunkIds:[]}),/chunkIds/);
+  assert.throws(()=>run({...read,query:'  '}),/query/);
+  assert.throws(()=>run({...read,query:'\ud800'}),/unpaired Unicode surrogate/);
+  assert.throws(()=>run({...read,query:'阅'.repeat(512)}),/query byte limit/);
+  assert.throws(()=>run({...build('test'),query:'test'}),/read/);
+});
+test('file search honors source drift, organization scope and the explicit snapshot mode', t => {
+  const workspaceRoot=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'kim-search-')));
+  t.after(()=>fs.rmSync(workspaceRoot,{recursive:true,force:true}));
+  fs.writeFileSync(path.join(workspaceRoot,'note.md'),'# 决定\n以合同回执为准');
+  const opts={context,workspaceRoot,packPath:'proof.json'};
+  const result=files({...opts,operation:'build',sourceFiles:[{id:'n',title:'决定',revision:'v1',path:'note.md'}]}).result;
+  const read={...opts,operation:'read',expectedPackSha256:result.packRef.sha256,query:'回执'};
+  assert.equal(files(read).result.context.citations[0].sourceId,'n');
+  assert.throws(()=>files({...read,context:{...context,organizationId:'other'}}),/context/);
+  fs.writeFileSync(path.join(workspaceRoot,'note.md'),'已作废');
+  assert.throws(()=>files(read),/drift/);
+  assert.equal(files({...read,verifySourceFiles:false}).result.packRef.sourceVerification,'snapshot_only');
+});
 test('Unicode, repeated headings, CRLF and NUL round-trip with bounded paginated context',()=>{
  const text='# 同名\r\n'+('中文😀\0\r\n'.repeat(90000))+'\n# 同名\n尾部';const result=run(build(text)).result;
  assert.equal(result.pack.chunks.map(c=>c.text).join(''),text);assert.equal(result.pack.sources[0].sha256,hash(text));

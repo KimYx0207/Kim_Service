@@ -371,6 +371,10 @@
       "type": "integer",
       "minimum": 1
     },
+    "query": {
+      "type": "string",
+      "minLength": 1
+    },
     "chunkIds": {
       "type": "array",
       "items": {

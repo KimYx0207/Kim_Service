@@ -44,7 +44,7 @@ function writeNew(filename, content) {
 export const run = createHelper(import.meta.url, 'evidence-pack', (input, policy) => {
   assert(bytes(JSON.stringify(input)) <= policy.maxFileRequestBytes, 'File request exceeds configured byte budget');
   const root = rootDirectory(input.workspaceRoot);
-  const options = Object.fromEntries(['indexOffset','indexPageSize','contextBudgetBytes','chunkIds','selectionOffset'].filter(key => Object.hasOwn(input,key)).map(key=>[key,input[key]]));
+  const options = Object.fromEntries(['indexOffset','indexPageSize','contextBudgetBytes','chunkIds','selectionOffset','query'].filter(key => Object.hasOwn(input,key)).map(key=>[key,input[key]]));
   let outcome; let packText; let packFile;
   if (input.operation === 'build') {
     assert(input.sourceFiles?.length, 'build requires sourceFiles');

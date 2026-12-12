@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "requirements-traceability",
   "componentType": "skill",
-  "componentVersion": "0.1.2",
+  "componentVersion": "0.2.0",
   "entrypoint": "SKILL.md",
   "capabilities": [
     {
@@ -136,7 +136,8 @@
         ]
       },
       "validation": [
-        "tests/contract.test.mjs"
+        "tests/contract.test.mjs",
+        "tests/review.test.mjs"
       ]
     }
   ]

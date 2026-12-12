@@ -68,6 +68,17 @@ node skills/agent-evaluation/scripts/run.mjs --example
 
 三条命令都支持 `--json`。评测样例把答对、恢复输出、缺失和关键检查退步分别列出。[查看竞品功能对照与取舍](docs/research/skill-workflows-2026-12-12.md)。
 
+### 核对功能与证据
+
+从[功能对照](docs/research/independent-capabilities.md)选择需要核对的版本。在源码根目录运行以下命令，用浏览器打开生成的文件。文件名已存在时请换一个新名字。
+
+```sh
+node skills/requirements-traceability/scripts/run.mjs --html --example > review-example.html
+node skills/requirements-traceability/scripts/run.mjs --html docs/research/gstack-inventory.json > review-local.html
+```
+
+样例有合成观察记录，真实清单默认显示“未观察”。[需求追踪](skills/requirements-traceability/SKILL.md)可导入各版本实测结果，按接口、异常与权限逐一核对。[证据包](skills/evidence-pack/SKILL.md)支持用原话跨分块检索，返回来源、行号和字节范围。
+
 ## 用两期样例试跑 A 股复盘
 
 在源码根目录运行以下命令，使用 Node.js 20 或更高版本。打开生成的 `review.html`，可以按日期核对来源、分歧、正反证据和待查问题。

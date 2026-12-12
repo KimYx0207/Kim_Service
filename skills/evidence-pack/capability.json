@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "evidence-pack",
   "componentType": "skill",
-  "componentVersion": "0.2.0",
+  "componentVersion": "0.3.0",
   "entrypoint": "SKILL.md",
   "capabilities": [
     {
@@ -69,6 +69,11 @@
           "contextBudgetBytes": {
             "type": "integer",
             "minimum": 1
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "只读时逐字查找，按来源顺序返回命中的完整分块及引用。不能与 chunkIds 同时使用。"
           },
           "chunkIds": {
             "type": "array",

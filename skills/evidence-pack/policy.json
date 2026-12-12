@@ -16,5 +16,6 @@
   "maxFileRequestBytes": 65536,
   "maxFileResponseBytes": 131072,
   "maxSources": 128,
+  "maxQueryBytes": 1024,
   "maxSectionsPerSource": 10000
 }

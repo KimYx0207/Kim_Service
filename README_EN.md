@@ -68,6 +68,10 @@ node skills/agent-evaluation/scripts/run.mjs --example
 
 All three commands support `--json`. The evaluation example reports fixed answers, restored outputs, missing answers and individual regressions separately. See the [feature comparison and design decisions (Chinese)](docs/research/skill-workflows-2026-12-12.md).
 
+### Review feature coverage and evidence
+
+Run `node skills/requirements-traceability/scripts/run.mjs --html --example > review-example.html` with a fresh filename. Open the offline report to inspect synthetic failures, missing observations and previous revisions. Replace `--example` with an [inventory](docs/research/independent-capabilities.md) and optional observation file. The [review skill](skills/requirements-traceability/SKILL.md) never infers acceptance from an inventory. The [evidence pack](skills/evidence-pack/README.md) can also find exact text across chunk boundaries and return source citations.
+
 ## Try an offline A-share review
 
 From the source root with Node.js 20 or later, run the command below. Open `review.html` to compare sources, disagreements, supporting and opposing evidence, and open questions by date.

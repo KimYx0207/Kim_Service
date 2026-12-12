@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-12
+
+- Compare an inventory with supplied observations by interface, scenario and implementation revision. Separate failures from stale and missing evidence.
+- Filter the offline HTML report by interface, group, check status or text. Expand each row to inspect missing observations and individual records.
+
 ## 0.1.2 - 2026-11-11
 
 - Use task-specific handling for material unknowns and existing authorization.

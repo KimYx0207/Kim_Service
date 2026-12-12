@@ -1,0 +1,11 @@
+{
+  "source": "example:review",
+  "revision": "original-1",
+  "environment": "synthetic",
+  "implementationRevision": "candidate-2",
+  "checks": [
+    {"kind":"cli","id":"verify","scenario":"normal","status":"pass","implementationRevision":"candidate-2","evidence":"example:run-1","expected":"列出引用","observed":"包含来源和行号"},
+    {"kind":"cli","id":"verify","scenario":"failure","detail":"来源变动","status":"fail","implementationRevision":"candidate-2","evidence":"example:run-2","expected":"标为待复核","observed":"旧证据仍显示有效"},
+    {"kind":"tool","id":"verify","scenario":"normal","status":"pass","implementationRevision":"candidate-1","evidence":"example:run-3","expected":"仅返回本项目记录","observed":"未出现其他项目记录"}
+  ]
+}

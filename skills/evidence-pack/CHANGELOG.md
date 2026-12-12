@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2026-12-12
+
+- Find exact text across chunk boundaries within each source. Return only matching chunks with their citations and keep the existing budget, pagination and drift checks.
+
 ## 0.2.0 - 2026-12-12
 
 - Run the bundled offline example with `node scripts/run.mjs --example` without shell redirection.

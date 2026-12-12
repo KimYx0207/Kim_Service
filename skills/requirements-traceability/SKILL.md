@@ -13,6 +13,16 @@ description: 连接需求、决策、实现、测试与验收证据并处理变�
 - `artifacts`：设计、代码、文档、执行/测试记录与版本 缺失时：未给证据只映射计划，状态未观察
 - `changes`：变更、依赖、接受责任和已获决定 缺失时：缺决定保留待定，独立范围可继续分析
 
+## 离线核对两版功能
+
+在技能目录运行 `node scripts/run.mjs --example`，查看一个新版本复用了旧证据、另一个检查失败的合成案例。复制[入口清单](examples/inventory.json)和[观察记录](examples/observations.json)，用 `node scripts/run.mjs inventory.json observations.json` 核对自己的材料。只传清单会列出尚未验证的项目。
+
+若要在浏览器查看，运行 `node scripts/run.mjs --html --example > review.html`，选择一个新文件名。页面可离线筛选、展开检查。不向外发送数据。导出的页面包含提交的观察与证据位置，分享前先脱敏。
+
+1. 固定源版本、实现版本和环境。分别记录正常流程 `normal`、失败 `failure`、恢复 `recovery`、权限边界 `permissions`。相同名称的不同接口单独检查。用 `detail` 区分同一类下的多个场景，例如超时和输入错误。
+2. 每条观察保留预期、实际结果和证据定位。缺项、旧版本和失败分别显示。更换环境单独运行，别把不同客户端的结果混合成一次验收。
+3. `reviewable` 只说明四类观察已提交，且提交者报告全部通过。脚本不会打开证据链接、代验操作、认定细节齐全、卸载或授权替换。继续用下面的方法检查实现、真实执行记录及未列出的行为。
+
 ## 执行
 
 1. 阅读 [工作方法](references/professional-method.md)，先确定适用条件与证据范围。

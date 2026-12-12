@@ -1,0 +1,10 @@
+{
+  "source": "example:review",
+  "version": "1.0",
+  "revision": "original-1",
+  "items": [
+    {"group":"交付检查","kind":"cli","id":"verify"},
+    {"group":"交付检查","kind":"tool","id":"verify"},
+    {"group":"检索","kind":"cli","id":"search"}
+  ]
+}

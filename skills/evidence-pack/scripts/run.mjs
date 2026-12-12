@@ -75,16 +75,40 @@ function validatePack(pack, context, policy) {
   }
   assert(total <= policy.maxSourceBytes, 'Pack source byte budget exceeded');
 }
+function matchingChunks(pack, query, policy) {
+  const needle = Buffer.from(query);
+  assert(query.trim() && needle.length <= policy.maxQueryBytes, 'Invalid query or query byte limit exceeded');
+  const matched = new Set();
+  for (const source of pack.sources) {
+    const chunks = pack.chunks.filter(chunk => chunk.sourceId === source.id);
+    const data = Buffer.from(chunks.map(chunk => chunk.text).join(''));
+    // Look across chunk boundaries, never across source documents. A window per
+    // chunk avoids allocating a match for every occurrence in repetitive text.
+    for (const [i, chunk] of chunks.entries()) {
+      const window = data.subarray(chunk.startByte, chunk.endByte + needle.length - 1);
+      const last = window.lastIndexOf(needle);
+      if (last < 0) continue;
+      const end = chunk.startByte + last + needle.length;
+      for (let j = i; j < chunks.length && chunks[j].startByte < end; j++) matched.add(chunks[j].id);
+    }
+  }
+  return pack.chunks.filter(chunk => matched.has(chunk.id));
+}
 export const run = createHelper(import.meta.url, 'evidence-pack', (input, policy) => {
+  if (input.query !== undefined) {
+    assert(input.operation === 'read', 'query requires read');
+    assert(input.chunkIds === undefined, 'query cannot be combined with chunkIds');
+  }
   const pack = input.operation === 'build' ? build(input, policy) : input.pack;
   validatePack(pack, input.context, policy);
-  const offset = boundedInteger(input.indexOffset ?? 0, 0, pack.chunks.length, 'indexOffset');
+  const chunks = input.query === undefined ? pack.chunks : matchingChunks(pack, input.query, policy);
+  const offset = boundedInteger(input.indexOffset ?? 0, 0, chunks.length, 'indexOffset');
   const pageSize = boundedInteger(input.indexPageSize ?? policy.indexPageSize, 1, policy.maxIndexPageSize, 'indexPageSize');
   const budget = boundedInteger(input.contextBudgetBytes ?? policy.contextBudgetBytes, policy.minContextBudgetBytes, policy.maxContextBudgetBytes, 'contextBudgetBytes');
-  const allIds = input.chunkIds ?? pack.chunks.map(item => item.id); assert(new Set(allIds).size === allIds.length, 'Duplicate selected chunk IDs');
+  const allIds = input.chunkIds ?? chunks.map(item => item.id); assert(new Set(allIds).size === allIds.length, 'Duplicate selected chunk IDs');
   const selectionOffset = boundedInteger(input.selectionOffset ?? 0, 0, allIds.length, 'selectionOffset');
   const ids = allIds.slice(selectionOffset);
-  const byId = new Map(pack.chunks.map(item => [item.id, item]));
+  const byId = new Map(chunks.map(item => [item.id, item]));
   for (const id of allIds) assert(byId.has(id), `Unknown chunk ${id}`);
   let text = ''; const citations = []; let minimumRequiredBytes = null;
   for (const id of ids) {
@@ -94,9 +118,9 @@ export const run = createHelper(import.meta.url, 'evidence-pack', (input, policy
     else { minimumRequiredBytes = bytes(entry); break; }
   }
   const remaining = ids.slice(citations.length);
-  const indexItems = pack.chunks.slice(offset, offset + pageSize).map(({ text: ignored, ...item }) => item);
+  const indexItems = chunks.slice(offset, offset + pageSize).map(({ text: ignored, ...item }) => item);
   return { result: { ...(input.operation === 'build' ? { pack } : {}), packSha256: pack.packSha256,
-    index: { items: indexItems, total: pack.chunks.length, offset, nextOffset: offset + pageSize < pack.chunks.length ? offset + pageSize : null },
+    index: { items: indexItems, total: chunks.length, offset, nextOffset: offset + pageSize < chunks.length ? offset + pageSize : null },
     context: { text, bytes: bytes(text), budgetBytes: budget, citations, complete: remaining.length === 0,
       remainingChunkIds: remaining.slice(0, policy.maxIndexPageSize), remainingCount: remaining.length,
       selectionStatus: remaining.length && !citations.length ? 'budget_too_small' : remaining.length ? 'page_complete' : 'selection_complete',
