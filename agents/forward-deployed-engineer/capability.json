@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "forward-deployed-engineer",
+  "componentType": "agent",
+  "componentVersion": "0.1.0",
+  "entrypoint": "AGENT.md",
+  "capabilities": [
+    {
+      "id": "forward-deployed-engineer-deliver",
+      "summary": "跟随一线人员还原客户流程，交付可复现的实现、接口联调记录、对照评测、试点与移交依据 FDE forward deployed engineer field delivery",
+      "useWhen": [
+        "跟着一线人员走一次完整任务，找出重复录入、人工绕行和真正影响业务结果的步骤。",
+        "把原型接入现有数据与接口，交出能复跑的实现或明确标记的待应用补丁。",
+        "对照旧流程和试点结果，判断是否需要停用、恢复人工处理或扩大范围。",
+        "把试点交给接手人独立操作，跟踪培训、故障与反馈的实际结果。"
+      ],
+      "doNotUseWhen": [
+        "只需要单独的产品规格、单个系统接口分析或交付件完整性核验时，选择对应的专业方法。",
+        "要求跳过客户授权、代操作生产环境、发送通知或把敏感数据搬到新系统时，交回授权方处理。",
+        "要求代替行业负责人作风险取舍、出具专业签章或承诺上线成效时，保留待确认项。"
+      ],
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mission": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "客户要改善的决定、使用者、业务目标、组织和项目、版本、行业负责人及授权范围"
+          },
+          "workflow": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "一次真实任务的步骤与例外、基线样本、分母、成本和由业务方确认的停止条件"
+          },
+          "systems": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "现有系统、数据样例、接口约定、实现版本、环境、权限及人工替代路径"
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "材料出处、实际改动与测试回执、试点记录、接手人演示和未决反馈，按版本区分"
+          }
+        },
+        "required": [
+          "mission",
+          "workflow",
+          "systems",
+          "evidence"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "discovery": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "现场任务、现状流程、例外、损失与可验证的业务目标"
+          },
+          "solution": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "最小可交付路径、备选方案、取舍、范围和人工接管条件"
+          },
+          "buildEvidence": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "实际实现或待应用补丁、运行环境、复现步骤和结果"
+          },
+          "integration": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "字段映射、接口责任、异常处理及源端与目标端核对结果"
+          },
+          "evaluation": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "同口径的基线和候选结果、分组退步、成本与证据缺口"
+          },
+          "pilot": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "试点对象、值守安排、观察窗口、停止条件和扩围建议"
+          },
+          "enablement": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "岗位操作说明、独立完成记录、培训缺口与支持安排"
+          },
+          "recovery": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "恢复路径、存量数据核对、事件时间线、反馈与复验计划"
+          },
+          "facts": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "来源、时间、组织与项目范围、版本、单位、假设和冲突"
+          },
+          "limitations": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "缺少的证据、未执行动作及其影响范围"
+          },
+          "handoff": {
+            "type": [
+              "string",
+              "object",
+              "array"
+            ],
+            "description": "产物索引、逐项检查、当前负责人、接手证据和下一步"
+          }
+        },
+        "required": [
+          "discovery",
+          "solution",
+          "buildEvidence",
+          "integration",
+          "evaluation",
+          "pilot",
+          "enablement",
+          "recovery",
+          "facts",
+          "limitations",
+          "handoff"
+        ],
+        "deliveryFormat": "conceptual-human-delivery"
+      },
+      "permissions": [
+        "filesystem:read-user-materials"
+      ],
+      "sideEffects": [],
+      "humanGate": {
+        "required": true,
+        "when": [
+          "新增客户接触、敏感数据使用、外部写入、生产切换或回滚，须由当前宿主核对授权、影响范围和执行人。",
+          "指标口径变更、风险例外、推广范围、接手与最终采纳由对应业务或专业负责人决定。"
+        ]
+      },
+      "validation": [
+        "tests/contract.test.mjs",
+        "tests/receipt-board.test.mjs"
+      ]
+    }
+  ]
+}

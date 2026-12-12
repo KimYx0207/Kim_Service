@@ -94,6 +94,7 @@ The additional industry helpers use this same transport and receipt:
 | Package | Deterministic work | Interpretation limit |
 | --- | --- | --- |
 | `skills/data-lineage-impact` | Bounded dependency traversal, affected objects, evidence paths, ownership gaps and cycles | Coverage is limited to the supplied graph; references are not authenticated |
+| `skills/field-delivery` | Scope and revision binding, two-sided sample reconciliation, outcome, risk and adoption checks, pilot follow-up | Masked samples and team observations only. No production access or acceptance. See the [field guide](../skills/field-delivery/README.md). |
 | `skills/inventory-replenishment` | Periodic-review stock target, pack/MOQ rounding and capacity shortfall | Requires declared demand and lead-time assumptions; no guaranteed fill rate or purchase order |
 | `skills/incident-postmortem` | Zoned timestamps, interval calculations and action/evidence completeness | A single incident does not establish mean recovery time or prove a root cause |
 | `skills/tender-compliance` | Clause-version matching, evidence validity and missing mandatory responses | Complete references still need content review and do not establish legal compliance |

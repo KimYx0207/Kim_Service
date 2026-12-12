@@ -357,6 +357,13 @@
             "zh-CN": "系统工程分析师",
             "en": "Systems engineering analyst"
           }
+        },
+        {
+          "componentId": "forward-deployed-engineer",
+          "title": {
+            "zh-CN": "一线交付工程师",
+            "en": "Forward deployed engineer"
+          }
         }
       ]
     },

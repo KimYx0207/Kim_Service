@@ -1,0 +1,58 @@
+{
+  "context": {
+    "organizationId": "demo-stores",
+    "workId": "receiving",
+    "revision": "r1"
+  },
+  "goal": "让门店收货员只扫一次码就能完成收货，缩短每单处理时间，避免重复记账。",
+  "industry": "零售与电商",
+  "environment": "sandbox",
+  "interfaces": [
+    {
+      "id": "receipts",
+      "source": "收货台",
+      "destination": "库存台账",
+      "version": "v1",
+      "key": "orderId",
+      "fields": [
+        {
+          "name": "orderId",
+          "type": "string"
+        },
+        {
+          "name": "pieces",
+          "type": "integer"
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "time",
+      "kind": "outcome",
+      "label": "每单处理时间",
+      "unit": "分钟",
+      "direction": "lower",
+      "target": 5,
+      "minSamples": 30
+    },
+    {
+      "id": "repeat",
+      "kind": "guardrail",
+      "label": "重复入账率",
+      "unit": "%",
+      "direction": "lower",
+      "target": 0,
+      "minSamples": 30
+    },
+    {
+      "id": "use",
+      "kind": "adoption",
+      "label": "收货员使用率",
+      "unit": "%",
+      "direction": "higher",
+      "target": 80,
+      "minSamples": 10
+    }
+  ]
+}

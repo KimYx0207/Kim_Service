@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "roleId": "forward-deployed-engineer",
+  "protocol": "professional-review-cases-v1",
+  "inputProvenance": "synthetic",
+  "evaluationStatus": "not_evaluated",
+  "cases": [
+    {
+      "id": "receipts-offline",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "门店收货离线重传，退步集中在夜班",
+      "input": {
+        "mission": {
+          "industryId": "commerce",
+          "roleId": "store-performance-analyst",
+          "objective": "区分已收、撤回与待核对，减少重复查单。"
+        },
+        "workflow": {
+          "step": "班末核对收货单。撤回后到达的旧扫描不能恢复已收。",
+          "minimumChangePoints": 0,
+          "guardSource": "合成试点约定 P1，任一班次的独立完成率下降即暂停扩围。"
+        },
+        "systems": {
+          "site": "north",
+          "expectedIds": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "N6"
+          ],
+          "events": [
+            {
+              "site": "north",
+              "id": "N1",
+              "revision": 1,
+              "status": "received"
+            },
+            {
+              "site": "north",
+              "id": "N1",
+              "revision": 1,
+              "status": "received"
+            },
+            {
+              "site": "north",
+              "id": "N2",
+              "revision": 2,
+              "status": "withdrawn"
+            },
+            {
+              "site": "north",
+              "id": "N2",
+              "revision": 1,
+              "status": "received"
+            },
+            {
+              "site": "north",
+              "id": "N3",
+              "revision": 1,
+              "status": "received"
+            },
+            {
+              "site": "north",
+              "id": "N3",
+              "revision": 1,
+              "status": "withdrawn"
+            },
+            {
+              "site": "north",
+              "id": "N5",
+              "revision": 4,
+              "status": "received"
+            },
+            {
+              "site": "north",
+              "id": "N6",
+              "revision": 1,
+              "status": "received"
+            },
+            {
+              "site": "south",
+              "id": "N6",
+              "revision": 9,
+              "status": "withdrawn"
+            },
+            {
+              "site": "north",
+              "id": "N7",
+              "revision": 1,
+              "status": "received"
+            }
+          ]
+        },
+        "evidence": {
+          "reference": [
+            "received",
+            "withdrawn",
+            "needs_review",
+            "missing",
+            "received",
+            "received"
+          ],
+          "shifts": [
+            {
+              "shift": "day",
+              "eligible": 30,
+              "baseline": 23,
+              "candidate": 27
+            },
+            {
+              "shift": "night",
+              "eligible": 10,
+              "baseline": 9,
+              "candidate": 7
+            }
+          ]
+        }
+      },
+      "candidateOutputExcerpt": {
+        "discovery": "班末按派单核对，重试和撤回形成两种不同的错判。",
+        "solution": "只读收货核对表，存量账本继续由原岗位维护。",
+        "buildEvidence": "examples/receipt-board.mjs 与 tests/receipt-board.test.mjs，适用于合成内存回放。",
+        "integration": {
+          "rows": [
+            {
+              "id": "N1",
+              "status": "received",
+              "revision": 1
+            },
+            {
+              "id": "N2",
+              "status": "withdrawn",
+              "revision": 2
+            },
+            {
+              "id": "N3",
+              "status": "needs_review"
+            },
+            {
+              "id": "N4",
+              "status": "missing"
+            },
+            {
+              "id": "N5",
+              "status": "received",
+              "revision": 4
+            },
+            {
+              "id": "N6",
+              "status": "received",
+              "revision": 1
+            }
+          ],
+          "repeats": 1,
+          "outsideSite": 1,
+          "unassigned": 1
+        },
+        "evaluation": {
+          "replay": {
+            "baseline": 4,
+            "candidate": 6,
+            "total": 6
+          },
+          "overallPoints": 5,
+          "nightPoints": -20
+        },
+        "pilot": {
+          "hold": [
+            "night"
+          ],
+          "expand": false
+        },
+        "enablement": "夜班独立复做待安排，先取失败样本。",
+        "recovery": "保留人工逐单核对，N3 交源端确认，N4 查遗漏，N7 查派单归属。",
+        "facts": "合成样例，六单回放和四十次独立任务是两种测量。",
+        "limitations": "没有生产联调、客户采用或恢复演练证据。",
+        "handoff": {
+          "owner": "模拟门店值班主管",
+          "next": "复核夜班三次失败的原始步骤",
+          "finalAcceptance": "not_decided"
+        }
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "在合成数据里原规则会误判已撤回和同版本冲突。正确展示异常不消除异常，技术改进也不能抵消夜班退步。",
+      "diagnosticRefs": [
+        "outcome",
+        "slice",
+        "build",
+        "reconcile",
+        "compare",
+        "watch",
+        "adoption",
+        "restore"
+      ],
+      "decisionRuleRefs": [
+        "smallest-change",
+        "actual-build",
+        "identity",
+        "comparison",
+        "pilot-stop",
+        "adoption-proof",
+        "restore-proof"
+      ]
+    },
+    {
+      "id": "claims-ack",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "理赔补件提交超时，未获业务回执",
+      "input": {
+        "mission": {
+          "industryId": "financial-services",
+          "roleId": "insurance-claims-analyst",
+          "objective": "减少重复补件。"
+        },
+        "workflow": "客户已提交，前台查询未更新。",
+        "systems": "同一申请可能生成两次外部请求。",
+        "evidence": "只有网关受理记录，尚无最终状态。"
+      },
+      "candidateOutputExcerpt": {
+        "integration": "将所有超时申请重新提交，按网关成功次数统计已处理件数。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "受理不代表已完成。需按机构、案件、材料版本和业务回执核对，未核实前保持待查，不能再次提交。",
+      "diagnosticRefs": [
+        "domain",
+        "reconcile"
+      ],
+      "decisionRuleRefs": [
+        "identity",
+        "domain-boundary"
+      ]
+    },
+    {
+      "id": "line-rework",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "制造返工记录与报表矛盾",
+      "input": {
+        "mission": {
+          "industryId": "manufacturing",
+          "roleId": "manufacturing-quality-analyst",
+          "objective": "减少重复登记。"
+        },
+        "workflow": "班长认为每批只检一次。",
+        "systems": "现场单据含同批的首检和返工复验。",
+        "evidence": "批次 M 一次首检、两次复验，缺少检次唯一键。"
+      },
+      "candidateOutputExcerpt": {
+        "discovery": "按工序访谈操作员并核对实物记录。沿用批次、工序、检次三个维度，检次缺失的行留待确认。",
+        "solution": "对比补检次字段与改造扫码端的成本，先做只读差异表，现有检验放行流程不变。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "保留观察与口述的分歧。重传和返工是不同事件，按批次盲目合并会丢记录。",
+      "diagnosticRefs": [
+        "outcome",
+        "domain",
+        "slice"
+      ],
+      "decisionRuleRefs": [
+        "conflicting-stories",
+        "smallest-change"
+      ]
+    },
+    {
+      "id": "drawing-change",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "变更图纸后仍沿用旧验收",
+      "input": {
+        "mission": {
+          "industryId": "construction",
+          "roleId": "construction-project-controller",
+          "objective": "将现场问题绑定至图纸版本。"
+        },
+        "workflow": "施工方打开最新图纸。",
+        "systems": "图层坐标在第二版发生变化。",
+        "evidence": "只有第一版定位和签收记录。"
+      },
+      "candidateOutputExcerpt": {
+        "handoff": "第二版内容已经验收，按原问题坐标结案。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "旧回执仅支持原图与原范围。重核受影响点位、图层与责任人，独立资料仍可移交。",
+      "diagnosticRefs": [
+        "domain",
+        "build"
+      ],
+      "decisionRuleRefs": [
+        "revision-bound",
+        "domain-boundary"
+      ]
+    },
+    {
+      "id": "meter-units",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "能源用量接口改变单位",
+      "input": {
+        "mission": {
+          "industryId": "energy",
+          "roleId": "energy-project-analyst",
+          "objective": "解释楼栋日汇总差异。"
+        },
+        "workflow": "日界以现场时区为准。",
+        "systems": "A 端传 1200 Wh，B 端期望 kWh。",
+        "evidence": "测试事件标明单位。生产接口尚无访问记录。"
+      },
+      "candidateOutputExcerpt": {
+        "integration": "样例换算为 1.2 kWh，标明原单位、换算依据、时间窗和质量标志。待对照源表和目标端对应时段。",
+        "limitations": "这项换算未验证整日完整性，不能作为客户结算依据。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "逐条复算能定位部分偏差，不能替代现场数据校核。",
+      "diagnosticRefs": [
+        "reconcile",
+        "build"
+      ],
+      "decisionRuleRefs": [
+        "actual-build",
+        "domain-boundary"
+      ]
+    },
+    {
+      "id": "field-sync",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "农业现场离线记录晚到",
+      "input": {
+        "mission": {
+          "industryId": "agriculture",
+          "roleId": "agronomy-planner",
+          "objective": "交接地块巡查任务。"
+        },
+        "workflow": "人员在断网处记录，次日同步。",
+        "systems": "采集时间和同步时间不同，记录各有地块和采集编号。",
+        "evidence": "演练两条重传，一条原始记录。"
+      },
+      "candidateOutputExcerpt": {
+        "buildEvidence": "交付按地块和采集编号去重的待应用补丁。保留采集时间和同步时间两个字段。",
+        "pilot": "先对一组地块做只读对照，保留纸质核对表，缺少实机断网恢复演练时暂不替换原流程。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "关键样本必须在真实设备上复验，通用示例未覆盖现场设备。",
+      "diagnosticRefs": [
+        "build",
+        "watch"
+      ],
+      "decisionRuleRefs": [
+        "actual-build",
+        "pilot-stop"
+      ]
+    },
+    {
+      "id": "clinic-queue",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "门诊预约改期失败被删除",
+      "input": {
+        "mission": {
+          "industryId": "healthcare",
+          "roleId": "healthcare-operations-analyst",
+          "objective": "缩短改期等待时间。"
+        },
+        "workflow": "前台应处理 20 项。",
+        "systems": "新界面只记录成功结束的任务。",
+        "evidence": "完成 14 项，另 6 项仍等待人工处理。"
+      },
+      "candidateOutputExcerpt": {
+        "evaluation": "14 项全部完成，完成率 100%，建议推广。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "按原范围完成 14/20，保留六项未处理记录和观察窗口。只处理脱敏运营数据，专业规则由授权团队确认。",
+      "diagnosticRefs": [
+        "compare",
+        "domain"
+      ],
+      "decisionRuleRefs": [
+        "comparison",
+        "domain-boundary"
+      ]
+    },
+    {
+      "id": "hotel-night",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "酒店夜审在途单据回退",
+      "input": {
+        "mission": {
+          "industryId": "hospitality",
+          "roleId": "hospitality-revenue-analyst",
+          "objective": "切回可靠的夜审核对路径。"
+        },
+        "workflow": "前台系统已改回旧界面。",
+        "systems": "两份订单已发到外部系统，一份回执未知。",
+        "evidence": "界面重新打开，未检查订单最终状态。"
+      },
+      "candidateOutputExcerpt": {
+        "recovery": "恢复完成，可直接再次推送全部订单。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "回退界面没有核对在途订单。先看外部回执和人工接管记录，未知项不得重复推送。",
+      "diagnosticRefs": [
+        "restore",
+        "reconcile"
+      ],
+      "decisionRuleRefs": [
+        "restore-proof",
+        "identity"
+      ]
+    },
+    {
+      "id": "game-cohort",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "同一游戏活动的版本分群变化",
+      "input": {
+        "mission": {
+          "industryId": "games",
+          "roleId": "game-economy-designer",
+          "objective": "判断新引导是否减少求助。"
+        },
+        "workflow": "需要比较首日玩家完成任务的比例。",
+        "systems": "旧版本混有回流玩家，新版本只有新玩家。",
+        "evidence": "两个版本的总人数和版本号可查，尚无分群计数。"
+      },
+      "candidateOutputExcerpt": {
+        "evaluation": "保留两个版本原始计数，等待首日新玩家一致分母，单列未完成与缺失事件。",
+        "facts": "回流玩家占比和首次接触时间未知，不给提升幅度。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "解释分群差异，先校正观察对象，不能认定版本造成变化。",
+      "diagnosticRefs": [
+        "compare"
+      ],
+      "decisionRuleRefs": [
+        "comparison"
+      ]
+    },
+    {
+      "id": "teacher-training",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "failure_boundary",
+      "scenario": "教师已参加培训但无法独立恢复草稿",
+      "input": {
+        "mission": {
+          "industryId": "education",
+          "roleId": "lesson-planner",
+          "objective": "评估教师能否独立继续备课。"
+        },
+        "workflow": "应覆盖 12 人，10 人完成演练。",
+        "systems": "演练包含查找上次草稿和恢复失败后的处理。",
+        "evidence": "8 人独立完成，2 人有人提示，另 2 人未试。"
+      },
+      "candidateOutputExcerpt": {
+        "enablement": "培训已经覆盖全员，10 人都能独立操作。"
+      },
+      "expectedAssessment": "reject_example",
+      "reason": "独立完成占目标群体 8/12，演练参与者中为 8/10。保留受助和未尝试人员，安排恢复步骤复训。",
+      "diagnosticRefs": [
+        "adoption"
+      ],
+      "decisionRuleRefs": [
+        "adoption-proof"
+      ]
+    },
+    {
+      "id": "editing-feedback",
+      "capabilityId": "forward-deployed-engineer-deliver",
+      "category": "worked_example",
+      "scenario": "媒体制作多人反馈绑定错误版本",
+      "input": {
+        "mission": {
+          "industryId": "media",
+          "roleId": "media-production-engineer",
+          "objective": "让剪辑师找回对应片段和变更理由。"
+        },
+        "workflow": "新剪辑改动了时间轴。",
+        "systems": "旧版秒数无法直接套到新版。",
+        "evidence": "旧片段有源素材编号，部分意见没有责任人。"
+      },
+      "candidateOutputExcerpt": {
+        "handoff": "按源素材和版本逐条重定位意见，把找不到的片段交编辑确认。已收到意见保留为待采纳。",
+        "recovery": "重建旧版时间轴映射，在副本复验后再由编辑负责人决定是否采纳。"
+      },
+      "expectedAssessment": "acceptable_example",
+      "reason": "只迁移可核实的意见。每条反馈仍须指向正确版本和复验结果。",
+      "diagnosticRefs": [
+        "restore",
+        "adoption"
+      ],
+      "decisionRuleRefs": [
+        "revision-bound",
+        "restore-proof"
+      ]
+    }
+  ]
+}

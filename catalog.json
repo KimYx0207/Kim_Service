@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repository": "KimYx0207/Kim_Service",
-  "componentCount": 100,
+  "componentCount": 102,
   "release": {
     "repository": "KimYx0207/Kim_Service",
     "remoteName": "origin",
@@ -436,6 +436,27 @@
         "node tests/calculation.test.mjs",
         "node tests/contract.test.mjs",
         "node tests/operating-forecast.test.mjs"
+      ]
+    },
+    {
+      "id": "forward-deployed-engineer",
+      "kind": "agent",
+      "path": "agents/forward-deployed-engineer",
+      "source": "canonical:agents/forward-deployed-engineer",
+      "revision": "pending-local:a1c1b77cca79bd1b8ccaa1e491f0f03e20c05b4d30684485123ee482de25edf9",
+      "snapshot": "capability-contract-pending-release",
+      "version": "0.1.0",
+      "contractSha256": "a1c1b77cca79bd1b8ccaa1e491f0f03e20c05b4d30684485123ee482de25edf9",
+      "contentSha256": "56f25654b928ad5dff57df4e7c968522ee2a92fae69a41219f149e4a2bd60f51",
+      "required": [
+        "AGENT.md",
+        "capability.json",
+        "tests/contract.test.mjs",
+        "tests/receipt-board.test.mjs"
+      ],
+      "validation": [
+        "node tests/contract.test.mjs",
+        "node tests/receipt-board.test.mjs"
       ]
     },
     {
@@ -1326,7 +1347,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
-      "contentSha256": "3f53cfdd7535ea4d83dcb6a5e2abac2e480d621ea8512bd326fd2400c37fc71a",
+      "contentSha256": "e8849b538fced3e03954025af5e40408734f9f1fa08c304b86c0f11c11277203",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1444,7 +1465,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "5d3544a20234562a266176c1b9f9bc47522991be17094f4124ffc6e505bf9d4b",
-      "contentSha256": "f1dc000852c84ffaeca27d64ada2add198849795b9429dd666e052fcfbeb3bc9",
+      "contentSha256": "ccc92c5cd98541e00ca2f0dc8c3a4fd2a67891647115afe89acfe38946c2f590",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1467,7 +1488,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "b77422bc9034b079c52facf285a98e374938b09ae075416ad0914386fb258e84",
-      "contentSha256": "829def5219a090cb079df5cd1ab550e798bd5f548c7d04eede1dcc7057e519cc",
+      "contentSha256": "1c452e5bfd6a2a6c457b20ba3c064a9e12750f3a780ba9b5fc2dfc0b69ff076f",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1513,7 +1534,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.3.0",
       "contractSha256": "3733fca79ae832379bc12a31b2f7609955f9629b94ce7cd637fee5ea0c5ec89f",
-      "contentSha256": "d55807135dfe3f55d4ac3a791de3de51ce329b9fb391e94cf5f3d903530894c4",
+      "contentSha256": "443850e730a9cb2dd73723401fadedc43d98de66ef45da17b47dce836b13542d",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1559,7 +1580,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "1a4b761ec1eb80a3c97a7066595f347ca30e5f1bc6828d845f8401853aae47db",
-      "contentSha256": "01d340ff92d77066dae5203c97e0ad4028c4391f839f68890a59b97fa5fed8f9",
+      "contentSha256": "6b400a9ec593a4b648130e66cff49b6efe1b44847ff33afcf95fd9019655e41f",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1571,6 +1592,35 @@
       ],
       "validation": [
         "node tests/helper.test.mjs"
+      ]
+    },
+    {
+      "id": "field-delivery",
+      "kind": "skill",
+      "path": "skills/field-delivery",
+      "source": "canonical:skills/field-delivery",
+      "revision": "pending-local:0a3f1202bfc4e99f69064463d46f873ed7a8d2ddd247b24e70f5f10af07d0437",
+      "snapshot": "capability-contract-pending-release",
+      "version": "0.1.0",
+      "contractSha256": "9a15e0ee357ba1bde33d1ff0c446be842f71390c65b9ccd528a3f86ae3577e31",
+      "contentSha256": "feca5eb2f177665c0dbe7e8658a9da605f41b307bfd9053b66ef208d73d31ecc",
+      "required": [
+        "capability.json",
+        "CHANGELOG.md",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "SKILL.md",
+        "tests/brief.test.mjs",
+        "tests/helper.test.mjs",
+        "tests/report.test.mjs",
+        "tests/guide.test.mjs"
+      ],
+      "validation": [
+        "node tests/brief.test.mjs",
+        "node tests/guide.test.mjs",
+        "node tests/helper.test.mjs",
+        "node tests/report.test.mjs"
       ]
     },
     {
@@ -1683,7 +1733,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "3fa9048b47254cf57bc2d84713e8300346e381a867a3cdee3cc09bc20ecd04d0",
-      "contentSha256": "0a2ea0ea6c2a2804bcf83cbe856ef5d1fe344ba46cca4cfc82d83c3770840ca8",
+      "contentSha256": "cd5de439339877035ba77f4ff50427440edc2201967bdca4973ad73bba2ba50d",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -1706,7 +1756,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "3774a46d885c32169d147bba8163b29d5580144549bf9be9343c153b06517bcc",
-      "contentSha256": "c1e77504fbc3c52409722ea2030e9cccff02283115b2c4d1e7039818f7dc327a",
+      "contentSha256": "b366298dd864ce6f19dcc3e1bc29e603960b84a6c0045b38f24e02e50d1ed77e",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -2081,7 +2131,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "279f4399ea9bb7d8c87e7ac115b402368780a99bbda341f605e28d9f465bc11b",
-      "contentSha256": "af39ba56829833d9e48d1392d5451f5dfb4e5a089dfca83f59b0526c998781a7",
+      "contentSha256": "d976edaaefd0317080b983a485684748637e9c91870adad14e4f98230f2b83ec",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -2104,7 +2154,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.2.0",
       "contractSha256": "eddc33c1d59fb33e8ca5ca2153cc368f089062974f1b9568132705f7963e52c3",
-      "contentSha256": "9adbca62678e85076159d34eeaba49fa8e0fce97d9eaa3013ff82376f7c72885",
+      "contentSha256": "0be566e195c9a1bd7af6fedffa746a89ff232dac1a66b484bc8c378d0233bcfb",
       "required": [
         "capability.json",
         "CHANGELOG.md",
@@ -2182,7 +2232,7 @@
       "snapshot": "committed-component-tree",
       "version": "0.1.2",
       "contractSha256": "5350a9661b8fd2a5ca8e4397e748d13b03d39b37337753790b63f94647848a8a",
-      "contentSha256": "1bb255843af6322b3067ead67f15bb9d6e0e2425ca7c76fb76264b6d011f7777",
+      "contentSha256": "65d31938929f09b543963cf2a2bf2bb19e2f7fa6219b4c50647fd345c9e4f5f6",
       "required": [
         "capability.json",
         "README.md",

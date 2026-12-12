@@ -102,18 +102,18 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 [复盘技能](skills/a-share-review/SKILL.md)使用合成数据演示。替换为自己有权使用的数据后，按[样例](skills/a-share-review/example.json)追加记录并换一个输出文件名。工具不联网取数，不核实来源的真实独立性，也不下单。只安装这项技能可用 `npx github:KimYx0207/Kim_Service install a-share-review --target codex`。
 
-## 六大精选领域套件（100 个组件 · 115 项可检索能力）
+## 六大精选领域套件（102 个组件 · 117 项可检索能力）
 
-**V1.23** 共收录 **61 个专业 Agent、35 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**（含 [跨 Agent 通用思考方法](skills/agent-thinking-patterns/SKILL.md)，并与 ZCode `Meta_Kim` v3.16.2 对齐）。全部组件按受众与高频场景划分为 6 大套件：
+**V1.23** 共收录 **62 个专业 Agent、36 个工作流 Skill、2 个 Hook 和 2 个工程 Tool**（含 [跨 Agent 通用思考方法](skills/agent-thinking-patterns/SKILL.md)，并与 ZCode `Meta_Kim` v3.16.2 对齐）。全部组件按受众与高频场景划分为 6 大套件：
 
 | 套件 ID（CLI 安装名） | 适用人群与场景 | 规模 | 代表性主力组件（点击直达） |
 | --- | --- | --- | --- |
-| **`engineering`**<br>研发与 AI 工程套件 | 全栈研发、架构师、测试与安全工程师 | 29 个<br>（8 精选） | [前端工程](agents/frontend-engineer/AGENT.md) · [后端与数据](agents/backend-data-engineer/AGENT.md) · [应用 AI 工程](agents/applied-ai-engineer/AGENT.md) · [API 契约审查](skills/api-contract-review/SKILL.md) · [数据库渐进迁移](skills/database-migration/SKILL.md) · [跨客户端离线评测](skills/agent-evaluation/SKILL.md) · [多 CLI 协同](tools/claudecode-codex-gemini/README.md) |
+| **`engineering`**<br>研发与 AI 工程套件 | 全栈研发、架构师、测试与安全工程师 | 30 个<br>（8 精选） | [前端工程](agents/frontend-engineer/AGENT.md) · [后端与数据](agents/backend-data-engineer/AGENT.md) · [应用 AI 工程](agents/applied-ai-engineer/AGENT.md) · [API 契约审查](skills/api-contract-review/SKILL.md) · [数据库渐进迁移](skills/database-migration/SKILL.md) · [跨客户端离线评测](skills/agent-evaluation/SKILL.md) · [多 CLI 协同](tools/claudecode-codex-gemini/README.md) |
 | **`product-design`**<br>产品架构与体验设计套件 | 产品经理、UI/UX 设计师、独立开发者 | 18 个<br>（6 精选） | [产品架构师](agents/product-architect/AGENT.md) · [设计系统](agents/design-system-designer/AGENT.md) · [交互设计](agents/interaction-designer/AGENT.md) · [无障碍审计](skills/accessibility-audit/SKILL.md) · [反馈转需求台账](skills/feedback-to-requirements/SKILL.md) · [游戏经济系统](agents/game-economy-designer/AGENT.md) |
 | **`creator-growth`**<br>创作者与增长视觉套件 | 自媒体博主、内容团队、品牌市场与短剧策划 | 11 个<br>（7 精选） | [选题策划](agents/topic-planner/AGENT.md) · [脚本与长文写作](agents/script-writer/AGENT.md) · [标题与封面优化](agents/headline-cover-optimizer/AGENT.md) · [小红书图文套图](skills/xiaohongshu-skill/SKILL.md) · [动态表情贴纸包](skills/kim-sticker-pack/SKILL.md) · [分阶段架构图解](skills/visual-explainer/SKILL.md) · [短剧商业策略](agents/short-drama-strategist/AGENT.md) |
 | **`commerce-finance`**<br>商业经营与财务投研套件 | 创业者、电商操盘手、财务分析与商务法务 | 20 个<br>（8 精选） | [MiniMax 量化](skills/minimax-quant/SKILL.md) · [A 股复盘看板](skills/a-share-review/SKILL.md) · [财务建模与现金预测](agents/financial-modeler/AGENT.md) · [电商经营策略](agents/ecommerce-strategy-planner/AGENT.md) · [出海业务策略](agents/global-expansion-strategist/AGENT.md) · [信用风险分析](agents/credit-risk-analyst/AGENT.md) · [资金流动性](agents/treasury-liquidity-analyst/AGENT.md) · [商业合同审查](agents/contract-review-analyst/AGENT.md) |
 | **`career-education`**<br>教学设计与职业进阶套件 | 求职者、招聘面试官、课程讲师与知识工作者 | 7 个<br>（4 精选） | [简历优化](agents/resume-editor/AGENT.md) · [面试辅导](agents/interview-coach/AGENT.md) · [结构化招聘设计](agents/hiring-process-designer/AGENT.md) · [课程设计](agents/curriculum-designer/AGENT.md) · [测评题库设计](skills/learning-assessment-design/SKILL.md) · [SOP 规程](skills/sop-runbook/SKILL.md) |
-| **`industry-ops`**<br>企业合规与实体运营套件 | 供应链、制造质量、工程控制、酒旅与农林能源 | 15 个<br>（5 精选） | [供应链计划](agents/supply-chain-planner/AGENT.md) · [设备维护可靠性](agents/maintenance-reliability-engineer/AGENT.md) · [仓储运营](agents/warehouse-operations-analyst/AGENT.md) · [工程项目控制](agents/construction-project-controller/AGENT.md) · [酒店收益管理](agents/hospitality-revenue-analyst/AGENT.md) · [农艺灌溉规划](agents/agronomy-planner/AGENT.md) |
+| **`industry-ops`**<br>企业合规与实体运营套件 | 供应链、制造质量、工程控制、酒旅与农林能源 | 16 个<br>（5 精选） | [供应链计划](agents/supply-chain-planner/AGENT.md) · [设备维护可靠性](agents/maintenance-reliability-engineer/AGENT.md) · [仓储运营](agents/warehouse-operations-analyst/AGENT.md) · [工程项目控制](agents/construction-project-controller/AGENT.md) · [酒店收益管理](agents/hospitality-revenue-analyst/AGENT.md) · [农艺灌溉规划](agents/agronomy-planner/AGENT.md) |
 
 你也可以在[在线能力工作台](https://kimyx0207.github.io/Kim_Service/?lang=zh-CN)（如需离线浏览，可在源码根目录运行 `npm run start:build`，再打开 `docs/start.html`）按 **6 大领域套件** 或 **11 个行业、8 个通用领域 → 角色／岗位** 筛选能力，查看输入要求与交付物，一键复制命令或定制完整任务请求。
 

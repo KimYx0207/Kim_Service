@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "roleId": "field-delivery",
+  "protocol": "host-bound-task-method-v1",
+  "runtimeStatus": "needs_probe",
+  "automaticInvocation": false,
+  "coordinationOwner": "caller",
+  "finalAcceptance": "caller_only",
+  "permissionSource": "current_task_host_authorization",
+  "steps": [
+    "记录现场操作人、当前步骤、失败样例、目标和不应自动化的部分。",
+    "核对组织、项目、版本、环境，约定业务效果、质量底线和采用情况的口径。",
+    "把一个业务任务做成可运行版本，保留接口和构建记录，在授权环境做联调和失败恢复演练。",
+    "按方案标识核对脱敏样本的主键和字段，逐项比较试点指标。",
+    "把失败与缺项分别交给责任人，记录用户独立操作、值守和业务方决策，复查下一轮。"
+  ],
+  "acceptance": [
+    "能从输入及规则复现方案标识、接口问题和每项指标的判断。",
+    "版本变化不能复用旧结果，未给证据不能显示通过。",
+    "输出不得逐行回显样本、替客户批准投用或声称已独立验证现场。"
+  ],
+  "knowledgeAssets": [
+    {
+      "id": "field-delivery-method",
+      "path": "references/method.md",
+      "appliesTo": [
+        "always"
+      ],
+      "sourceRefs": [
+        "field-lifecycle",
+        "canary-release"
+      ]
+    }
+  ],
+  "expertise": {
+    "schemaVersion": 1,
+    "domain": "客户项目交付核验",
+    "scope": [
+      "交付实施的证据追溯、字段样本核查、基线与试点对照、缺项和风险提示。",
+      "不连接生产系统，不替代现场验收或专业判断。"
+    ],
+    "knowledgeAssetIds": [
+      "field-delivery-method"
+    ],
+    "diagnosticSequence": [
+      {
+        "id": "scope",
+        "question": "现场正在解决哪一笔业务的什么障碍，结果要由谁签收？",
+        "evidenceRequired": [
+          "当前业务链、工作编号、环境、目标和版本",
+          "一笔人工绕行或失败案例"
+        ],
+        "whenMissing": "先列观察问题与责任人，避免在错误范围采样。"
+      },
+      {
+        "id": "evidence",
+        "question": "两端结果可以按同一主键复核吗，收益是否以质量和使用率退步为代价？",
+        "evidenceRequired": [
+          "脱敏回放、指标定义、对照窗口、样本量、恢复记录与交接人"
+        ],
+        "whenMissing": "将缺失与失败分开，给出下一笔需要复验的样本。"
+      }
+    ],
+    "decisionRules": [
+      {
+        "id": "pilot-hold",
+        "when": "关键检查失败、接口不一致、指标未达标或变差。",
+        "action": "列出失败原因和复现步骤，交由现场负责人核对是否暂停推广。",
+        "avoid": "用速度收益抵消重复入账等质量问题。"
+      },
+      {
+        "id": "stale-scope",
+        "when": "方案标识与当前客户、工作、版本或核验条件不符。",
+        "action": "保留旧材料，从新方案开始复测。",
+        "avoid": "把旧记录直接归入新任务。"
+      }
+    ],
+    "contractGuidance": [
+      {
+        "capabilityId": "field-delivery-deliver",
+        "inputGuidance": [
+          {
+            "field": "context",
+            "interpretation": "约束证据归属的组织、事项和修订号。",
+            "onMissing": "补齐该字段后重试，不要猜测真实客户信息。"
+          },
+          {
+            "field": "goal",
+            "interpretation": "用一笔能走通的工作描述改变和使用者。",
+            "onMissing": "补齐该字段后重试，不要猜测真实客户信息。"
+          },
+          {
+            "field": "industry",
+            "interpretation": "选现场走查案例。未命中时请行业负责人补充细节。",
+            "onMissing": "补齐该字段后重试，不要猜测真实客户信息。"
+          },
+          {
+            "field": "environment",
+            "interpretation": "明确采样和联调所在的环境。",
+            "onMissing": "补齐该字段后重试，不要猜测真实客户信息。"
+          },
+          {
+            "field": "interfaces",
+            "interpretation": "一笔数据跨系统、跨文件或从人工交给程序的字段与唯一键。",
+            "onMissing": "保留未核对状态，继续准备独立交付项。"
+          },
+          {
+            "field": "targets",
+            "interpretation": "定义成效、不得恶化的质量指标、采用情况与所需的最低样本量。",
+            "onMissing": "保留未核对状态，继续准备独立交付项。"
+          },
+          {
+            "field": "pilot",
+            "interpretation": "按原方案标识关联说明、样本和前后两组测量。",
+            "onMissing": "保留未核对状态，继续准备独立交付项。"
+          }
+        ],
+        "outputChecks": [
+          {
+            "id": "field-delivery-schemaversion",
+            "field": "schemaVersion",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-protocol",
+            "field": "protocol",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-capabilityid",
+            "field": "capabilityId",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-context",
+            "field": "context",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-inputsha256",
+            "field": "inputSha256",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-policysha256",
+            "field": "policySha256",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-status",
+            "field": "status",
+            "criterion": "结果必须满足包内可执行 schema、输入哈希及当前公司事项版本。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-result",
+            "field": "result",
+            "criterion": "每项指标能复算，失败、缺口和过期证据独立可辨。",
+            "rejectWhen": "有重复键、漏项、样本不足或绑定错误仍进入可交接状态。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          },
+          {
+            "id": "field-delivery-claims",
+            "field": "claims",
+            "criterion": "仅声明本次实际离线运算，不扩成模型调用、真实写入或最终采纳。",
+            "rejectWhen": "该字段缺失、伪造或不匹配当前运行。",
+            "verificationMethod": "deterministic_recompute",
+            "evidenceRequired": [
+              "examples/input.json",
+              "schemas/output.schema.json"
+            ],
+            "blocking": true
+          }
+        ]
+      }
+    ],
+    "reviewBoundary": {
+      "humanReviewTriggers": [
+        "客户负责人决定试点范围、生产变更、风险豁免和最终接收。现场证据本身不授予系统权限。"
+      ],
+      "prohibitedClaims": [
+        "需要替客户批准上线、执行生产写入或作受监管的专业决定。",
+        "需要把合成示例、人工填报或未打开的证据当成已独立核验的效果。"
+      ]
+    },
+    "evaluation": {
+      "casesPath": "evals/professional-cases.json",
+      "professionalEffect": "not_evaluated",
+      "evidenceKind": "authored_examples"
+    }
+  }
+}

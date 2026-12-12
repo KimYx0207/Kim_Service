@@ -270,6 +270,11 @@
       "title": "Turn feedback into traceable requirements",
       "summary": "Build requirement candidates from feedback, preserve disagreements, and bind adoption to evidence versions."
     },
+    "field-delivery-deliver": {
+      "sourceSummary": "按行业复盘现场流程，检查接口样本、业务成效、异常指标、采用情况和交接材料，指出下一步。FDE field delivery pilot readiness",
+      "title": "Review a field deployment",
+      "summary": "Check the handoff between systems, compare pilot outcomes with baselines and flag quality, adoption or recovery gaps for the customer."
+    },
     "financial-modeler-deliver": {
       "sourceSummary": "把经营假设连接到利润、现金和估值，交可复算的基准及压力情景。 financial model DCF cash flow forecast valuation",
       "title": "Build a financial forecast",
@@ -306,6 +311,11 @@
       "sourceSummary": "把不确定经营条件变成可调整情景，定位现金缺口与改变结论的关键假设。 financial scenarios cash runway sensitivity NPV",
       "title": "Explore cash and business scenarios",
       "summary": "Turn uncertain operating conditions into adjustable scenarios and identify cash gaps and assumptions that change the decision."
+    },
+    "forward-deployed-engineer-deliver": {
+      "sourceSummary": "跟随一线人员还原客户流程，交付可复现的实现、接口联调记录、对照评测、试点与移交依据 FDE forward deployed engineer field delivery",
+      "title": "Build and pilot a customer workflow",
+      "summary": "Trace a real user task, build a working slice, reconcile data across systems, compare results and prepare the pilot, training, rollback and handover."
     },
     "frontend-engineer-deliver": {
       "sourceSummary": "按已确认接口和交互规格实现可测试的前端变更并交付可回滚补丁",

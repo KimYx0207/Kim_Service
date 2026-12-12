@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
+export const numericPrecisionError = 'Input loses numeric precision. Use integer minor units or normalized strings.';
 export function requireValue(condition, message) { if (!condition) throw new Error(message); }
 export const equal = isDeepStrictEqual;
 export const bytes = value => Buffer.byteLength(value, 'utf8');
@@ -81,12 +82,17 @@ export function createHelper(metaUrl, id, operation, schemas = {}) {
   const entry = process.argv[1];
   if (entry && entry !== '-' && (pathToFileURL(entry).href === metaUrl ||
       (fs.existsSync(entry) && pathToFileURL(fs.realpathSync(entry)).href === metaUrl))) {
+    const usage = schemas.example === false
+      ? 'Usage: node scripts/files.mjs --input-json - < request.json'
+      : 'Usage: node scripts/run.mjs --example OR --input-json - < request.json';
+    // Parser and validation errors can contain submitted text, names and identifiers.
+    // Keep detailed exceptions in the programmatic API and only emit fixed CLI diagnostics.
+    let diagnostic = usage;
     try {
       const example = schemas.example !== false && process.argv.length === 3 && process.argv[2] === '--example';
       const stdin = process.argv.length === 4 && process.argv[2] === '--input-json' && process.argv[3] === '-';
-      requireValue(example || stdin, schemas.example === false
-        ? 'Usage: node scripts/files.mjs --input-json - < request.json'
-        : 'Usage: node scripts/run.mjs --example OR --input-json - < request.json');
+      requireValue(example || stdin, usage);
+      diagnostic = 'Cannot read input';
       const source = example ? fs.openSync(new URL(schemas.example ?? '../examples/input.json', metaUrl), 'r') : 0;
       const chunks = [];
       try {
@@ -102,9 +108,20 @@ export function createHelper(metaUrl, id, operation, schemas = {}) {
       } finally {
         if (example) fs.closeSync(source);
       }
-      const input = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+      diagnostic = 'Input must be valid UTF-8';
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+      diagnostic = 'Input must be valid JSON';
+      const input = JSON.parse(text);
+      diagnostic = 'Input validation failed. Check the schema and operation rules.';
+      schemas.verifyInputText?.(text);
       process.stdout.write(JSON.stringify(run(input)) + '\n');
-    } catch (error) { process.stderr.write(JSON.stringify({ protocol: 'kim-service-helper-v1', status: 'invalid_input', error: error.message }) + '\n'); process.exitCode = 1; }
+    } catch (error) {
+      const limit = ['Input exceeds configured byte budget', 'JSON node/depth budget exceeded',
+        numericPrecisionError,
+        'Output exceeds configured byte budget; narrow this operation'].find(message => message === error?.message);
+      process.stderr.write(JSON.stringify({ protocol: 'kim-service-helper-v1', status: 'invalid_input', error: limit ?? diagnostic }) + '\n');
+      process.exitCode = 1;
+    }
   }
   return run;
 }

@@ -1,0 +1,556 @@
+{
+  "maxInputBytes": 1048576,
+  "maxOutputBytes": 1048576,
+  "maxJsonNodes": 60000,
+  "maxJsonDepth": 24,
+  "stages": [
+    {
+      "id": "discover",
+      "title": "现场走查",
+      "deliverable": "现状流程图和一次失败的完整记录",
+      "methods": [
+        "user-researcher",
+        "requirements-traceability"
+      ],
+      "checks": [
+        {
+          "id": "workflow",
+          "action": "跟一线操作人走一笔当前业务，记录触发点、手工操作、等待和返工原因。"
+        },
+        {
+          "id": "domain",
+          "action": "请领域负责人核对术语、适用人群、不可自动化的判断和最终签字人。"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "定范围和成效",
+      "deliverable": "目标流程、衡量标准和退出条件",
+      "methods": [
+        "product-architect",
+        "metric-contract",
+        "technology-option-evaluation"
+      ],
+      "checks": [
+        {
+          "id": "scope",
+          "action": "和业务负责人确认最小可交付任务、明确不做的事、预算及停止条件。"
+        },
+        {
+          "id": "design",
+          "action": "比较维持现状、改流程和开发系统的成本，确定方案、边界和人工接管点。"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "title": "交付可运行版本",
+      "deliverable": "可重现的构建和一条完整用户路径",
+      "methods": [
+        "frontend-engineer",
+        "backend-data-engineer",
+        "application-security-reviewer"
+      ],
+      "checks": [
+        {
+          "id": "privacy",
+          "action": "核实数据来源、最小权限、脱敏、保留期限和谁能看见结果。"
+        },
+        {
+          "id": "build",
+          "action": "从干净环境运行版本，记录入口、依赖、构建标识和完成一笔业务的产物。"
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "title": "数据与接口联调",
+      "deliverable": "字段对照、接口样本与两端对账",
+      "methods": [
+        "api-contract-review",
+        "data-lineage-impact",
+        "data-pipeline-engineer"
+      ],
+      "checks": [
+        {
+          "id": "contract",
+          "action": "核对系统边界、主键、单位、版本变化和异常数据隔离。"
+        },
+        {
+          "id": "reconcile",
+          "action": "在获准环境重放脱敏样例，核对两端记录和总量，验证乱序与重发不重复入账。"
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "title": "验证与故障演练",
+      "deliverable": "对照结果和恢复记录",
+      "methods": [
+        "test-automation-engineer",
+        "experiment-analysis",
+        "reliability-engineer"
+      ],
+      "checks": [
+        {
+          "id": "evaluation",
+          "action": "对照相同口径的真实样例，核对正常、异常、权限和人工纠错路径。"
+        },
+        {
+          "id": "rollback",
+          "action": "演练暂停、切回旧流程与数据核对，写清触发条件、责任人和恢复时间。"
+        }
+      ]
+    },
+    {
+      "id": "pilot",
+      "title": "小范围试点",
+      "deliverable": "试点分组、监控与投用决定",
+      "methods": [
+        "reliability-engineer",
+        "incident-postmortem"
+      ],
+      "checks": [
+        {
+          "id": "pilot",
+          "action": "核对已获准的试点范围、首批用户、对照时间段、监控和异常联系人。"
+        },
+        {
+          "id": "rollout",
+          "action": "记录业务方的扩大、暂停或回退决定，以及相应执行结果和留存的回执。"
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "培训与交接",
+      "deliverable": "独立操作记录、值守手册和未解决事项",
+      "methods": [
+        "sop-runbook",
+        "delivery-verifier"
+      ],
+      "checks": [
+        {
+          "id": "training",
+          "action": "由接手人独立完成一笔任务并处理一次异常，记录卡住的位置。"
+        },
+        {
+          "id": "support",
+          "action": "确认值班表、告警口径、维护成本、升级联系人和遗留问题的所有人。"
+        }
+      ]
+    },
+    {
+      "id": "improve",
+      "title": "跟踪与复盘",
+      "deliverable": "使用效果、产品反馈和下轮复核日期",
+      "methods": [
+        "feedback-to-requirements",
+        "evidence-pack"
+      ],
+      "checks": [
+        {
+          "id": "adoption",
+          "action": "用实际活跃用户和有资格使用的人数核对采用情况，保留退出原因。"
+        },
+        {
+          "id": "feedback",
+          "action": "比较上线前后结果，记录副作用，把未解决的问题交给明确的负责人并约定复查。"
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "financial-services",
+      "title": "金融保险",
+      "english": "Financial services and insurance",
+      "role": "insurance-claims-analyst",
+      "walkthrough": "核对理赔材料从收件到人工复核的交接。",
+      "fields": "申请编号、材料版本、收件时间",
+      "exception": "同一申请补件两次或材料撤回，旧件不得显示为最新。",
+      "outcome": "补件处理时长",
+      "guardrail": "误关联申请数",
+      "boundary": "材料流转核对，不给付、拒赔或决定授信。"
+    },
+    {
+      "id": "commerce",
+      "title": "零售与电商",
+      "english": "Retail and commerce",
+      "role": "commerce-operations-designer",
+      "walkthrough": "跟随门店从扫码收货到库存和财务对账。",
+      "fields": "门店号、收货单、行号、数量",
+      "exception": "断网重传一笔收货，核对账上只记一次且能查到重传。",
+      "outcome": "每单处理分钟数",
+      "guardrail": "重复入账率",
+      "boundary": "禁止用试点材料调整真实库存、价格或付款。"
+    },
+    {
+      "id": "manufacturing",
+      "title": "制造与设备运维",
+      "english": "Manufacturing and equipment operations",
+      "role": "manufacturing-quality-analyst",
+      "walkthrough": "跟一批工件从进站检验到返工和复验。",
+      "fields": "批次、工序、检验版本、复验单",
+      "exception": "返工后复用旧批次号，复验记录不能覆盖原检验。",
+      "outcome": "异常闭环时长",
+      "guardrail": "漏检批次",
+      "boundary": "停线、工艺调整与质量放行交现场负责人。"
+    },
+    {
+      "id": "construction",
+      "title": "建筑与工程建设",
+      "english": "Construction and engineering projects",
+      "role": "construction-project-controller",
+      "walkthrough": "沿一张图纸追踪变更通知、现场接收与签认。",
+      "fields": "图号、版次、签收人、工作面",
+      "exception": "作废图与替代图同时到场，现场记录应指向唯一有效版。",
+      "outcome": "变更传达时长",
+      "guardrail": "使用作废图的工单数",
+      "boundary": "不签发施工指令，不代替工程审查。"
+    },
+    {
+      "id": "energy",
+      "title": "能源",
+      "english": "Energy",
+      "role": "energy-project-analyst",
+      "walkthrough": "复核计量数据从抄表、汇总到运营报表。",
+      "fields": "计量点、区间、单位、数据版本",
+      "exception": "跨日补录与表计更换重叠，核对周期无漏计、无双计。",
+      "outcome": "异常核对时长",
+      "guardrail": "重复计量区间",
+      "boundary": "只核对数据，不下发设备控制或调度命令。"
+    },
+    {
+      "id": "agriculture",
+      "title": "农业",
+      "english": "Agriculture",
+      "role": "agronomy-planner",
+      "walkthrough": "跟踪采收批次从田块、入库到分拣交接。",
+      "fields": "田块、采收批、称重单位、筐号",
+      "exception": "混批后拆筐，检查重量汇总及每个来源仍可追溯。",
+      "outcome": "入库等待时长",
+      "guardrail": "不可追溯批次数",
+      "boundary": "现场农艺和食品安全结论交专业人员。"
+    },
+    {
+      "id": "healthcare",
+      "title": "医疗服务运营",
+      "english": "Healthcare service operations",
+      "role": "healthcare-operations-analyst",
+      "walkthrough": "只看脱敏的预约、改期和到场登记流程。",
+      "fields": "匿名预约号、时段、地点、状态版本",
+      "exception": "已取消的时段迟到回传，不得挤占新预约。",
+      "outcome": "登记等候时间",
+      "guardrail": "错误占用时段数",
+      "boundary": "只处理运营流程，不处理临床诊断或决定服务资格。"
+    },
+    {
+      "id": "hospitality",
+      "title": "酒店与住宿",
+      "english": "Hospitality and accommodation",
+      "role": "hospitality-revenue-analyst",
+      "walkthrough": "核对渠道订单、前台改期和客房锁定。",
+      "fields": "渠道单号、房晚、房型、版本",
+      "exception": "部分房晚取消后收到旧订单重放，房态不能再次锁定。",
+      "outcome": "前台核对时间",
+      "guardrail": "超订房晚数",
+      "boundary": "不修改线上库存、实际订单或执行扣费。"
+    },
+    {
+      "id": "games",
+      "title": "游戏",
+      "english": "Games",
+      "role": "game-economy-designer",
+      "walkthrough": "追踪游戏活动配置发布、参与和回执查询。",
+      "fields": "活动版本、匿名参与号、结算流水",
+      "exception": "客户端断线后重放已结算事件，检查奖励记账只出现一次。",
+      "outcome": "参与问题定位时间",
+      "guardrail": "重复记账次数",
+      "boundary": "不发放实际物品或改变玩家资产。"
+    },
+    {
+      "id": "education",
+      "title": "教育与学习",
+      "english": "Education and learning",
+      "role": "lesson-planner",
+      "walkthrough": "跟老师走一次备课、教研组审阅、班级分发和撤回。",
+      "fields": "课次、课程版本、班级别名、审阅状态",
+      "exception": "撤回后有离线终端重新上线，学生端不能看到旧稿。",
+      "outcome": "每节备课时间",
+      "guardrail": "误发班级数",
+      "boundary": "使用合成班级，不导入学生隐私或评价学生。"
+    },
+    {
+      "id": "media",
+      "title": "内容与媒体制作",
+      "english": "Content and media production",
+      "role": "media-production-engineer",
+      "walkthrough": "跟一项素材从入库、剪辑审阅到多渠道排期。",
+      "fields": "素材标识、剪辑版次、授权范围、渠道",
+      "exception": "母片授权到期，衍生片排期要提示并停止自动流转。",
+      "outcome": "成片周转时间",
+      "guardrail": "缺授权素材数",
+      "boundary": "不发布、不代签版权许可。"
+    },
+    {
+      "id": "logistics",
+      "title": "物流与仓储",
+      "english": "Logistics and warehousing",
+      "role": "warehouse-operations-analyst",
+      "walkthrough": "跟随订单拣货、装箱、交运和签收。",
+      "fields": "运单、箱号、扫描点、事件时间",
+      "exception": "拆单后部分拒收，不能把整单标为签收。",
+      "outcome": "出库周转时长",
+      "guardrail": "账实不符件数",
+      "boundary": "不改变实际货权或车辆调度。"
+    },
+    {
+      "id": "public-services",
+      "title": "政务服务",
+      "english": "Public services",
+      "role": "systems-engineering-analyst",
+      "walkthrough": "窗口受理材料、补正提醒、移交后台和进度查询。",
+      "fields": "匿名事项编号、窗口、材料版本、受理回执",
+      "exception": "重复提交后撤回一份，既有回执仍可追溯。",
+      "outcome": "转交耗时",
+      "guardrail": "错配事项数",
+      "boundary": "只核验流程，不代替行政审批或决定福利资格。"
+    },
+    {
+      "id": "telecom",
+      "title": "通信与网络服务",
+      "english": "Telecommunications",
+      "role": "reliability-engineer",
+      "walkthrough": "复盘报修、派单、现场回单到客服确认。",
+      "fields": "服务单、站点别名、告警时间、回单号",
+      "exception": "旧告警延迟恢复不得关闭同站新故障。",
+      "outcome": "工单分派时长",
+      "guardrail": "错误关闭工单数",
+      "boundary": "不改变网络配置或用户服务。"
+    },
+    {
+      "id": "professional-services",
+      "title": "专业服务",
+      "english": "Professional services",
+      "role": "contract-review-analyst",
+      "walkthrough": "核对委托范围、交付版本和客户意见的关联。",
+      "fields": "委托号、工作范围版本、交付件、意见编号",
+      "exception": "客户变更范围后旧意见只留作历史参考。",
+      "outcome": "修改确认周期",
+      "guardrail": "过期意见复用次数",
+      "boundary": "不代客户签署，不出具法律或审计意见。"
+    },
+    {
+      "id": "nonprofit",
+      "title": "公益与社会服务",
+      "english": "Nonprofit services",
+      "role": "data-quality-analyst",
+      "walkthrough": "追踪物资批次、分配清单与站点收货回执。",
+      "fields": "批次、站点、数量、凭证号",
+      "exception": "一批物资拆分配送且一站退回，核对汇总不重记。",
+      "outcome": "回执收齐时间",
+      "guardrail": "账实差异件数",
+      "boundary": "不决定个人受助资格或拨付资金。"
+    },
+    {
+      "id": "property",
+      "title": "物业与设施",
+      "english": "Facilities management",
+      "role": "maintenance-reliability-engineer",
+      "walkthrough": "从报修、现场派单到住户反馈和重新开单。",
+      "fields": "设施代号、工单、派单批次、复核结果",
+      "exception": "复开故障后第一次完工回执迟到，不得重复关单。",
+      "outcome": "派单等待时长",
+      "guardrail": "重复关单数",
+      "boundary": "不直接控制设施或签署安全放行结论。"
+    },
+    {
+      "id": "research",
+      "title": "科研与知识服务",
+      "english": "Research and knowledge services",
+      "role": "source-evidence-analyst",
+      "walkthrough": "核对文献来源、检索版本、引用和复核意见。",
+      "fields": "来源编号、检索时间、资料版本、引用位置",
+      "exception": "来源被撤回时定位下游受影响报告，不静默删除来源。",
+      "outcome": "核对每条引用耗时",
+      "guardrail": "无法定位的引用数",
+      "boundary": "只做资料追溯，不代替科学或伦理评审。"
+    },
+    {
+      "id": "it-services",
+      "title": "企业软件与 IT 服务",
+      "english": "Enterprise software and IT services",
+      "role": "applied-ai-engineer",
+      "walkthrough": "复盘客服工单、知识检索、回答引用和人工转交。",
+      "fields": "工单号、知识库版本、问题类别、人工结论",
+      "exception": "更换知识库后旧引用失效，核对能否转人工并保留上下文。",
+      "outcome": "工单解决时长",
+      "guardrail": "无依据回答率",
+      "boundary": "不扩大数据访问范围或直接发送回复。"
+    },
+    {
+      "id": "travel",
+      "title": "出行与旅游",
+      "english": "Travel services",
+      "role": "sales-operations-analyst",
+      "walkthrough": "核对行程预订、变更通知和地接确认。",
+      "fields": "行程号、分段编号、时区、变更版次",
+      "exception": "跨时区改期且一段未确认，订单不可标为全部确认。",
+      "outcome": "变更核实时间",
+      "guardrail": "错发通知次数",
+      "boundary": "不代客下单、取消或付款。"
+    },
+    {
+      "id": "food-service",
+      "title": "餐饮服务",
+      "english": "Food service",
+      "role": "store-performance-analyst",
+      "walkthrough": "从点单、厨房接单、出餐核对到异常处理。",
+      "fields": "取餐号、订单行、门店、变更版次",
+      "exception": "退菜后旧打印任务重放，不能重新加入待做队列。",
+      "outcome": "点单到核对时长",
+      "guardrail": "重复出单率",
+      "boundary": "不裁定食品安全，不执行退款。"
+    },
+    {
+      "id": "hr-operations",
+      "title": "人力与行政",
+      "english": "People operations",
+      "role": "hiring-process-designer",
+      "walkthrough": "核对入职事项从资料领取到各部门交接。",
+      "fields": "匿名流程号、事项代号、责任部门、回执",
+      "exception": "入职日改期后旧排期失效，不能沿用过期的权限申请。",
+      "outcome": "入职事项流转时长",
+      "guardrail": "误发权限申请数",
+      "boundary": "不筛选个人、作录用决定或授予访问权限。"
+    },
+    {
+      "id": "general",
+      "title": "其他行业",
+      "english": "Other industries",
+      "role": "systems-engineering-analyst",
+      "walkthrough": "跟操作人走一笔真实业务的脱敏样例，找到第一次手工转录。",
+      "fields": "业务主键、发生时间、来源版本、结果回执",
+      "exception": "同一记录重试、撤回或晚到时，检查是否重复入账或覆盖新结果。",
+      "outcome": "每笔办理耗时",
+      "guardrail": "返工率",
+      "boundary": "请指定领域负责人核对术语、专业边界和验收口径。"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "inventory",
+      "title": "库存盘点与领用",
+      "terms": ["耗材库存", "库存系统", "库存管理", "库存盘点", "库存台账", "物资领用", "耗材领用", "出入库管理", "出入库系统", "inventory system", "inventory management", "inventory tracking", "stock control"],
+      "walkthrough": "选一批物料，从入库、领用到退回，按库位核对期初数量、每笔变动和盘点实数。",
+      "fields": "物料编号、批次、库位、领用单行号、变动类型、数量、计量单位",
+      "exception": "断网重传同一笔领用记录，再退回其中一部分。核对领用只扣减一次，退回数量记回原批次。",
+      "outcome": "每批物料从盘点到查清差异的分钟数",
+      "guardrail": "账面数量与盘点实数不符的批次数"
+    },
+    {
+      "id": "scheduling",
+      "title": "排产与资源排程",
+      "terms": ["排产", "生产排程", "工序排程", "产能排程", "设备排程", "资源排程", "生产调度", "production scheduling", "production planning", "resource scheduling", "machine scheduling"],
+      "walkthrough": "跟一张任务单，核对所需资源、可用时段和前置任务，再看计划变更后各执行端收到的时间。",
+      "fields": "任务单号、资源编号、前置任务、起止时间、计划版本、接收时间",
+      "exception": "占用中的设备临时停用，任务改排到另一台后旧计划迟到。检查新时段没有重复占用，执行端仍显示新版。",
+      "outcome": "从资源变更到各执行端收到新计划的分钟数",
+      "guardrail": "同一独占资源的时段冲突数"
+    },
+    {
+      "id": "approval",
+      "title": "申请与审批流转",
+      "terms": ["审批系统", "审批流程", "审批流转", "审批平台", "审批管理", "报销审批", "采购审批", "用印审批", "请假审批", "approval workflow", "approval process", "approval system", "expense approval"],
+      "walkthrough": "跟一份申请从提交、退回补件到重新送审，核对各岗位看到的材料版本和待办状态。",
+      "fields": "申请编号、材料版本、审批环节、岗位代号、操作时间、回执编号",
+      "exception": "申请人撤回后修改材料并再次提交，此时旧版通过回执才到。检查旧回执只归原版，新版仍待审批。",
+      "outcome": "申请重提到下一岗位收到待办的分钟数",
+      "guardrail": "旧版回执误改变新版状态的申请数"
+    },
+    {
+      "id": "knowledge-retrieval",
+      "title": "知识检索与引用核对",
+      "terms": ["知识检索", "知识库检索", "知识库问答", "知识问答", "文档检索", "文档问答", "语义检索", "knowledge retrieval", "knowledge base search", "document search", "semantic search"],
+      "walkthrough": "取一个有已知出处的问题，用指定岗位检索并打开引用段落，核对原文、版本和该岗位的可见范围。",
+      "fields": "问题编号、岗位代号、文档编号、版本、段落位置、生效范围、检索时间",
+      "exception": "撤回唯一依据后重问同一问题。检查缓存不会继续引用旧段落，没有新依据时明确提示资料不足。",
+      "outcome": "提问到找到可核实出处的秒数",
+      "guardrail": "引用已撤回或无权查看资料的回答数"
+    },
+    {
+      "id": "incident-dispatch",
+      "title": "故障派单与转派",
+      "terms": ["故障派单", "报修派单", "维修派单", "工单派发", "工单分派", "工单派单", "派单系统", "incident dispatch", "ticket assignment", "ticket routing", "work order dispatch"],
+      "walkthrough": "从一次报障跟到派单、接单和转派，核对报障人和两个处理班组看到的责任归属。",
+      "fields": "故障编号、工单号、派单轮次、班组代号、派发时间、接单时间、处理状态",
+      "exception": "工单转派后，原班组离线时的接单回执才到。核对当前责任班组没有被改回，待办也没有重复生成。",
+      "outcome": "报障到责任班组首次接单的分钟数",
+      "guardrail": "同时分给多个主责班组的工单数"
+    },
+    {
+      "id": "reconciliation",
+      "title": "账务核对与差异追踪",
+      "terms": ["账务核对", "对账", "流水核对", "账单核对", "结算核对", "account reconciliation", "ledger reconciliation", "payment reconciliation", "bank reconciliation", "reconciliation system"],
+      "walkthrough": "取同一期间的两份脱敏流水，按业务单号和币种逐笔配对，分开核对原交易、冲销记录和未匹配项。",
+      "fields": "业务单号、流水编号、原交易编号、币种、金额、收支方向、记账日期",
+      "exception": "一笔交易分两次到账，其中一条流水重复导入。核对重复项单独标出，不能用它抵消另一笔缺失的流水。",
+      "outcome": "每批流水从导入到定位差异的分钟数",
+      "guardrail": "含重复或缺失流水却被标为相符的业务单数"
+    },
+    {
+      "id": "document-versioning",
+      "title": "文档版本与修订追踪",
+      "terms": ["文档版本", "文件版本管理", "合同版本", "图纸版本", "文档修订", "文档版次", "受控文档", "document versioning", "document version control", "document revision", "drawing revision"],
+      "walkthrough": "选一份有修订记录的文件，从起草、复核到换版，分别从目录和历史链接核对当前生效版。",
+      "fields": "文档编号、版本号、修订所依据的版本、生效时间、替代版本、签收记录",
+      "exception": "两人基于同一版本修改，第二份修订晚到。检查系统提示版本冲突，已生效内容没有被静默覆盖。",
+      "outcome": "换版生效到使用人查到新版的分钟数",
+      "guardrail": "旧版本被错误标为当前生效版的文档数"
+    },
+    {
+      "id": "handover-training",
+      "title": "交接培训与独立操作",
+      "terms": ["交接培训", "培训交接", "移交培训", "培训移交", "岗位交接", "岗位培训", "交接演练", "上岗培训", "handover training", "operator training", "staff handover", "shift handover"],
+      "walkthrough": "请接手人只看当前版操作手册，独立完成一次正常任务和一次异常处理，分别记录卡点、求助和结果。",
+      "fields": "岗位代号、练习编号、手册版本、尝试次数、协助记录、完成时间、复核结果",
+      "exception": "首次演练由带教人代做关键步骤，第二次才独立完成。核对两次记录分开保留，首次不能算独立完成。",
+      "outcome": "从首次演练到独立完成指定任务的用时",
+      "guardrail": "获得协助却被记为独立完成的演练次数"
+    },
+    {
+      "id": "case-tracking",
+      "title": "客户问题跟踪与复查",
+      "terms": ["客户问题跟踪", "客诉跟踪", "客诉管理", "客诉处理", "投诉跟踪", "投诉处理", "投诉管理", "售后工单", "customer case tracking", "complaint tracking", "complaint management", "customer complaint handling"],
+      "walkthrough": "跟一条客户反馈从登记、分派到答复和复查，区分已发出答复、对方已收到和问题已解决。",
+      "fields": "事项编号、关联单号、反馈轮次、当前负责人、答复时间、接收回执、复查结果",
+      "exception": "客户反馈问题仍在，事项重新打开，此时上一轮的接收回执才到。核对本轮仍待处理，旧回执没有触发关单。",
+      "outcome": "从登记到首次有效答复的小时数",
+      "guardrail": "未经复查就被标为已解决的事项数"
+    }
+  ],
+  "measures": {
+    "outcome": {
+      "stage": "pilot",
+      "define": "定义业务成效指标、目标和最小样本量。"
+    },
+    "guardrail": {
+      "stage": "pilot",
+      "define": "给不能恶化的质量或安全指标设定上限或下限。"
+    },
+    "adoption": {
+      "stage": "handover",
+      "define": "约定实际使用的衡量方法和观察周期。"
+    }
+  },
+  "actions": {
+    "missing": "补充前后两期读数和来源。",
+    "missed": "未达目标，定位原因后重新试点。",
+    "insufficient": "两期样本均须满足最低数量。",
+    "incomparable": "观察窗口相同，补充独立的对照记录。",
+    "regressed": "虽达目标但较基线变差，请业务方复核。",
+    "earlyRisk": "样本还少，但已观察到质量指标超限。先核实异常，再继续试点。"
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "context": {
+    "organizationId": "demo-stores",
+    "workId": "receiving",
+    "revision": "r1"
+  },
+  "goal": "让门店收货员只扫一次码就能完成收货，缩短每单处理时间，避免重复记账。",
+  "industry": "零售与电商",
+  "environment": "sandbox",
+  "interfaces": [
+    {
+      "id": "receipts",
+      "source": "收货台",
+      "destination": "库存台账",
+      "version": "v1",
+      "key": "orderId",
+      "fields": [
+        {
+          "name": "orderId",
+          "type": "string"
+        },
+        {
+          "name": "pieces",
+          "type": "integer"
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "time",
+      "kind": "outcome",
+      "label": "每单处理时间",
+      "unit": "分钟",
+      "direction": "lower",
+      "target": 5,
+      "minSamples": 30
+    },
+    {
+      "id": "repeat",
+      "kind": "guardrail",
+      "label": "重复入账率",
+      "unit": "%",
+      "direction": "lower",
+      "target": 0,
+      "minSamples": 30
+    },
+    {
+      "id": "use",
+      "kind": "adoption",
+      "label": "收货员使用率",
+      "unit": "%",
+      "direction": "higher",
+      "target": 80,
+      "minSamples": 10
+    }
+  ],
+  "pilot": {
+    "planSha256": "b1998c463849a824ebbf16c7f74747519089765e2adeff2d12f54eee62da64f7",
+    "checks": [
+      {
+        "id": "workflow",
+        "by": "门店主管",
+        "detail": "模拟一笔收货，经扫码、核数、断网补发后核对库存。",
+        "finding": "pass",
+        "ref": "demo/workflow"
+      },
+      {
+        "id": "domain",
+        "by": "库存负责人",
+        "detail": "只有运营岗能决定差异处理，扫码不等于批准调整。",
+        "finding": "pass",
+        "ref": "demo/domain"
+      },
+      {
+        "id": "scope",
+        "by": "区域经理",
+        "detail": "在两家合成门店试用，禁止重复记账，异常时切回原台账。",
+        "finding": "pass",
+        "ref": "demo/scope"
+      },
+      {
+        "id": "design",
+        "by": "技术负责人",
+        "detail": "先做单笔扫描和库存对照，整批导入暂缓。",
+        "finding": "pass",
+        "ref": "demo/design"
+      },
+      {
+        "id": "privacy",
+        "by": "数据管理员",
+        "detail": "合成单号，不含人员或客户信息。",
+        "finding": "pass",
+        "ref": "demo/privacy"
+      },
+      {
+        "id": "build",
+        "by": "开发人员",
+        "detail": "用测试包回放正常收货，正常记录可达库存台账。",
+        "finding": "pass",
+        "ref": "demo/build"
+      },
+      {
+        "id": "contract",
+        "by": "接口负责人",
+        "detail": "确认单号唯一，数量按件传整数。",
+        "finding": "pass",
+        "ref": "demo/contract"
+      },
+      {
+        "id": "reconcile",
+        "by": "库存负责人",
+        "detail": "断网补传后发现重复单号，需重放校验。",
+        "finding": "fail",
+        "ref": "demo/reconcile"
+      }
+    ],
+    "samples": [
+      {
+        "id": "receipts",
+        "ref": "demo/replay",
+        "rows": [
+          {
+            "orderId": "R-1",
+            "pieces": 4
+          },
+          {
+            "orderId": "R-2",
+            "pieces": 7
+          },
+          {
+            "orderId": "R-1",
+            "pieces": 4
+          }
+        ],
+        "sourceRows": [
+          {
+            "orderId": "R-1",
+            "pieces": 4
+          },
+          {
+            "orderId": "R-2",
+            "pieces": 7
+          }
+        ]
+      }
+    ],
+    "readings": [
+      {
+        "id": "time",
+        "ref": "demo/time",
+        "baseline": 8,
+        "current": 4,
+        "baselineCount": 60,
+        "count": 60,
+        "baselineWindow": "对照周",
+        "window": "试点周"
+      },
+      {
+        "id": "repeat",
+        "ref": "demo/repeat",
+        "baseline": 0,
+        "current": 2,
+        "baselineCount": 50,
+        "count": 50,
+        "baselineWindow": "对照周",
+        "window": "试点周"
+      },
+      {
+        "id": "use",
+        "ref": "demo/use",
+        "baseline": 60,
+        "current": 80,
+        "baselineCount": 10,
+        "count": 5,
+        "baselineWindow": "对照周",
+        "window": "试点周"
+      }
+    ]
+  }
+}
