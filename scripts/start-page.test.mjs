@@ -28,6 +28,10 @@ test('the offline page retains every capability, schema and real source link fro
     }
   }
   const html=renderStartPage(root);
+  const localExport=path.join(root,'docs','start.html');
+  if (fs.existsSync(localExport)) {
+    assert.ok(fs.readFileSync(localExport,'utf8') === html,'Outdated optional export. Run npm run start:build');
+  }
   assert.deepEqual(JSON.parse(html.match(/<script id="capability-data" type="application\/json">([\s\S]*?)<\/script>/)[1]),data);
   assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+(?:stylesheet|preload)|@import|\bfetch\s*\(/i);
 });
@@ -47,6 +51,31 @@ test('every capability is discoverable by its exact id; Chinese result terms rea
   assert.ok(skills.length>0);
   assert.ok(skills.every((item)=>item.componentType==='skill'));
   assert.equal(filterCapabilities(data.capabilities,'简历','tool').length,0);
+});
+
+test('punctuation-only input cannot select or install the catalog, while blank input preserves browsing',()=>{
+  const app = createTaskBrowser(data.ui);
+  for (const query of ['，；、', '  , ;  ', '。！？', '---']) {
+    const { visible, canWiden, counts } = app.catalogResults(data.capabilities, query, 'all', {});
+    assert.equal(visible.length, 0, query);
+    assert.equal(canWiden, false);
+    assert.equal(counts.get('all'), 0);
+    assert.deepEqual(app.installSelection(visible), { count: 0, command: '' });
+  }
+  assert.deepEqual(filterCapabilities(data.capabilities, ' \t　\n'), data.capabilities);
+  assert.deepEqual(filterCapabilities(data.capabilities, '　', 'skill'), filterCapabilities(data.capabilities, '', 'skill'));
+});
+
+test('long English search tokens retain word boundaries without regular expression limits',()=>{
+  const text = summary => ({ id: 'fixture', componentId: 'sample', summary, input: {}, output: {} });
+  const word = 'a'.repeat(70_000);
+  assert.equal(filterCapabilities(data.capabilities, word).length, 0);
+  for (const token of ['quasar', word]) {
+    const match = text('prefix-' + token + '-suffix');
+    const later = text('prefix' + token + ' ' + token);
+    const rows = [text('x' + token), text(token + '5'), match, later];
+    assert.deepEqual(filterCapabilities(rows, token.toUpperCase()), [match, later]);
+  }
 });
 
 test('English search aliases match words and hyphenated ids, not unrelated word fragments',()=>{

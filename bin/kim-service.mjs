@@ -129,14 +129,15 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
   }
 
   if (command === 'list') {
-    const query = flags.search.trim().toLowerCase();
+    const query = flags.search.trim().normalize('NFKC').toLowerCase();
+    const searchPackId = /[a-z0-9]/u.test(query);
     const matches = query && new Set(createTaskBrowser(readBrowserConfig())
       .filterCapabilities(capabilities, query).map(item => item.componentId));
     const filtered = components.filter(item => {
       if (flags.pack && item.packId !== flags.pack) return false;
       if (flags.kind && item.kind !== flags.kind) return false;
       if (flags.featuredOnly && !item.featured) return false;
-      if (query && !matches.has(item.id) && !item.packId?.includes(query)) return false;
+      if (query && !matches.has(item.id) && !(searchPackId && item.packId?.includes(query))) return false;
       return true;
     });
     if (flags.json) {

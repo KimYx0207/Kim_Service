@@ -20,7 +20,7 @@
     "catalog:build": "node scripts/catalog-automation.mjs build",
     "catalog:check": "node scripts/catalog-automation.mjs check",
     "start:build": "node scripts/start-page.mjs build",
-    "start:check": "node scripts/start-page.mjs check",
+    "start:check": "node --test scripts/start-page.test.mjs",
     "build:site": "node scripts/build-site.mjs",
     "check:repo": "node scripts/check-repository.mjs",
     "check:components": "node scripts/check-components.mjs",

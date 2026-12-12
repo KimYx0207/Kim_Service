@@ -30,5 +30,6 @@ desktop.ini
 _migration-transaction/
 
 # Reproducible task-browser publication output
+/docs/start.html
 .site/
 browser-artifacts/

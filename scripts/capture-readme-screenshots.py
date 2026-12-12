@@ -141,7 +141,7 @@ def main():
         'captureKind': 'actual browser screenshot',
         'dataKind': 'synthetic demo data',
         'uiLanguages': ['zh-CN', 'en'],
-        'sourceFileSha256': {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in [ROOT / 'docs/start.html', *(ROOT / 'agents/design-system-designer/examples/service-console').glob('*'), *(ROOT / 'agents/financial-modeler/examples/operating-forecast').glob('*')] if path.is_file()},
+        'sourceFileSha256': {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in [SITE / 'index.html', *(ROOT / 'agents/design-system-designer/examples/service-console').glob('*'), *(ROOT / 'agents/financial-modeler/examples/operating-forecast').glob('*')] if path.is_file()},
         'status': 'in_progress',
         'screenshots': [],
     }

@@ -102,7 +102,7 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 | **`career-education`**<br>教学设计与职业进阶套件 | 求职者、招聘面试官、课程讲师与知识工作者 | 7 个<br>（4 精选） | [简历优化](agents/resume-editor/AGENT.md) · [面试辅导](agents/interview-coach/AGENT.md) · [结构化招聘设计](agents/hiring-process-designer/AGENT.md) · [课程设计](agents/curriculum-designer/AGENT.md) · [测评题库设计](skills/learning-assessment-design/SKILL.md) · [SOP 规程](skills/sop-runbook/SKILL.md) |
 | **`industry-ops`**<br>企业合规与实体运营套件 | 供应链、制造质量、工程控制、酒旅与农林能源 | 15 个<br>（5 精选） | [供应链计划](agents/supply-chain-planner/AGENT.md) · [设备维护可靠性](agents/maintenance-reliability-engineer/AGENT.md) · [仓储运营](agents/warehouse-operations-analyst/AGENT.md) · [工程项目控制](agents/construction-project-controller/AGENT.md) · [酒店收益管理](agents/hospitality-revenue-analyst/AGENT.md) · [农艺灌溉规划](agents/agronomy-planner/AGENT.md) |
 
-你也可以在[在线能力工作台](https://kimyx0207.github.io/Kim_Service/?lang=zh-CN)（或本地打开零依赖单文件 `docs/start.html`）按 **6 大领域套件** 或 **11 个行业、8 个通用领域 → 角色／岗位** 筛选能力，查看输入要求与交付物，一键复制命令或定制完整任务请求。
+你也可以在[在线能力工作台](https://kimyx0207.github.io/Kim_Service/?lang=zh-CN)（如需离线浏览，可在源码根目录运行 `npm run start:build`，再打开 `docs/start.html`）按 **6 大领域套件** 或 **11 个行业、8 个通用领域 → 角色／岗位** 筛选能力，查看输入要求与交付物，一键复制命令或定制完整任务请求。
 
 ## 电商、出海、短剧：先比较业务路线
 
@@ -124,7 +124,7 @@ node skills/a-share-review/scripts/build.mjs skills/a-share-review/example.json 
 
 1. **取得源码。** 取得 V1.22 完整源码，或用下面两条命令取得 main 源码。
 2. **让 AI 能读到文件。** 在 Codex、Claude Code、Cursor、Gemini CLI 等项目客户端打开 `Kim_Service` 目录。若任务项目在别处，告诉 AI 方法库和业务材料各自的完整路径。
-3. **直接说明任务。** 在 AI 客户端的对话里说出要做什么、材料在哪里、有什么要求，让它查找并读取适合的完整方法。需要先浏览能力或整理请求时，可以打开页首目录，或用浏览器打开源码中的 `docs/start.html`；这是可选入口，网页本身只整理请求。
+3. **直接说明任务。** 在 AI 客户端的对话里说出要做什么、材料在哪里、有什么要求，让它查找并读取适合的完整方法。客户端直接读取已安装的组件文件。查看目录和整理请求时才需要用到可选的网页入口。
 4. **打开成果再判断完成。** 让 AI 给出输出文件路径、实际执行的检查和未完成项。检查发现问题后，返回对应步骤修正并保留上一版。
 
 ```sh
@@ -617,7 +617,7 @@ node scripts/service-capabilities.mjs export
 | 应用层 | `src/application/task-browser/model.mjs`、`src/application/service-helpers/runtime.mjs`、各包 `scripts/` | 请求构建、有界 JSON 入口与独立业务计算 |
 | 展示层 | `src/presentation/task-browser/` | 中英文界面、状态反馈、请求编辑和复制交互 |
 | 展示与宿主选项配置 | `config/task-browser.json` | 统一管理宿主标签、请求前缀、字段名、搜索词和其他页面配置 |
-| 生成结果 | `catalog.json`、`generated/capabilities.json`、`docs/start.html` | 由构建脚本生成；修改正本后重建，避免另维护一套清单 |
+| 生成结果 | `catalog.json`、`generated/capabilities.json` | 由构建脚本生成；修改正本后重建，避免另维护一套清单 |
 
 新增客户端显示选项只改现有配置；新增原生工具调用需要在实际适配器层实现并验证。方法包、可选本地 helper 和宿主权限各守自己的边界，业务 Work 主记录、外部消息和定时整理继续由业务宿主负责。上面的动态 SVG 由 `scripts/build-readme-animations.mjs` 与本地化文案生成，可用 `--check` 检查一致性；减少动态效果时，完整步骤和说明仍然可读。
 
@@ -631,7 +631,7 @@ Git 下载的仓库，在 Kim_Service 目录运行：
 git pull --ff-only
 ```
 
-重新打开在线入口或本地 `docs/start.html`。用 ZIP 下载的用户，把新版本解压到新目录，再带回自己的材料和修改。已经填好的草稿可以先导出；包版本变化后，核对目标、输入和原完整请求，再决定是否重新生成。
+使用离线目录的用户可运行 `npm run start:build` 重新生成。用 ZIP 下载的用户，把新版本解压到新目录，再带回自己的材料和修改。已经填好的草稿可以先导出；包版本变化后，核对目标、输入和原完整请求，再决定是否重新生成。
 
 方法包和示例提供的是做事依据。对自己的任务，保留实际产物、计算或操作记录、已通过的检查和剩余事项，下一轮就能从明确的位置接着做。源码里的 `agents/`、`skills/`、`hooks/`、`tools/` 分别保存四类组件；完整任务仍可在页首浏览器搜索，不必逐个翻目录。
 

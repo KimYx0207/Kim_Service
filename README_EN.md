@@ -95,7 +95,7 @@ The [review skill](skills/a-share-review/SKILL.md) uses [synthetic observations]
 | **`career-education`**<br>Learning & Career | Job seekers, hiring managers, educators, ops leads | 7 pkgs<br>(4 featured) | [Resume Editor](agents/resume-editor/AGENT.md) · [Interview Coach](agents/interview-coach/AGENT.md) · [Hiring Process Design](agents/hiring-process-designer/AGENT.md) · [Curriculum Designer](agents/curriculum-designer/AGENT.md) · [Assessment Design](skills/learning-assessment-design/SKILL.md) · [SOP Runbook](skills/sop-runbook/SKILL.md) |
 | **`industry-ops`**<br>Enterprise & Vertical Ops | Supply chain, reliability, construction, hospitality & agronomy | 15 pkgs<br>(5 featured) | [Supply Chain Planner](agents/supply-chain-planner/AGENT.md) · [Maintenance Reliability](agents/maintenance-reliability-engineer/AGENT.md) · [Warehouse Ops](agents/warehouse-operations-analyst/AGENT.md) · [Construction Control](agents/construction-project-controller/AGENT.md) · [Hospitality Revenue](agents/hospitality-revenue-analyst/AGENT.md) · [Agronomy Planner](agents/agronomy-planner/AGENT.md) |
 
-You can also browse by **Domain Pack** or **11 industries and 8 shared domains → role/job** in the [Web Workbench](https://kimyx0207.github.io/Kim_Service/?lang=en) (or open the self-contained offline `docs/start.html`), inspect inputs and deliverables, and copy CLI commands or structured task requests.
+You can also browse by **Domain Pack** or **11 industries and 8 shared domains → role/job** in the [Web Workbench](https://kimyx0207.github.io/Kim_Service/?lang=en) (optional offline catalog: run `npm run start:build` in the source checkout and open `docs/start.html`), inspect inputs and deliverables, and copy CLI commands or structured task requests.
 
 ## Ecommerce, global expansion and short drama: compare business routes first
 
@@ -117,7 +117,7 @@ If Service is already connected through Meta_Kim or your current client, describ
 
 1. **Get the source.** Obtain the complete V1.22 source, or use the two commands below to obtain main.
 2. **Make the files accessible to your AI.** Open `Kim_Service` in a project client such as Codex, Claude Code, Cursor, or Gemini CLI. If your work lives elsewhere, provide the full paths to both the method library and the task materials.
-3. **Describe the task directly.** In your AI client, say what you want to achieve, where the materials are, and what requirements apply. Ask it to find and read the appropriate complete method. To browse capabilities or prepare a request first, optionally open the catalog above or `docs/start.html` from the source checkout. The web page only prepares the request.
+3. **Describe the task directly.** In your AI client, say what you want to achieve, where the materials are, and what requirements apply. Ask it to find and read the appropriate complete method. The runtime reads the installed component files directly. The optional web catalog is only for discovery and preparing requests.
 4. **Open the delivery before calling it done.** Ask for file paths, checks actually performed, and unfinished items. Repair the affected step when a check fails, keeping the previous version.
 
 ```sh
@@ -610,7 +610,7 @@ node scripts/service-capabilities.mjs export
 | Application | `src/application/task-browser/model.mjs`, `src/application/service-helpers/runtime.mjs`, package `scripts/` | Request building, bounded JSON interfaces, and independent business calculations |
 | Presentation | `src/presentation/task-browser/` | Chinese and English UI, status feedback, request editing and copy interaction |
 | Display and host options | `config/task-browser.json` | Own host labels, request prefixes, field names, search terms and page settings |
-| Generated outputs | `catalog.json`, `generated/capabilities.json`, `docs/start.html` | Rebuild from sources instead of maintaining another list |
+| Generated outputs | `catalog.json`, `generated/capabilities.json` | Rebuild from sources instead of maintaining another list |
 
 A new displayed client needs a configuration entry; a new native tool call needs an implemented and verified adapter. Method packages, optional local helpers and host permissions retain separate responsibilities. The business host owns Work master records, external messages and scheduled knowledge processing. `scripts/build-readme-animations.mjs` and localized copy generate the animated SVGs above; `--check` verifies consistency, and reduced motion keeps complete steps and explanations readable.
 
@@ -624,7 +624,7 @@ For a Git checkout, run this in Kim_Service:
 git pull --ff-only
 ```
 
-Reopen the online entry point or local `docs/start.html`. If you download ZIP files, extract the new version into a new directory, then bring across your materials and changes. Export unfinished drafts first if needed. When a package version changes, review the goal, inputs, and preserved request before regenerating it.
+If you use the optional offline catalog, regenerate it with `npm run start:build`. If you download ZIP files, extract the new version into a new directory, then bring across your materials and changes. Export unfinished drafts first if needed. When a package version changes, review the goal, inputs, and preserved request before regenerating it.
 
 Methods and examples provide a working basis. For your own task, retain the actual outputs, calculation or operation records, completed checks, and remaining work so the next iteration starts from a clear point. The source directories `agents/`, `skills/`, `hooks/`, and `tools/` contain the four component types. Use the browser above to search the complete task collection without opening each directory.
 

@@ -125,8 +125,7 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
     return content;
   }
 
-  function queryTerms(query) {
-    const normalized = normalize(query).trim();
+  function queryTerms(normalized) {
     const phrase = synonyms.find(group => group.includes(normalized));
     if (phrase) return [phrase];
     return normalized.split(/[\s，,、；;]+/u).filter(Boolean).map(token => {
@@ -139,11 +138,20 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
   }
 
   function filterCapabilities(capabilities, query = '', type = 'all', { groupId = '', componentId = '', packId = '', featuredOnly = false } = {}) {
-    const terms = queryTerms(query).map(alternatives => alternatives.map(word => {
+    const normalized = normalize(query).trim();
+    if (normalized && !/[\p{L}\p{N}]/u.test(normalized)) return [];
+    const terms = queryTerms(normalized).map(alternatives => alternatives.map(word => {
       if (!/^[a-z0-9][a-z0-9 -]*$/u.test(word)) return value => value.includes(word);
-      // Match whole English words while retaining searchable hyphenated IDs.
-      const pattern = new RegExp('(?:^|[^a-z0-9])' + word + '(?:$|[^a-z0-9])', 'u');
-      return value => pattern.test(value);
+      // Check whole words without compiling a possibly very long pasted token.
+      const alphanumeric = /[a-z0-9]/u;
+      return value => {
+        for (let at = value.indexOf(word); at !== -1; at = value.indexOf(word, at + 1)) {
+          if (!alphanumeric.test(value.charAt(at - 1)) && !alphanumeric.test(value.charAt(at + word.length))) return true;
+          // No other position inside this run can start a whole word.
+          while (alphanumeric.test(value.charAt(at + 1))) at++;
+        }
+        return false;
+      };
     }));
     return capabilities.filter(capability => {
       if (type !== 'all' && capability.componentType !== type) return false;

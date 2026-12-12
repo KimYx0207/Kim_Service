@@ -1,5 +1,3 @@
-import { review } from './review.mjs';
-
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const html = value => String(value).replace(/[&<>"']/gu, c => escapes[c]);
 
@@ -19,13 +17,6 @@ function card(row, index) {
     ${row.verified ? '' : '<aside>暂不用于判断。' + row.reasons.join('，') + '。</aside>'}
     <dl>${evidence}<dt>未知项</dt><dd>${html(row.unknown)}</dd></dl>
   </article>`;
-}
-
-export function compileDashboard(input, styles) {
-  const records = review(input);
-  const verified = records.filter(record => record.verified).length;
-  const counts = { verified, unresolved: records.length - verified };
-  return { ...counts, html: renderDashboard(records, counts, styles) };
 }
 
 export function renderDashboard(records, { verified, unresolved }, styles) {

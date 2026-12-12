@@ -22,7 +22,7 @@
           "verified": "Number of records with matching observations.",
           "unresolved": "Number of records with missing or conflicting observations."
         },
-        "sourceContractSha256": "f4eeef5cddd344924fc144d2ca2b996d76607cefe5f6fb461447c1f5ca191042"
+        "sourceContractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e"
       }
     },
     "accessibility-audit-deliver": {

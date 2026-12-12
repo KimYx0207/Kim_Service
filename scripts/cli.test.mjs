@@ -37,6 +37,16 @@ test('skill info exposes every supported workflow, its inputs and boundaries wit
   }
 });
 
+test('punctuation cannot select a pack through the CLI fallback', t => {
+  const log = t.mock.method(console, 'log', () => {});
+  for (const query of ['-', '，；、']) {
+    assert.equal(runCli(['list', '--search=' + query, '--json']), 0);
+    assert.equal(JSON.parse(log.mock.calls.at(-1).arguments[0]).length, 0);
+  }
+  assert.equal(runCli(['list', '--search=commerce-finance', '--json']), 0);
+  assert.ok(JSON.parse(log.mock.calls.at(-1).arguments[0]).some(item => item.id === 'a-share-review'));
+});
+
 function workspace(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kim-service-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
