@@ -63,7 +63,20 @@ test('file boundaries reject traversal, symlinks, invalid UTF-8 and overwriting 
  const dir=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'kim-evidence-paths-')));try{
   fs.writeFileSync(path.join(dir,'brief.md'),'abc');const request={context,operation:'build',workspaceRoot:dir,packPath:'pack.json',sourceFiles:[{id:'brief',title:'资料',revision:'v1',path:'brief.md'}]};files(request);
   assert.throws(()=>files(request),/already exists/);assert.throws(()=>files({...request,packPath:'../escape'}),/inside/);
-  fs.symlinkSync(path.join(dir,'brief.md'),path.join(dir,'link.md'));assert.throws(()=>files({...request,packPath:'new.json',sourceFiles:[{...request.sourceFiles[0],path:'link.md'}]}),/symlink/);
+  let linkedSource = 'link.md';
+  try {
+    fs.symlinkSync(path.join(dir, 'brief.md'), path.join(dir, linkedSource));
+  } catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+    // Windows can allow directory junctions while restricting file symlinks.
+    const source = path.join(dir, 'source');
+    fs.mkdirSync(source);
+    fs.writeFileSync(path.join(source, 'brief.md'), 'abc');
+    fs.symlinkSync(source, path.join(dir, 'linked'), 'junction');
+    linkedSource = 'linked/brief.md';
+  }
+  assert.throws(() => files({ ...request, packPath: 'new.json', sourceFiles: [{ ...request.sourceFiles[0], path: linkedSource }] }), /symlink/);
+  assert.equal(fs.existsSync(path.join(dir, 'new.json')), false);
   fs.writeFileSync(path.join(dir,'bad.md'),Buffer.from([0xff]));assert.throws(()=>files({...request,packPath:'new.json',sourceFiles:[{...request.sourceFiles[0],path:'bad.md'}]}),/encoded data/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

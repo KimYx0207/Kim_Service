@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "a-share-review",
+  "componentType": "skill",
+  "componentVersion": "0.1.0",
+  "entrypoint": "SKILL.md",
+  "capabilities": [
+    {
+      "id": "a-share-review-deliver",
+      "summary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "useWhen": [
+        "收盘后对照不同来源的 A 股行情，排查日期、单位和复权口径差异。",
+        "按交易日追加研究记录，生成可离线打开的股票或板块复盘看板。"
+      ],
+      "doNotUseWhen": [
+        "抓取即时行情、自动判断最新交易日或代替用户买卖证券。",
+        "计算仓位、回测策略或估计投资收益。"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "minItems": 1,
+            "description": "按日期、对象、指标和口径记录的观测值、允许差值、正反依据、观察条件和未知项。"
+          }
+        },
+        "required": ["records"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "dashboard": { "type": "string", "description": "新建的离线 HTML 看板路径" },
+          "verified": { "type": "integer", "minimum": 0, "description": "来源数据核对一致的记录数" },
+          "unresolved": { "type": "integer", "minimum": 0, "description": "数据缺失或存在分歧的待核记录数" }
+        },
+        "required": ["dashboard", "verified", "unresolved"]
+      },
+      "permissions": ["读取指定的本地 JSON 文件", "在授权目录新建 HTML 文件"],
+      "sideEffects": ["创建一个包含输入来源和研究记录的本地离线看板"],
+      "humanGate": { "required": false, "when": [] },
+      "validation": ["tests/review.test.mjs"]
+    }
+  ]
+}

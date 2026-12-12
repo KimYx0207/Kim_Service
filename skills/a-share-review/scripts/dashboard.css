@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+html{color-scheme:light;scroll-padding-top:1rem}
+body{margin:0;background:#f4f6f8;color:#192e3b;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main,header>div{width:min(100% - 2rem,960px);margin:auto}
+header{background:#112c3b;color:white;padding:2.5rem 0 1.8rem}
+header p{color:#bfe6df;margin:0}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.2rem 0}
+.counts,nav,h3{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.counts{margin-top:1.4rem;gap:1.4rem}
+.counts span{display:grid;color:#c6d6df}
+.counts b{font-size:1.85rem;color:white;line-height:1.2}
+nav{padding:1.1rem 0}
+a{color:#125677;text-underline-offset:.25em;padding:.45rem 0}
+a:focus-visible{outline:3px solid #cf720e;outline-offset:3px}
+h2{font-size:1.25rem;margin:1.25rem 0 .7rem}
+article{padding:clamp(1rem,3vw,1.5rem);border-radius:.8rem;background:white;border:1px solid #dbe3e8;margin-bottom:1rem}
+section:target>h2{color:#075e52;text-decoration:underline;text-underline-offset:.25em}
+h3{margin:0;font-size:1.15rem;justify-content:space-between}
+.status{background:#dff5ee;color:#075e52;font-size:.86rem;border-radius:1.5rem;padding:.25rem .85rem}
+.pending{background:#fff0d5;color:#894000}
+small,footer,.basis{font-size:.9rem;color:#4c6371}
+.basis{margin:.45rem 0 .95rem}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.6rem}
+li{background:#f2f6f8;padding:.85rem;border-radius:.5rem}
+li strong{display:block;font-size:1.35rem}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:1rem 0 0}
+dt{color:#436579;font-weight:600}
+dd{margin:0}
+aside{margin:1rem 0 0;padding:.6rem .8rem;border-left:3px solid #bf7215}
+footer{margin:1.5rem 0 3rem}
+@media(max-width:460px){header{padding:1.4rem 0}.counts{gap:1rem}dl{grid-template-columns:1fr;gap:.25rem}dd{margin-bottom:.4rem}}
+@media print{body{background:white;font-size:11pt}article{break-inside:avoid}header,header p,.counts span,.counts b{color:#192e3b}nav{display:none}}
