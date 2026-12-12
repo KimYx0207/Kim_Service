@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isComponentVersion } from '../data/capability-catalog.mjs';
 import { loadCatalogData } from '../data/install-catalog.mjs';
 import { DEFAULT_TARGET, resolveTargetPaths } from '../data/install-targets.mjs';
 import { renderAgentEntry } from '../presentation/install-entry.mjs';
@@ -43,7 +44,7 @@ export function planInstall({ selectors, target = DEFAULT_TARGET, scope = 'proje
     const mode = comp.kind === 'agent'
       ? ({ 'skill-bundle': 'agent-as-skill', markdown: 'markdown-agent', 'codex-toml': 'codex-agent' })[paths.agentFormat]
       : comp.kind === 'skill' ? 'skill-dir' : 'support-bundle';
-    const operation = { componentId: id, kind: comp.kind, mode, sourceDir: srcRoot };
+    const operation = { componentId: id, kind: comp.kind, targetVersion: comp.version, mode, sourceDir: srcRoot };
     if (mode === 'codex-agent' || mode === 'markdown-agent') {
       operation.bundlePath = path.join(paths.bundleDir, id);
       operation.destinationPath = path.join(paths.agentsDir, id + (mode === 'codex-agent' ? '.toml' : '.md'));
@@ -67,48 +68,82 @@ function* sourceFiles(source, destination) {
   }
 }
 
-function* installationFiles(plan) {
-  for (const op of plan.operations) {
-    yield* sourceFiles(op.sourceDir, op.bundlePath ?? op.destinationPath);
-    if (op.kind !== 'agent') continue;
-    const agent = fs.readFileSync(path.join(op.sourceDir, 'AGENT.md'), 'utf8');
-    const target = op.mode === 'agent-as-skill' ? path.join(op.destinationPath, 'SKILL.md') : op.destinationPath;
-    yield { target, content: Buffer.from(renderAgentEntry(agent, op, plan)) };
-  }
+function* installationFiles(plan, op) {
+  yield* sourceFiles(op.sourceDir, op.bundlePath ?? op.destinationPath);
+  if (op.kind !== 'agent') return;
+  const agent = fs.readFileSync(path.join(op.sourceDir, 'AGENT.md'), 'utf8');
+  const target = op.mode === 'agent-as-skill' ? path.join(op.destinationPath, 'SKILL.md') : op.destinationPath;
+  yield { target, content: Buffer.from(renderAgentEntry(agent, op, plan)) };
 }
 
-function inspectInstall(plan) {
+// A size mismatch already proves drift. Bound any extra read for optional metadata.
+const MAX_VERSION_MANIFEST_BYTES = 1024 * 1024;
+
+function declaredVersion(bytes, op) {
+  if (!bytes) return null;
+  let contract;
+  try {
+    contract = JSON.parse(bytes.toString('utf8'));
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+  return contract?.id === op.componentId && contract.componentType === op.kind && isComponentVersion(contract.componentVersion)
+    ? contract.componentVersion : null;
+}
+
+function inspectInstall(plan, { compareVersions = false } = {}) {
   const changes = [];
   const conflicts = [];
+  const differences = [];
   let checkedFiles = 0;
   // Check all destinations before writing the first component of a multi-selection.
   const directories = new Set();
-  for (const file of installationFiles(plan)) {
-    checkedFiles++;
-    for (let dir = path.dirname(file.target); !directories.has(dir); dir = path.dirname(dir)) {
-      const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
-      if (stat && !stat.isDirectory()) throw new Error('Invalid install directory (file, link or junction): ' + dir);
-      directories.add(dir);
-      if (dir === plan.targetRoot || dir === path.dirname(dir)) break;
+  for (const op of plan.operations) {
+    const { componentId, targetVersion } = op;
+    const manifest = path.join(op.sourceDir, 'capability.json');
+    let installedVersion = targetVersion;
+    let missingFiles = 0;
+    let changedFiles = 0;
+    for (const file of installationFiles(plan, op)) {
+      checkedFiles++;
+      for (let dir = path.dirname(file.target); !directories.has(dir); dir = path.dirname(dir)) {
+        const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
+        if (stat && !stat.isDirectory()) throw new Error('Invalid install directory (file, link or junction): ' + dir);
+        directories.add(dir);
+        if (dir === plan.targetRoot || dir === path.dirname(dir)) break;
+      }
+      const stat = fs.lstatSync(file.target, { throwIfNoEntry: false });
+      const checkVersion = compareVersions && file.source === manifest;
+      let installed;
+      if (stat) {
+        if (!stat.isFile() || stat.nlink !== 1) throw new Error('Refusing linked or non-file destination: ' + file.target);
+        const content = file.content ?? fs.readFileSync(file.source);
+        if (stat.size === content.length || (checkVersion && stat.size <= MAX_VERSION_MANIFEST_BYTES)) {
+          installed = fs.readFileSync(file.target);
+          if (installed.equals(content)) continue;
+        }
+        conflicts.push(file.target);
+        changedFiles++;
+      } else {
+        missingFiles++;
+      }
+      if (checkVersion) installedVersion = declaredVersion(installed, op);
+      changes.push({ ...file, replace: Boolean(stat) });
     }
-    const stat = fs.lstatSync(file.target, { throwIfNoEntry: false });
-    if (stat) {
-      if (!stat.isFile() || stat.nlink !== 1) throw new Error('Refusing linked or non-file destination: ' + file.target);
-      const content = file.content ?? fs.readFileSync(file.source);
-      if (stat.size === content.length && fs.readFileSync(file.target).equals(content)) continue;
-      conflicts.push(file.target);
+    if (compareVersions && (missingFiles || changedFiles)) {
+      differences.push({ componentId, installedVersion, targetVersion, missingFiles, changedFiles });
     }
-    changes.push({ ...file, replace: Boolean(stat) });
   }
-  return { changes, conflicts, checkedFiles };
+  return { changes, conflicts, checkedFiles, differences };
 }
 
 export function verifyInstall(options) {
   const plan = planInstall(options);
   const { target, scope, count, targetRoot } = plan;
-  const { checkedFiles, changes, conflicts } = inspectInstall(plan);
+  const { checkedFiles, changes, conflicts, differences } = inspectInstall(plan, { compareVersions: true });
   const missing = changes.filter(file => !file.replace).map(file => file.target);
-  return { target, scope, count, targetRoot, checkedFiles, missing, changed: conflicts, ok: changes.length === 0 };
+  return { target, scope, count, targetRoot, checkedFiles, missing, changed: conflicts, differences, ok: changes.length === 0 };
 }
 
 export function executeInstall(options) {

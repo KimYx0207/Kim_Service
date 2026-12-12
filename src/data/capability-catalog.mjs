@@ -15,6 +15,10 @@ const INDEX_SCHEMA_VERSION = 1;
 const CONTRACT_SCHEMA_VERSION = 1;
 const NON_EMPTY_TEXT_PATTERN = /\S/;
 
+export function isComponentVersion(value) {
+  return typeof value === 'string' && SEMVER_PATTERN.test(value);
+}
+
 function compareText(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -110,7 +114,7 @@ function validateContract(contract, label) {
   assert(contract.schemaVersion === CONTRACT_SCHEMA_VERSION, `${label}.schemaVersion must be ${CONTRACT_SCHEMA_VERSION}`);
   assertId(contract.id, `${label}.id`);
   assert(Object.values(GROUP_TYPES).includes(contract.componentType), `${label}.componentType is unsupported`);
-  assert(typeof contract.componentVersion === 'string' && SEMVER_PATTERN.test(contract.componentVersion), `${label}.componentVersion must be valid SemVer`);
+  assert(isComponentVersion(contract.componentVersion), `${label}.componentVersion must be valid SemVer`);
   assertRelativeFileSyntax(contract.entrypoint, `${label}.entrypoint`);
   assert(Array.isArray(contract.capabilities) && contract.capabilities.length > 0, `${label}.capabilities must contain at least one capability`);
 

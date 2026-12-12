@@ -34,6 +34,7 @@ test('verify-install CLI uses install targets and exit codes without changing th
   const clean = run('verify-install', ...selection);
   assert.equal(clean.status, 0, clean.stderr);
   assert.equal(JSON.parse(clean.stdout).ok, true);
+  assert.deepEqual(JSON.parse(clean.stdout).differences, []);
   const differentTarget = run('verify-install', '-t', 'cursor', '-C', project);
   assert.equal(differentTarget.status, 2, differentTarget.stderr);
   assert.equal(JSON.parse(differentTarget.stdout).missing.length, expected.changedFiles);
@@ -43,6 +44,23 @@ test('verify-install CLI uses install targets and exit codes without changing th
   const changed = run('verify-install', ...selection);
   assert.equal(changed.status, 2, changed.stderr);
   assert.deepEqual(JSON.parse(changed.stdout).changed, [edited]);
+  const manifest = path.join(expected.operations[0].destinationPath, 'capability.json');
+  const contract = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const targetVersion = contract.componentVersion;
+  assert.deepEqual(JSON.parse(changed.stdout).differences, [{
+    componentId: 'retrieval-evaluation', installedVersion: targetVersion, targetVersion, missingFiles: 0, changedFiles: 1
+  }]);
+  const installedVersion = '0.0.1-legacy.1+local';
+  fs.writeFileSync(manifest, JSON.stringify({ ...contract, componentVersion: installedVersion }));
+  const versionDrift = run('verify-install', ...selection);
+  assert.equal(versionDrift.status, 2, versionDrift.stderr);
+  assert.deepEqual(JSON.parse(versionDrift.stdout).differences, [{
+    componentId: 'retrieval-evaluation', installedVersion, targetVersion, missingFiles: 0, changedFiles: 2
+  }]);
+  const summary = spawnSync(process.execPath, [cli, 'verify-install', 'retrieval-evaluation', ...selection], { encoding: 'utf8', cwd });
+  assert.equal(summary.status, 2, summary.stderr);
+  assert.ok(summary.stdout.includes(`retrieval-evaluation · installed ${installedVersion} · source ${targetVersion} · missing 0 · changed 2`));
+  assert.equal(JSON.parse(fs.readFileSync(manifest, 'utf8')).componentVersion, installedVersion);
   const forced = run('verify-install', ...selection, '--force');
   assert.equal(forced.status, 1);
   assert.match(forced.stderr, /--force/);
@@ -65,6 +83,8 @@ test('verification of an absent installation matches the preview and creates no 
   assert.equal(new Set(report.missing).size, report.checkedFiles);
   assert.ok(report.missing.every(file => path.isAbsolute(file) && file.startsWith(projectDir + path.sep)));
   assert.deepEqual(report.changed, []);
+  assert.equal(report.differences.length, report.count);
+  assert.ok(report.differences.every(item => item.installedVersion === null && item.missingFiles > 0 && item.changedFiles === 0));
   assert.equal(fs.existsSync(projectDir), false);
 });
 
@@ -90,12 +110,40 @@ test('verification separates missing and edited files without changing them or i
   assert.equal(report.checkedFiles, clean.checkedFiles);
   assert.deepEqual(report.missing, [missing]);
   assert.deepEqual(report.changed, [agent.destinationPath, changed]);
+  assert.deepEqual(report.differences.map(({ componentId, missingFiles, changedFiles }) => [componentId, missingFiles, changedFiles]), [
+    ['financial-modeler', 1, 1], ['retrieval-evaluation', 0, 1]
+  ]);
   assert.deepEqual(verifyInstall({ ...options, selectors: ['hookprompt'] }).changed, []);
   assert.equal(fs.existsSync(missing), false);
   assert.equal(fs.readFileSync(agent.destinationPath, 'utf8'), 'local changes');
   assert.deepEqual(fs.readFileSync(changed), bytes);
   assert.equal(fs.readFileSync(extra, 'utf8'), 'private');
   assert.deepEqual(executeInstall({ ...options, dryRun: true }).conflicts, report.changed);
+});
+
+test('missing, invalid or unrelated version declarations stay unknown without changing any files', t => {
+  const options = { selectors: ['api-contract-review'], projectDir: workspace(t), target: 'codex' };
+  const { operations: [skill] } = executeInstall(options);
+  const manifest = path.join(skill.destinationPath, 'capability.json');
+  const contract = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  for (const raw of ['{', 'null', '{}', JSON.stringify({ ...contract, id: 'another-skill' }),
+    JSON.stringify({ ...contract, componentType: 'hook' }), JSON.stringify({ ...contract, componentVersion: 3 }),
+    JSON.stringify({ ...contract, componentVersion: 'unknown\nversion' }),
+    JSON.stringify({ ...contract, padding: ' '.repeat(1024 * 1024) })]) {
+    fs.writeFileSync(manifest, raw);
+    const report = verifyInstall(options);
+    assert.deepEqual(report.changed, [manifest]);
+    assert.deepEqual(report.differences, [{
+      componentId: skill.componentId, installedVersion: null, targetVersion: contract.componentVersion, missingFiles: 0, changedFiles: 1
+    }]);
+    assert.equal(fs.readFileSync(manifest, 'utf8'), raw);
+  }
+  fs.unlinkSync(manifest);
+  const report = verifyInstall(options);
+  assert.deepEqual(report.missing, [manifest]);
+  assert.deepEqual(report.differences, [{
+    componentId: skill.componentId, installedVersion: null, targetVersion: contract.componentVersion, missingFiles: 1, changedFiles: 0
+  }]);
 });
 
 test('global overrides and rendered skill bundles use precisely the selected target', t => {
@@ -125,5 +173,8 @@ test('verification refuses linked directories and multiply linked files', t => {
   const installed = { ...options, target: 'codex' };
   const { operations: [skill] } = executeInstall(installed);
   fs.linkSync(path.join(skill.destinationPath, 'SKILL.md'), path.join(outside, 'copy'));
+  assert.throws(() => verifyInstall(installed), /linked/i);
+  fs.unlinkSync(path.join(outside, 'copy'));
+  fs.linkSync(path.join(skill.destinationPath, 'capability.json'), path.join(outside, 'contract'));
   assert.throws(() => verifyInstall(installed), /linked/i);
 });

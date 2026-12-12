@@ -93,6 +93,10 @@ export function runCli(argv = process.argv.slice(2), options = {}) {
       if (flags.json) console.log(JSON.stringify(result, null, 2));
       else {
         console.log(`${result.target} (${result.scope}): ${result.checkedFiles} files checked, ${result.missing.length} missing, ${result.changed.length} changed.`);
+        for (const diff of result.differences) {
+          const installed = diff.installedVersion ?? 'unknown';
+          console.log(`  ${diff.componentId} · installed ${installed} · source ${diff.targetVersion} · missing ${diff.missingFiles} · changed ${diff.changedFiles}`);
+        }
         for (const file of result.missing) console.log('  Missing: ' + file);
         for (const file of result.changed) console.log('  Changed: ' + file);
       }
