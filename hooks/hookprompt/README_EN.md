@@ -68,11 +68,13 @@ HookPrompt does not execute the task itself. It clarifies intent, boundaries, ou
 | Simple confirmations such as "ok" or "continue" | No |
 | Normal requirement descriptions | Yes |
 
+For a submission event, HookPrompt uses the string `prompt` first. Only when this field is absent does it inspect the last entry of `messages`. That entry must come from the user. Its content may be a string or an array of `text` or `input_text` blocks. Tool results, attachments and earlier turns stay out of the added context. The hook returns `{}` for an empty request, an unrelated event or missing user text.
+
 ## Quick Start
 
 ### 1. Verify in This Project
 
-Run from the repository root:
+Run from the `hooks/hookprompt` component directory.
 
 ```bash
 node test-hook.js
@@ -284,7 +286,7 @@ On Windows PowerShell, test with a real task sentence:
   node "$env:USERPROFILE\.claude\hooks\user-prompt-submit.js"
 ```
 
-If the output contains `hookSpecificOutput` and `additionalContext`, the script and input protocol are working. Fully exit and reopen Claude Code, then enter the same sentence to verify the real `UserPromptSubmit` event. Running `node user-prompt-submit.js "test"` is not a valid test because the hook reads event JSON from standard input, not from that positional argument.
+If the output contains `hookSpecificOutput` and `additionalContext`, the script and input protocol are working. Fully exit and reopen Claude Code, then enter the same sentence to verify the real `UserPromptSubmit` event. The Claude adapter also accepts positional arguments. Use stdin JSON to test the event path shared with Codex.
 
 ### Optimization Does Not Appear
 
@@ -320,7 +322,7 @@ HOOKPROMPT_DEBUG=1 claude
 cat "${TMPDIR:-/tmp}/hookprompt-debug/hook-prompt-optimizer.log"
 ```
 
-Debug logs rotate at 64 KiB, keep at most three archives for seven days, and reject paths outside the temporary directory as well as symlink/junction log directories. Unset `HOOKPROMPT_DEBUG` after diagnosis to return to fully disabled logging.
+Debug logs rotate at 64 KiB and retain up to three archives for seven days. Log directories must be inside the temporary directory and free of symlinks or junctions. If the active log or an archive has a hard link, logging stops for that event and prompt handling continues. Unset `HOOKPROMPT_DEBUG` after diagnosis to disable logging.
 
 ## Changelog
 

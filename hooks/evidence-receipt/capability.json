@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "evidence-receipt",
   "componentType": "hook",
-  "componentVersion": "0.1.0",
+  "componentVersion": "0.1.1",
   "entrypoint": "scripts/hook.mjs",
   "capabilities": [
     {

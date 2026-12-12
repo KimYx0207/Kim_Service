@@ -72,6 +72,43 @@ const testCases = [
         expectNotContains: '"hook_event_name"'
     },
     {
+        name: '只提取末条用户消息的文本块，忽略历史和工具输出',
+        input: JSON.stringify({
+            session_id: 'private-session',
+            messages: [
+                { role: 'user', content: 'private-history' },
+                { role: 'user', content: [
+                    { type: 'text', text: '检查登录失败后的重试逻辑' },
+                    { type: 'tool_result', text: 'private-result' },
+                    { type: 'input_text', text: '保留用户填写的表单' }
+                ] }
+            ]
+        }),
+        expectOptimization: true,
+        expectContains: '检查登录失败后的重试逻辑\n保留用户填写的表单',
+        expectNotContains: ['private-session', 'private-history', 'private-result', '[object Object]']
+    },
+    {
+        name: '末条用户消息仍支持字符串',
+        input: JSON.stringify({ messages: [{ role: 'user', content: '报错了' }] }),
+        expectOptimization: true,
+        expectContains: '报错了',
+        expectNotContains: '"messages"'
+    },
+    ...[
+        ['空 prompt 不回退到历史消息', { prompt: '', messages: [{ role: 'user', content: 'private-history' }] }],
+        ['非字符串 prompt 不转为文本', { prompt: { text: 'private-field' } }],
+        ['最后一条不是用户消息', { messages: [{ role: 'user', content: 'private-history' }, { role: 'assistant', content: 'private-response' }] }],
+        ['没有文本的用户消息', { messages: [{ role: 'user', content: [{ type: 'tool_result', content: 'private-output' }] }] }],
+        ['非提交事件', { hook_event_name: 'PostToolUse', prompt: 'private-non-user-event' }],
+        ['没有用户请求的事件', { session_id: 'private-session' }]
+    ].map(([name, payload]) => ({ name, input: JSON.stringify(payload), expectOptimization: false })),
+    {
+        name: '损坏的事件 JSON 不作为纯文本请求',
+        input: '{"session_id":"private-session","prompt":',
+        expectOptimization: false
+    },
+    {
         name: 'Codex内部目标续跑（应跳过优化）',
         input: JSON.stringify({
             hook_event_name: 'UserPromptSubmit',
@@ -364,6 +401,19 @@ function runPrivacyTests() {
             assertPrivacy(content.includes('"inputLength"'), '日志缺少允许的长度元数据');
         }));
 
+        results.push(privacyResult('已有日志与其他文件共享内容时拒绝写入', () => {
+            const directory = path.join(testRoot, 'linked-log');
+            const source = path.join(testRoot, 'other-file');
+            fs.mkdirSync(directory);
+            fs.writeFileSync(source, 'keep me');
+            fs.linkSync(source, path.join(directory, DEBUG_LOG_FILE_NAME));
+            const linkedRun = runHookSync(hookPath, prompt, {
+                HOOKPROMPT_DEBUG: '1',
+                HOOKPROMPT_DEBUG_DIR: directory
+            });
+            assertPrivacy(linkedRun.status === 0 && JSON.parse(linkedRun.stdout).hookSpecificOutput, '拒绝日志影响了正常输入');
+            assertPrivacy(fs.readFileSync(source, 'utf8') === 'keep me', '追加日志改写了关联的其他文件');
+        }));
         const lifecycleDirectory = path.join(testRoot, 'lifecycle');
         fs.mkdirSync(lifecycleDirectory);
         const activeLog = path.join(lifecycleDirectory, DEBUG_LOG_FILE_NAME);
@@ -688,9 +738,6 @@ async function main() {
         for (const hookTarget of hookTargets) {
             const result = await runTest(testCase, hookTarget);
             results.push({ name: `${hookTarget.name} / ${testCase.name}`, ...result });
-
-            // 等待一下，避免日志混乱
-            await new Promise(resolve => setTimeout(resolve, 100));
         }
     }
 

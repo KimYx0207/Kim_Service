@@ -17,10 +17,56 @@ test('nonmatching events perform no filesystem work',()=>{assert.deepEqual(captu
 test('traversal and receipt-artifact overlap reject without writing',(t)=>{
  const f=fixture(t);f.config.artifactPaths=['../outside'];f.save();assert.throws(()=>capture(event,f.configPath),/relative_path/);assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
  f.config.artifactPaths=['receipts/inside.md'];f.save();assert.throws(()=>capture(event,f.configPath),/overlap/);
+ f.config.artifactPaths=['report.md'];f.config.receiptsDir='report.md/new';f.save();
+ assert.throws(()=>capture(event,f.configPath),{code:'receipt_artifact_overlap'});
+});
+test('linked artifacts and alternate paths to the same file do not count as independent files',(t)=>{
+ const f=fixture(t);
+ fs.linkSync(path.join(f.root,'report.md'),path.join(f.root,'again.md'));
+ f.config.artifactPaths=['report.md','again.md'];f.save();
+ assert.throws(()=>capture(event,f.configPath),{code:'hardlink_refused'});
+ assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
+});
+test('receipt directory and duplicate aliases respect filesystem case handling',(t)=>{
+ const f=fixture(t);
+ if(!fs.existsSync(path.join(f.root,'REPORT.md'))){t.skip('Case-sensitive filesystem');return;}
+ f.config.artifactPaths=['report.md','REPORT.md'];f.save();
+ assert.throws(()=>capture(event,f.configPath),{code:'duplicate_artifact'});
+ assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
+ const directory=path.join(f.root,'receipts');
+ fs.mkdirSync(directory);
+ fs.writeFileSync(path.join(directory,'private.md'),'sample');
+ f.config.artifactPaths=['RECEIPTS/private.md'];f.save();
+ assert.throws(()=>capture(event,f.configPath),{code:'receipt_artifact_overlap'});
+ assert.deepEqual(fs.readdirSync(directory),['private.md']);
+});
+test('CLI distinguishes missing config, invalid JSON and missing artifacts without sharing their names',(t)=>{
+ const f=fixture(t);
+ const executable=fileURLToPath(new URL('../scripts/hook.mjs',import.meta.url));
+ const expectFailure=(code)=>{
+  const result=spawnSync(process.execPath,[executable,'--config',f.configPath],{input:JSON.stringify(event),encoding:'utf8',timeout:5000});
+  assert.equal(result.status,0);
+  assert.deepEqual(JSON.parse(result.stdout),{});
+  assert.deepEqual(JSON.parse(result.stderr),{protocol:'kim-artifact-byte-snapshot-v1',status:'not_recorded',code});
+  assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
+ };
+ fs.unlinkSync(f.configPath);expectFailure('config_missing');
+ fs.writeFileSync(f.configPath,'{"sensitive-data":');expectFailure('invalid_config');
+ f.config.artifactPaths=['report.md','missing/private.md'];f.save();expectFailure('artifact_missing');
+ f.config.artifactPaths=['report.md'];f.save();
+ assert.equal(capture(event,f.configPath).hookSpecificOutput.hookEventName,'PostToolUse');
 });
 test('symlink artifacts cannot redirect reads outside the configured root',(t)=>{
- const f=fixture(t);try{fs.symlinkSync(path.join(f.root,'report.md'),path.join(f.root,'alias.md'));}catch(e){if(['EPERM','EACCES'].includes(e.code)){t.skip('Symlink creation is unavailable on this host');return;}throw e;}
- f.config.artifactPaths=['alias.md'];f.save();assert.throws(()=>capture(event,f.configPath),/symlink/);assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
+ const f=fixture(t);
+ const outside=fixture(t);
+ let alias='alias.md';
+ try{fs.symlinkSync(path.join(outside.root,'report.md'),path.join(f.root,alias));}
+ catch(error){
+  if(process.platform!=='win32'||error.code!=='EPERM')throw error;
+  fs.symlinkSync(outside.root,path.join(f.root,'linked'),'junction');
+  alias='linked/report.md';
+ }
+ f.config.artifactPaths=[alias];f.save();assert.throws(()=>capture(event,f.configPath),/symlink/);assert.equal(fs.existsSync(path.join(f.root,'receipts')),false);
 });
 test('existing conflicting receipts are preserved',(t)=>{
  const f=fixture(t);capture(event,f.configPath);const file=path.join(f.root,'receipts',fs.readdirSync(path.join(f.root,'receipts'))[0]);fs.writeFileSync(file,'other');assert.throws(()=>capture(event,f.configPath),/conflict/);assert.equal(fs.readFileSync(file,'utf8'),'other');

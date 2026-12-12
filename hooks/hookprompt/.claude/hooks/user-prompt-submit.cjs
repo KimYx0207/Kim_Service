@@ -92,11 +92,8 @@ function getDebugLogPaths(directory) {
 }
 
 function isSafeRegularFile(filePath) {
-    if (!fs.existsSync(filePath)) {
-        return true;
-    }
-    const stat = fs.lstatSync(filePath);
-    return !stat.isSymbolicLink() && stat.isFile();
+    const stat = fs.lstatSync(filePath, { throwIfNoEntry: false });
+    return !stat || (stat.isFile() && stat.nlink === 1);
 }
 
 function maintainDebugLogs(directory, incomingBytes) {
@@ -162,7 +159,8 @@ function debugLog(event, metadata = {}) {
             0o600
         );
         try {
-            if (fs.fstatSync(descriptor).isFile()) {
+            const opened = fs.fstatSync(descriptor);
+            if (opened.isFile() && opened.nlink === 1) {
                 fs.writeFileSync(descriptor, logEntry, { encoding: 'utf8' });
             }
         } finally {
@@ -437,39 +435,32 @@ function buildOptimizationRequest(template, userInput) {
     };
 }
 
-/**
- * 解析 Claude Code Hook API 的 JSON 输入
- * ⚠️ 注意：此函数在shouldFilter之前调用，不能写日志！
- *
- * 支持多种输入格式：
- * 1. { prompt: "用户输入" } - 旧格式
- * 2. { messages: [{role: "user", content: "用户输入"}] } - 新格式
- * 3. { session_id: "...", prompt: "用户输入" } - 带session的格式
- */
+// Only current user text may enter additionalContext. Never replay the host
+// event or fall back to earlier messages when the current prompt is empty.
 function parseHookInput(rawInput) {
+    let parsed;
     try {
-        const parsed = JSON.parse(rawInput);
-
-        // 检查是否有 prompt 字段（最常见的格式）
-        if (parsed.prompt) {
-            return extractCodexDelegationInput(parsed.prompt);
-        }
-
-        // 检查是否有 messages 数组（新格式）
-        if (parsed.messages && Array.isArray(parsed.messages) && parsed.messages.length > 0) {
-            // 获取最后一条用户消息
-            const lastMessage = parsed.messages[parsed.messages.length - 1];
-            if (lastMessage.role === 'user' && lastMessage.content) {
-                return extractCodexDelegationInput(lastMessage.content);
-            }
-        }
-
-        // 如果都没有，返回原始输入
-        return extractCodexDelegationInput(rawInput);
-    } catch (e) {
-        // 如果不是JSON，返回原始输入（可能是纯文本）
-        return extractCodexDelegationInput(rawInput);
+        parsed = JSON.parse(rawInput);
+    } catch {
+        // Keep direct plain-text requests, but ignore broken JSON events.
+        return /^\{\s*"/.test(rawInput) ? '' : extractCodexDelegationInput(rawInput);
     }
+    if (typeof parsed === 'string') return extractCodexDelegationInput(parsed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return '';
+    if ('hook_event_name' in parsed && parsed.hook_event_name !== 'UserPromptSubmit') return '';
+    if ('prompt' in parsed) {
+        return typeof parsed.prompt === 'string' ? extractCodexDelegationInput(parsed.prompt) : '';
+    }
+
+    const last = Array.isArray(parsed.messages) && parsed.messages.at(-1);
+    if (last?.role !== 'user') return '';
+    if (typeof last.content === 'string') return extractCodexDelegationInput(last.content);
+    if (!Array.isArray(last.content)) return '';
+    const text = last.content
+        .filter(block => (block?.type === 'text' || block?.type === 'input_text') && typeof block.text === 'string')
+        .map(block => block.text)
+        .join('\n');
+    return extractCodexDelegationInput(text);
 }
 
 /**
