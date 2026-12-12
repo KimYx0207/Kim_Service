@@ -336,12 +336,12 @@
       ]
     },
     {
-      "componentContentSha256": "e215412d84669019b6a44b9bbf8833027675a50af29fbd7ca14a2b51b235edfa",
+      "componentContentSha256": "1b6e3ac846dfd33a6b4bfc302dc2166cf84fe316c1b557fb9c8579701a2b665f",
       "componentId": "agent-evaluation",
       "componentPath": "skills/agent-evaluation",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "80d4be3ffb907dd06db482b5e9af24098473038e0e1659f78428ffb65c6a135e",
+      "componentVersion": "0.2.0",
+      "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
       "doNotUseWhen": [
         "不复制实现，不调用模型，不执行用户提供的 JavaScript 或 Python 断言，不硬编码模型价格。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -1920,12 +1920,12 @@
       ]
     },
     {
-      "componentContentSha256": "da4e1d8ce383f81b62848e3985321b3555d2653205616046b2e12da33c17225e",
+      "componentContentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
       "componentId": "hookprompt",
       "componentPath": "hooks/hookprompt",
       "componentType": "hook",
-      "componentVersion": "1.3.0",
-      "contractSha256": "6bb178a22db72b04a15f4935629c0f4996be4dbeabcbbb3efcab1fc5edcec32a",
+      "componentVersion": "1.3.1",
+      "contractSha256": "463de39f7803b98143f60bbbf274b93ce8b592df2b1766c2abb44e71d6453071",
       "doNotUseWhen": [
         "The input was filtered and HookPrompt returned an empty object.",
         "The host does not consume hookSpecificOutput.additionalContext.",
@@ -2690,12 +2690,12 @@
       ]
     },
     {
-      "componentContentSha256": "ae1769f250a7c0f842bcfb3d45f54998e3f7db71f06da58ec954850321027826",
+      "componentContentSha256": "b3e78aca08b36bcb35fd1ce29d2be2d17ecf7d5a9e59bac3f8cec0be0546ca89",
       "componentId": "claudecode-codex-gemini",
       "componentPath": "tools/claudecode-codex-gemini",
       "componentType": "tool",
-      "componentVersion": "1.0.0-kim-service.1",
-      "contractSha256": "a5c633d21f8ff0a8c34bf2f1665591a2f40a7d97538db0f0ba03a7ef9b2aa459",
+      "componentVersion": "1.0.0-kim-service.2",
+      "contractSha256": "5aebc9ff7c2e9c64a7c1757656ddb4a4e6644b0740131c502a9abb26239e34f0",
       "doNotUseWhen": [
         "Codex is not installed or the requested working directory is outside the declared workspace root.",
         "The caller expects Kim Service to route or finally approve the work."
@@ -2738,12 +2738,12 @@
       ]
     },
     {
-      "componentContentSha256": "ae1769f250a7c0f842bcfb3d45f54998e3f7db71f06da58ec954850321027826",
+      "componentContentSha256": "b3e78aca08b36bcb35fd1ce29d2be2d17ecf7d5a9e59bac3f8cec0be0546ca89",
       "componentId": "claudecode-codex-gemini",
       "componentPath": "tools/claudecode-codex-gemini",
       "componentType": "tool",
-      "componentVersion": "1.0.0-kim-service.1",
-      "contractSha256": "a5c633d21f8ff0a8c34bf2f1665591a2f40a7d97538db0f0ba03a7ef9b2aa459",
+      "componentVersion": "1.0.0-kim-service.2",
+      "contractSha256": "5aebc9ff7c2e9c64a7c1757656ddb4a4e6644b0740131c502a9abb26239e34f0",
       "doNotUseWhen": [
         "The caller requests automatic approval mode, unrestricted environment forwarding, or a working directory outside the workspace root."
       ],
@@ -3710,12 +3710,12 @@
       ]
     },
     {
-      "componentContentSha256": "395c5ce126689f436244f1c6e9a404943d27979257982dd2ad5af9c4d2302f01",
+      "componentContentSha256": "8f0710f2697a498236afdc6b2a513394b948ec2ba256e2e5e78966a6fa8a5be4",
       "componentId": "customer-case-operations",
       "componentPath": "skills/customer-case-operations",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "db2d5cb8163d0c1a2e4efc2cdefd71f22497c17fc13703e8efd30b5c901f1919",
+      "componentVersion": "0.2.0",
+      "contractSha256": "5d3544a20234562a266176c1b9f9bc47522991be17094f4124ffc6e505bf9d4b",
       "doNotUseWhen": [
         "不复制实现，不引入企业 SLA 代码，不自动发消息，不创建后台调度或冒充授权服务。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -4518,12 +4518,12 @@
       ]
     },
     {
-      "componentContentSha256": "79f396bf9c7ec1a59668c613f1b332fd83a7f6405d8d8cbcf8742f4b1f1d3c8a",
+      "componentContentSha256": "01643270dbfb328f8341be6f7753d01311c72e50e9e6323bbfe24413e39c4d53",
       "componentId": "data-lineage-impact",
       "componentPath": "skills/data-lineage-impact",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "b0fe7f5b33746641a57f21483cef21b06cc62731f0bef473c0bb968518a478d7",
+      "componentVersion": "0.2.0",
+      "contractSha256": "b77422bc9034b079c52facf285a98e374938b09ae075416ad0914386fb258e84",
       "doNotUseWhen": [
         "不自动解析全部SQL或发现生产全量血缘；只分析本次提供的图。",
         "不将名称相似视为同一字段，不因图中没连线宣布没有影响。",
@@ -6425,12 +6425,12 @@
       ]
     },
     {
-      "componentContentSha256": "f11926ef757d216bd966373b0bb0273126d3fcabf129244146e0107519127dec",
+      "componentContentSha256": "a93ca74487586f752802589dcccee1883ddef0bf6ee78aa8153a25ebdf31eb8e",
       "componentId": "evidence-pack",
       "componentPath": "skills/evidence-pack",
       "componentType": "skill",
-      "componentVersion": "0.1.1",
-      "contractSha256": "85ff552f08814fd4c3e013a7725c7cb4623dfeaea30b2ae6a256360099d34ed8",
+      "componentVersion": "0.2.0",
+      "contractSha256": "6db682371f00032e656d8ea74adf797a2e8c53ce561b980beb031cb0f6dccaff",
       "doNotUseWhen": [
         "不复制上游代码，不安装 OCR 或模型，不声明已提取 PDF 页面。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -6775,12 +6775,12 @@
       ]
     },
     {
-      "componentContentSha256": "01ef2d47ccf07835edc13454736c2b365b86039b0819ff638045aaea4db96ac4",
+      "componentContentSha256": "024e0fa6e439ea60a5e6a6388a1f93c3b44df77555af7e0efcd8b7fda4a968ff",
       "componentId": "evidence-receipt",
       "componentPath": "hooks/evidence-receipt",
       "componentType": "hook",
-      "componentVersion": "0.1.0",
-      "contractSha256": "9d8de5ef7eb02220907467560e28f1db09318cccb4f7feb9c86dc3f951373d1e",
+      "componentVersion": "0.1.1",
+      "contractSha256": "13b5b11ece82234177c398f957523ecc9f6c72cb70cfa4146e26d2408c1ede6b",
       "doNotUseWhen": [
         "没有显式workspaceRoot、产物列表与回执目录时不自动扫描。",
         "不用于检查产物质量、替用户验收或证明生产任务成功。",
@@ -7098,12 +7098,12 @@
       ]
     },
     {
-      "componentContentSha256": "ba3cc7150131f1abd05d21620f3dc338e2e8cefc2204ec6f3ff7ba76d4b090fc",
+      "componentContentSha256": "34d1eeaaf0a845e9dabb545e27d601c9582b4a1f1584ba2217a642fdabb0db60",
       "componentId": "feedback-to-requirements",
       "componentPath": "skills/feedback-to-requirements",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "62da1f35071fd93855309789ca7c2776162ee6d9f46b6416929a4ddf443de346",
+      "componentVersion": "0.2.0",
+      "contractSha256": "1a4b761ec1eb80a3c97a7066595f347ca30e5f1bc6828d845f8401853aae47db",
       "doNotUseWhen": [
         "不复制 AGPL 源码，不接管产品库，不自动判定语义重复，不用点赞数冒充独立客户数。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -7657,12 +7657,12 @@
       ]
     },
     {
-      "componentContentSha256": "cd7c377a1683c10d910132bc2a85af69c7ec94b2379f35510ac9850bee39a4ec",
+      "componentContentSha256": "285b0ac478079ff0fb0d90334d11ac58d5821e6071a6be95d6c898580eb13d1b",
       "componentId": "financial-scenario-modeling",
       "componentPath": "skills/financial-scenario-modeling",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "8d4deb5e09dfe11b74e202804e08043e6b166b00efb8b1de018c74302ae5f191",
+      "componentVersion": "0.2.0",
+      "contractSha256": "718a305bc64fe30ad6171609a1b7f87e2ce3aa32ed22d41dc2a547aab3ad6fda",
       "doNotUseWhen": [
         "证券交易执行不属于本包。",
         "完整公司研究交investment-research-analyst。",
@@ -9897,12 +9897,12 @@
       ]
     },
     {
-      "componentContentSha256": "90e37593f98009317e19fc5d99b7933f4ef4d7c633c7b6d299e640ecb1abdc5d",
+      "componentContentSha256": "baec1fcac8f95714fce640831a8980dc90709aa036a8f6be5c6efb471ffc49ed",
       "componentId": "incident-postmortem",
       "componentPath": "skills/incident-postmortem",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "2de87a5745baea1753478d5989ac76440a2028439d2c18f2af2ecc8fcbe7bbd2",
+      "componentVersion": "0.2.0",
+      "contractSha256": "3fa9048b47254cf57bc2d84713e8300346e381a867a3cdee3cc09bc20ecd04d0",
       "doNotUseWhen": [
         "本包不替代正在发生的应急指挥，不自动隔离或重启生产系统。",
         "单次事件时间不能当成平均MTTR，不按人员责备代替系统分析。",
@@ -10312,12 +10312,12 @@
       ]
     },
     {
-      "componentContentSha256": "ae1769f250a7c0f842bcfb3d45f54998e3f7db71f06da58ec954850321027826",
+      "componentContentSha256": "b3e78aca08b36bcb35fd1ce29d2be2d17ecf7d5a9e59bac3f8cec0be0546ca89",
       "componentId": "claudecode-codex-gemini",
       "componentPath": "tools/claudecode-codex-gemini",
       "componentType": "tool",
-      "componentVersion": "1.0.0-kim-service.1",
-      "contractSha256": "a5c633d21f8ff0a8c34bf2f1665591a2f40a7d97538db0f0ba03a7ef9b2aa459",
+      "componentVersion": "1.0.0-kim-service.2",
+      "contractSha256": "5aebc9ff7c2e9c64a7c1757656ddb4a4e6644b0740131c502a9abb26239e34f0",
       "doNotUseWhen": [
         "The target is a user-wide configuration directory, is not an existing directory, or contains conflicting files without explicit replacement approval."
       ],
@@ -11843,12 +11843,12 @@
       ]
     },
     {
-      "componentContentSha256": "e3d1e665c3ac7cc8e3bf79ec16a3e333e995c32fee76a1e0d61e37bdee02db67",
+      "componentContentSha256": "2513345fc43df350f9817b637eb109db3d3b0f086c1c525f788799d48cb292e0",
       "componentId": "inventory-replenishment",
       "componentPath": "skills/inventory-replenishment",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "9f0acfe94e0a3c542f19e0b37904664fb7b5ea76e77b48f40b9dd9acf7a58076",
+      "componentVersion": "0.2.0",
+      "contractSha256": "3774a46d885c32169d147bba8163b29d5580144549bf9be9343c153b06517bcc",
       "doNotUseWhen": [
         "不适用于未经处理的间歇需求、促销突变、相关需求或随机提前期。",
         "不替代多级库存优化、保质期批次优化或产能排程。",
@@ -13752,12 +13752,12 @@
       ]
     },
     {
-      "componentContentSha256": "d139db31b3ff86de63fd46df93b99ae4cb1d073d0504dd58f0cbc346eaa4d3a1",
+      "componentContentSha256": "db50aa02c2894646c5163dbbb5a544ec0eaeeea19f14d5fdd2ce692c9845e440",
       "componentId": "mcp-contract-auditor",
       "componentPath": "tools/mcp-contract-auditor",
       "componentType": "tool",
-      "componentVersion": "0.1.1",
-      "contractSha256": "1b39ca9631d55fd33448566266cf5de840e7de9039675eee5a70e0aaf337d8b7",
+      "componentVersion": "0.1.2",
+      "contractSha256": "5350a9661b8fd2a5ca8e4397e748d13b03d39b37337753790b63f94647848a8a",
       "doNotUseWhen": [
         "不主动连接MCP、读取凭证、调用tools/call或修改宿主设置。",
         "不提供完整JSON Schema有效性/语义兼容认证；组合和引用保留为需检查。",
@@ -14645,12 +14645,12 @@
       ]
     },
     {
-      "componentContentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
+      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "doNotUseWhen": [
         "内容含秘密、私钥、Cookie、支付凭证、个人隐私或机器私有路径",
         "内容只是模型推测、普通工具输出、完整聊天记录或无法追溯来源的断言",
@@ -14781,12 +14781,12 @@
       ]
     },
     {
-      "componentContentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
+      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "doNotUseWhen": [
         "没有可追溯证据或结论仍是模型推测",
         "目标是自动覆盖冲突事实或物理删除历史条目",
@@ -14870,12 +14870,12 @@
       ]
     },
     {
-      "componentContentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
+      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "doNotUseWhen": [
         "用户只要求读取或记录记忆而不需要安装运行时接线",
         "项目根目录不明确、现有配置无法安全合并或目标宿主不受支持",
@@ -15003,12 +15003,12 @@
       ]
     },
     {
-      "componentContentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
+      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "doNotUseWhen": [
         "用户没有明确要求迁移",
         "目标目录含冲突、非法状态、秘密、私有机器路径或不安全链接",
@@ -15088,12 +15088,12 @@
       ]
     },
     {
-      "componentContentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
+      "componentContentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
       "componentId": "memory-3layer",
       "componentPath": "skills/memory-3layer",
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "doNotUseWhen": [
         "任务与长期项目上下文无关",
         "目标是读取秘密、完整聊天转储或未经授权的项目外数据",
@@ -17178,12 +17178,12 @@
       ]
     },
     {
-      "componentContentSha256": "da4e1d8ce383f81b62848e3985321b3555d2653205616046b2e12da33c17225e",
+      "componentContentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
       "componentId": "hookprompt",
       "componentPath": "hooks/hookprompt",
       "componentType": "hook",
-      "componentVersion": "1.3.0",
-      "contractSha256": "6bb178a22db72b04a15f4935629c0f4996be4dbeabcbbb3efcab1fc5edcec32a",
+      "componentVersion": "1.3.1",
+      "contractSha256": "463de39f7803b98143f60bbbf274b93ce8b592df2b1766c2abb44e71d6453071",
       "doNotUseWhen": [
         "The input is a simple acknowledgement or confirmation such as 好, 继续, or ok.",
         "The input is an ordinary slash command, a recognized host-internal message, or Codex goal-continuation context.",
@@ -17259,12 +17259,12 @@
       ]
     },
     {
-      "componentContentSha256": "ae1769f250a7c0f842bcfb3d45f54998e3f7db71f06da58ec954850321027826",
+      "componentContentSha256": "b3e78aca08b36bcb35fd1ce29d2be2d17ecf7d5a9e59bac3f8cec0be0546ca89",
       "componentId": "claudecode-codex-gemini",
       "componentPath": "tools/claudecode-codex-gemini",
       "componentType": "tool",
-      "componentVersion": "1.0.0-kim-service.1",
-      "contractSha256": "a5c633d21f8ff0a8c34bf2f1665591a2f40a7d97538db0f0ba03a7ef9b2aa459",
+      "componentVersion": "1.0.0-kim-service.2",
+      "contractSha256": "5aebc9ff7c2e9c64a7c1757656ddb4a4e6644b0740131c502a9abb26239e34f0",
       "doNotUseWhen": [
         "A generic Kim Service capability should remain host-neutral, or the user has not approved file-changing command behavior."
       ],
@@ -18073,12 +18073,12 @@
       ]
     },
     {
-      "componentContentSha256": "f7d1d9a151b2ba01c8e4b8910547e8005617499a1d439a83d7162c1b70ebb1dc",
+      "componentContentSha256": "193de582a7a84a9efb123b7620bc7ed8446336811b27f479018c1872ec3aaf7a",
       "componentId": "retrieval-evaluation",
       "componentPath": "skills/retrieval-evaluation",
       "componentType": "skill",
-      "componentVersion": "0.2.0",
-      "contractSha256": "beabea36d951884a5715a5dfc60b8fb41e5c4ea7d9350a3023d7303440d2ec60",
+      "componentVersion": "0.3.0",
+      "contractSha256": "d275a24dbf89011a2814c2b7465b1980943815879b236e3cb4769b48d43b0de1",
       "doNotUseWhen": [
         "答案事实评估需另读答案与原文。",
         "未授权数据采集不属于本包。",
@@ -21200,12 +21200,12 @@
       ]
     },
     {
-      "componentContentSha256": "9e1f9122c1f1691a8e4c36725eccaf9b990bad043bc6d0817fc945cbe74b0933",
+      "componentContentSha256": "6d1c842127913f13b1fe826e5c3b839916174c4c591e0f5e5ef8f1c5e5b05906",
       "componentId": "tender-compliance",
       "componentPath": "skills/tender-compliance",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "17e81025d88f374f6c9f2ce7a52f7c2d8db7a18a8f6773162627b0e732f6af4a",
+      "componentVersion": "0.2.0",
+      "contractSha256": "279f4399ea9bb7d8c87e7ac115b402368780a99bbda341f605e28d9f465bc11b",
       "doNotUseWhen": [
         "不判断特定辖区法律效力或保证投标合规/中标；以实际招标文件与当前规则为准。",
         "不把有附件当成内容满足，脚本不读取或认证附件真实性。",
@@ -22781,12 +22781,12 @@
       ]
     },
     {
-      "componentContentSha256": "0d5e2e1266979b3ec0990ae133418705d5dfdf22cab6b624300f1aea170ab7bc",
+      "componentContentSha256": "ddda61fdab11aefae4f29a02c9ee9a29974b897b1e59acd020e9bd8bc03f7913",
       "componentId": "visual-explainer",
       "componentPath": "skills/visual-explainer",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "279f3007508fd0532ae9d7ac70731a77135ac00c3a50a7e2987b56c037841339",
+      "componentVersion": "0.2.0",
+      "contractSha256": "eddc33c1d59fb33e8ca5ca2153cc368f089062974f1b9568132705f7963e52c3",
       "doNotUseWhen": [
         "不复制实现，不用图生绘制精确架构，不声称动画代表真实执行；本版只支持有界分层布局。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -24486,9 +24486,9 @@
         "evidence-receipt-deliver"
       ],
       "componentType": "hook",
-      "componentVersion": "0.1.0",
-      "contentSha256": "01ef2d47ccf07835edc13454736c2b365b86039b0819ff638045aaea4db96ac4",
-      "contractSha256": "9d8de5ef7eb02220907467560e28f1db09318cccb4f7feb9c86dc3f951373d1e",
+      "componentVersion": "0.1.1",
+      "contentSha256": "024e0fa6e439ea60a5e6a6388a1f93c3b44df77555af7e0efcd8b7fda4a968ff",
+      "contractSha256": "13b5b11ece82234177c398f957523ecc9f6c72cb70cfa4146e26d2408c1ede6b",
       "entrypoint": "scripts/hook.mjs",
       "id": "evidence-receipt",
       "path": "hooks/evidence-receipt",
@@ -24502,9 +24502,9 @@
         "prompt-enhancement"
       ],
       "componentType": "hook",
-      "componentVersion": "1.3.0",
-      "contentSha256": "da4e1d8ce383f81b62848e3985321b3555d2653205616046b2e12da33c17225e",
-      "contractSha256": "6bb178a22db72b04a15f4935629c0f4996be4dbeabcbbb3efcab1fc5edcec32a",
+      "componentVersion": "1.3.1",
+      "contentSha256": "44e66246a898eae71e8c6786ced526fd057adf61097559d1de592665a183b149",
+      "contractSha256": "463de39f7803b98143f60bbbf274b93ce8b592df2b1766c2abb44e71d6453071",
       "entrypoint": ".claude/hooks/user-prompt-submit.js",
       "id": "hookprompt",
       "path": "hooks/hookprompt",
@@ -24547,9 +24547,9 @@
         "agent-evaluation-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "e215412d84669019b6a44b9bbf8833027675a50af29fbd7ca14a2b51b235edfa",
-      "contractSha256": "80d4be3ffb907dd06db482b5e9af24098473038e0e1659f78428ffb65c6a135e",
+      "componentVersion": "0.2.0",
+      "contentSha256": "1b6e3ac846dfd33a6b4bfc302dc2166cf84fe316c1b557fb9c8579701a2b665f",
+      "contractSha256": "0f9d4573f9ceed6282b233b1827e7ec588b366bf37844499d1bf8ce88363d84e",
       "entrypoint": "SKILL.md",
       "id": "agent-evaluation",
       "path": "skills/agent-evaluation",
@@ -24623,9 +24623,9 @@
         "customer-case-operations-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "395c5ce126689f436244f1c6e9a404943d27979257982dd2ad5af9c4d2302f01",
-      "contractSha256": "db2d5cb8163d0c1a2e4efc2cdefd71f22497c17fc13703e8efd30b5c901f1919",
+      "componentVersion": "0.2.0",
+      "contentSha256": "8f0710f2697a498236afdc6b2a513394b948ec2ba256e2e5e78966a6fa8a5be4",
+      "contractSha256": "5d3544a20234562a266176c1b9f9bc47522991be17094f4124ffc6e505bf9d4b",
       "entrypoint": "SKILL.md",
       "id": "customer-case-operations",
       "path": "skills/customer-case-operations",
@@ -24638,9 +24638,9 @@
         "data-lineage-impact-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "79f396bf9c7ec1a59668c613f1b332fd83a7f6405d8d8cbcf8742f4b1f1d3c8a",
-      "contractSha256": "b0fe7f5b33746641a57f21483cef21b06cc62731f0bef473c0bb968518a478d7",
+      "componentVersion": "0.2.0",
+      "contentSha256": "01643270dbfb328f8341be6f7753d01311c72e50e9e6323bbfe24413e39c4d53",
+      "contractSha256": "b77422bc9034b079c52facf285a98e374938b09ae075416ad0914386fb258e84",
       "entrypoint": "SKILL.md",
       "id": "data-lineage-impact",
       "path": "skills/data-lineage-impact",
@@ -24668,9 +24668,9 @@
         "evidence-pack-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.1",
-      "contentSha256": "f11926ef757d216bd966373b0bb0273126d3fcabf129244146e0107519127dec",
-      "contractSha256": "85ff552f08814fd4c3e013a7725c7cb4623dfeaea30b2ae6a256360099d34ed8",
+      "componentVersion": "0.2.0",
+      "contentSha256": "a93ca74487586f752802589dcccee1883ddef0bf6ee78aa8153a25ebdf31eb8e",
+      "contractSha256": "6db682371f00032e656d8ea74adf797a2e8c53ce561b980beb031cb0f6dccaff",
       "entrypoint": "SKILL.md",
       "id": "evidence-pack",
       "path": "skills/evidence-pack",
@@ -24698,9 +24698,9 @@
         "feedback-to-requirements-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "ba3cc7150131f1abd05d21620f3dc338e2e8cefc2204ec6f3ff7ba76d4b090fc",
-      "contractSha256": "62da1f35071fd93855309789ca7c2776162ee6d9f46b6416929a4ddf443de346",
+      "componentVersion": "0.2.0",
+      "contentSha256": "34d1eeaaf0a845e9dabb545e27d601c9582b4a1f1584ba2217a642fdabb0db60",
+      "contractSha256": "1a4b761ec1eb80a3c97a7066595f347ca30e5f1bc6828d845f8401853aae47db",
       "entrypoint": "SKILL.md",
       "id": "feedback-to-requirements",
       "path": "skills/feedback-to-requirements",
@@ -24713,9 +24713,9 @@
         "financial-scenario-modeling-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "cd7c377a1683c10d910132bc2a85af69c7ec94b2379f35510ac9850bee39a4ec",
-      "contractSha256": "8d4deb5e09dfe11b74e202804e08043e6b166b00efb8b1de018c74302ae5f191",
+      "componentVersion": "0.2.0",
+      "contentSha256": "285b0ac478079ff0fb0d90334d11ac58d5821e6071a6be95d6c898580eb13d1b",
+      "contractSha256": "718a305bc64fe30ad6171609a1b7f87e2ce3aa32ed22d41dc2a547aab3ad6fda",
       "entrypoint": "SKILL.md",
       "id": "financial-scenario-modeling",
       "path": "skills/financial-scenario-modeling",
@@ -24779,9 +24779,9 @@
         "incident-postmortem-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "90e37593f98009317e19fc5d99b7933f4ef4d7c633c7b6d299e640ecb1abdc5d",
-      "contractSha256": "2de87a5745baea1753478d5989ac76440a2028439d2c18f2af2ecc8fcbe7bbd2",
+      "componentVersion": "0.2.0",
+      "contentSha256": "baec1fcac8f95714fce640831a8980dc90709aa036a8f6be5c6efb471ffc49ed",
+      "contractSha256": "3fa9048b47254cf57bc2d84713e8300346e381a867a3cdee3cc09bc20ecd04d0",
       "entrypoint": "SKILL.md",
       "id": "incident-postmortem",
       "path": "skills/incident-postmortem",
@@ -24794,9 +24794,9 @@
         "inventory-replenishment-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "e3d1e665c3ac7cc8e3bf79ec16a3e333e995c32fee76a1e0d61e37bdee02db67",
-      "contractSha256": "9f0acfe94e0a3c542f19e0b37904664fb7b5ea76e77b48f40b9dd9acf7a58076",
+      "componentVersion": "0.2.0",
+      "contentSha256": "2513345fc43df350f9817b637eb109db3d3b0f086c1c525f788799d48cb292e0",
+      "contractSha256": "3774a46d885c32169d147bba8163b29d5580144549bf9be9343c153b06517bcc",
       "entrypoint": "SKILL.md",
       "id": "inventory-replenishment",
       "path": "skills/inventory-replenishment",
@@ -24879,9 +24879,9 @@
         "memory-3layer-read"
       ],
       "componentType": "skill",
-      "componentVersion": "1.2.0",
-      "contentSha256": "4a379da90f4ef195679b6366c9fec71e02b325c647d0cc478891da2e606be30f",
-      "contractSha256": "42da3f04fea7ce8ded30293245c8b9fa35eee871169250500c2ce3172699d034",
+      "componentVersion": "1.2.1",
+      "contentSha256": "edf20305853c7391a8216f6a98430fcd3c92319446559f2d1db2c48478495423",
+      "contractSha256": "9fdf3c8dc1504a6ad60ef241cb9d26c78d2dc0a930c01a6631ff3a10a1e290d8",
       "entrypoint": "SKILL.md",
       "id": "memory-3layer",
       "path": "skills/memory-3layer",
@@ -24945,9 +24945,9 @@
         "retrieval-evaluation-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.2.0",
-      "contentSha256": "f7d1d9a151b2ba01c8e4b8910547e8005617499a1d439a83d7162c1b70ebb1dc",
-      "contractSha256": "beabea36d951884a5715a5dfc60b8fb41e5c4ea7d9350a3023d7303440d2ec60",
+      "componentVersion": "0.3.0",
+      "contentSha256": "193de582a7a84a9efb123b7620bc7ed8446336811b27f479018c1872ec3aaf7a",
+      "contractSha256": "d275a24dbf89011a2814c2b7465b1980943815879b236e3cb4769b48d43b0de1",
       "entrypoint": "SKILL.md",
       "id": "retrieval-evaluation",
       "path": "skills/retrieval-evaluation",
@@ -25013,9 +25013,9 @@
         "tender-compliance-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "9e1f9122c1f1691a8e4c36725eccaf9b990bad043bc6d0817fc945cbe74b0933",
-      "contractSha256": "17e81025d88f374f6c9f2ce7a52f7c2d8db7a18a8f6773162627b0e732f6af4a",
+      "componentVersion": "0.2.0",
+      "contentSha256": "6d1c842127913f13b1fe826e5c3b839916174c4c591e0f5e5ef8f1c5e5b05906",
+      "contractSha256": "279f4399ea9bb7d8c87e7ac115b402368780a99bbda341f605e28d9f465bc11b",
       "entrypoint": "SKILL.md",
       "id": "tender-compliance",
       "path": "skills/tender-compliance",
@@ -25028,9 +25028,9 @@
         "visual-explainer-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "0d5e2e1266979b3ec0990ae133418705d5dfdf22cab6b624300f1aea170ab7bc",
-      "contractSha256": "279f3007508fd0532ae9d7ac70731a77135ac00c3a50a7e2987b56c037841339",
+      "componentVersion": "0.2.0",
+      "contentSha256": "ddda61fdab11aefae4f29a02c9ee9a29974b897b1e59acd020e9bd8bc03f7913",
+      "contractSha256": "eddc33c1d59fb33e8ca5ca2153cc368f089062974f1b9568132705f7963e52c3",
       "entrypoint": "SKILL.md",
       "id": "visual-explainer",
       "path": "skills/visual-explainer",
@@ -25065,9 +25065,9 @@
         "provide-multi-cli-host-workflows"
       ],
       "componentType": "tool",
-      "componentVersion": "1.0.0-kim-service.1",
-      "contentSha256": "ae1769f250a7c0f842bcfb3d45f54998e3f7db71f06da58ec954850321027826",
-      "contractSha256": "a5c633d21f8ff0a8c34bf2f1665591a2f40a7d97538db0f0ba03a7ef9b2aa459",
+      "componentVersion": "1.0.0-kim-service.2",
+      "contentSha256": "b3e78aca08b36bcb35fd1ce29d2be2d17ecf7d5a9e59bac3f8cec0be0546ca89",
+      "contractSha256": "5aebc9ff7c2e9c64a7c1757656ddb4a4e6644b0740131c502a9abb26239e34f0",
       "entrypoint": "cli.mjs",
       "id": "claudecode-codex-gemini",
       "path": "tools/claudecode-codex-gemini",
@@ -25082,9 +25082,9 @@
         "mcp-contract-auditor-deliver"
       ],
       "componentType": "tool",
-      "componentVersion": "0.1.1",
-      "contentSha256": "d139db31b3ff86de63fd46df93b99ae4cb1d073d0504dd58f0cbc346eaa4d3a1",
-      "contractSha256": "1b39ca9631d55fd33448566266cf5de840e7de9039675eee5a70e0aaf337d8b7",
+      "componentVersion": "0.1.2",
+      "contentSha256": "db50aa02c2894646c5163dbbb5a544ec0eaeeea19f14d5fdd2ce692c9845e440",
+      "contractSha256": "5350a9661b8fd2a5ca8e4397e748d13b03d39b37337753790b63f94647848a8a",
       "entrypoint": "README.md",
       "id": "mcp-contract-auditor",
       "path": "tools/mcp-contract-auditor",
