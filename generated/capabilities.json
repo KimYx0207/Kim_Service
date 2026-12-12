@@ -1,6 +1,76 @@
 {
   "capabilities": [
     {
+      "componentContentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "componentId": "a-share-review",
+      "componentPath": "skills/a-share-review",
+      "componentType": "skill",
+      "componentVersion": "0.1.0",
+      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
+      "doNotUseWhen": [
+        "抓取即时行情、自动判断最新交易日或代替用户买卖证券。",
+        "计算仓位、回测策略或估计投资收益。"
+      ],
+      "entrypoint": "SKILL.md",
+      "humanGate": {
+        "required": false,
+        "when": []
+      },
+      "id": "a-share-review-deliver",
+      "input": {
+        "properties": {
+          "records": {
+            "description": "按日期、对象、指标和口径记录的观测值、允许差值、正反依据、观察条件和未知项。",
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "type": "object"
+      },
+      "output": {
+        "properties": {
+          "dashboard": {
+            "description": "新建的离线 HTML 看板路径",
+            "type": "string"
+          },
+          "unresolved": {
+            "description": "数据缺失或存在分歧的待核记录数",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "verified": {
+            "description": "来源数据核对一致的记录数",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dashboard",
+          "verified",
+          "unresolved"
+        ],
+        "type": "object"
+      },
+      "permissions": [
+        "读取指定的本地 JSON 文件",
+        "在授权目录新建 HTML 文件"
+      ],
+      "sideEffects": [
+        "创建一个包含输入来源和研究记录的本地离线看板"
+      ],
+      "summary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "useWhen": [
+        "收盘后对照不同来源的 A 股行情，排查日期、单位和复权口径差异。",
+        "按交易日追加研究记录，生成可离线打开的股票或板块复盘看板。"
+      ],
+      "validation": [
+        "tests/review.test.mjs"
+      ]
+    },
+    {
       "componentContentSha256": "5d77579bbd3597b3fb40be603090a819ce173224804f535616b35fd031493a11",
       "componentId": "accessibility-audit",
       "componentPath": "skills/accessibility-audit",
@@ -6355,12 +6425,12 @@
       ]
     },
     {
-      "componentContentSha256": "7dd447ffefa7d8ac3321f41fd45420fe5b0dcc038fb9083422e9dff3158d3db8",
+      "componentContentSha256": "f11926ef757d216bd966373b0bb0273126d3fcabf129244146e0107519127dec",
       "componentId": "evidence-pack",
       "componentPath": "skills/evidence-pack",
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contractSha256": "2fb9e3eb9e64469a51eaece8cf8d8c9bad0e74b2400093491874c8ed0dc77a35",
+      "componentVersion": "0.1.1",
+      "contractSha256": "85ff552f08814fd4c3e013a7725c7cb4623dfeaea30b2ae6a256360099d34ed8",
       "doNotUseWhen": [
         "不复制上游代码，不安装 OCR 或模型，不声明已提取 PDF 页面。",
         "需要新增账号权限或未经授权的外部数据读取。",
@@ -23475,8 +23545,8 @@
       ]
     }
   ],
-  "capabilityCount": 113,
-  "componentCount": 98,
+  "capabilityCount": 114,
+  "componentCount": 99,
   "components": [
     {
       "capabilityIds": [
@@ -24444,6 +24514,21 @@
     },
     {
       "capabilityIds": [
+        "a-share-review-deliver"
+      ],
+      "componentType": "skill",
+      "componentVersion": "0.1.0",
+      "contentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
+      "entrypoint": "SKILL.md",
+      "id": "a-share-review",
+      "path": "skills/a-share-review",
+      "validation": [
+        "tests/review.test.mjs"
+      ]
+    },
+    {
+      "capabilityIds": [
         "accessibility-audit-deliver"
       ],
       "componentType": "skill",
@@ -24583,9 +24668,9 @@
         "evidence-pack-deliver"
       ],
       "componentType": "skill",
-      "componentVersion": "0.1.0",
-      "contentSha256": "7dd447ffefa7d8ac3321f41fd45420fe5b0dcc038fb9083422e9dff3158d3db8",
-      "contractSha256": "2fb9e3eb9e64469a51eaece8cf8d8c9bad0e74b2400093491874c8ed0dc77a35",
+      "componentVersion": "0.1.1",
+      "contentSha256": "f11926ef757d216bd966373b0bb0273126d3fcabf129244146e0107519127dec",
+      "contractSha256": "85ff552f08814fd4c3e013a7725c7cb4623dfeaea30b2ae6a256360099d34ed8",
       "entrypoint": "SKILL.md",
       "id": "evidence-pack",
       "path": "skills/evidence-pack",

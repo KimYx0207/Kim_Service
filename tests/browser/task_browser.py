@@ -50,6 +50,38 @@ class BrowserAcceptance(unittest.TestCase):
     def assert_page_fits(self):
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'Page overflow; tables may scroll inside their own region')
 
+    def test_filtered_install_preview_and_offline_copy_recovery(self):
+        self.context.add_init_script("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+        self.page.set_viewport_size({'width': 375, 'height': 812})
+        self.page.goto(self.url + '/?lang=en&q=financial-modeler-deliver')
+        self.page.locator('#cli-target').select_option('codex')
+        self.page.locator('#cli-preview').check()
+        command = self.page.locator('#cli-command')
+        expect(command).to_contain_text('install financial-modeler --target codex --dry-run')
+        self.page.locator('#cli-copy').click()
+        expect(self.page.locator('#cli-status')).to_contain_text('Copy unavailable')
+        self.assertEqual(self.page.evaluate('getSelection().toString()'), command.text_content())
+        pack = self.page.locator('[data-pack="engineering"]')
+        pack.focus()
+        self.page.keyboard.press('Enter')
+        expect(pack).to_be_focused()
+        expect(self.page.locator('#cli-copy')).to_be_disabled()
+        self.page.locator('#clear-filters').click()
+        expect(self.page.locator('#search')).to_be_focused()
+        expect(self.page.locator('#cards article')).to_have_count(1)
+        self.assert_page_fits()
+        self.page.locator('#cards .details-button').click()
+        expect(self.page.locator('#detail-cli-target')).to_have_value('codex')
+        expect(self.page.locator('#detail-cli-preview')).to_be_checked()
+        self.page.locator('#detail-cli-target').select_option('cursor')
+        self.page.locator('#detail-language').select_option('zh-CN')
+        expect(self.page.locator('#detail-cli-command')).to_contain_text('install financial-modeler --target cursor --dry-run')
+        self.page.locator('#detail-cli-copy').click()
+        expect(self.page.locator('#detail-cli-status')).to_contain_text('已选中命令')
+        self.assert_page_fits()
+        self.page.keyboard.press('Escape')
+        expect(command).to_contain_text('install financial-modeler --target cursor --dry-run')
+
     def test_catalog_goal_draft_keyboard_and_clipboard_failure(self):
         # A deliberate browser-denial fixture, not a claim about host permissions.
         self.context.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new DOMException('Denied','NotAllowedError')}}});")
@@ -119,7 +151,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.assertIn('agents/reliability-engineer/AGENT.md', self.page.get_by_label('可编辑的使用请求', exact=True).input_value())
         with self.page.expect_download() as download:
             self.page.get_by_role('button', name='下载草稿', exact=True).click()
-        saved = json.loads(pathlib.Path(download.value.path()).read_text())
+        saved = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(saved['capabilityId'], 'reliability-engineer-deliver')
         self.assertIn('79251f2', saved['draft']['materials'])
         self.assertEqual(saved['requestMode'], 'generated')
@@ -152,7 +184,7 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.locator('#theme').select_option('dark')
         with self.page.expect_download() as download:
             self.page.locator('#download-tokens').click()
-        tokens = json.loads(pathlib.Path(download.value.path()).read_text())
+        tokens = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertIn('palette', tokens)
         self.assert_page_fits()
 
@@ -203,7 +235,7 @@ class BrowserAcceptance(unittest.TestCase):
         expect(editor).to_have_value('最新内容保留在内存，允许下载')
         with self.page.expect_download() as downloaded:
             self.page.get_by_role('button', name='下载草稿').click()
-        saved = json.loads(pathlib.Path(downloaded.value.path()).read_text())
+        saved = json.loads(pathlib.Path(downloaded.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(saved['draft']['request'], '最新内容保留在内存，允许下载')
         self.page.keyboard.press('Escape')
         self.page.locator('[data-capability="financial-modeler-deliver"] button.details-button').click()
@@ -232,11 +264,11 @@ class BrowserAcceptance(unittest.TestCase):
         self.page.locator('#openingCash').fill('123456')
         with self.page.expect_download() as download:
             self.page.locator('#download-input').click()
-        inputs = json.loads(pathlib.Path(download.value.path()).read_text())
+        inputs = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(inputs['openingCash'], 123456)
         with self.page.expect_download() as download:
             self.page.locator('#download-result').click()
-        result = json.loads(pathlib.Path(download.value.path()).read_text())
+        result = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(len(result['scenarios'][0]['months']), 12)
         self.page.locator('#openingCash').fill('')
         expect(self.page.locator('#input-error')).to_be_visible()
@@ -245,7 +277,7 @@ class BrowserAcceptance(unittest.TestCase):
         expect(self.page.locator('#results')).to_be_visible()
         with self.page.expect_download() as download:
             self.page.locator('#download-csv').click()
-        self.assertGreater(len(pathlib.Path(download.value.path()).read_text().splitlines()), 12)
+        self.assertGreater(len(pathlib.Path(download.value.path()).read_text(encoding='utf-8').splitlines()), 12)
         self.page.set_viewport_size({'width': 375, 'height': 812})
         self.assert_page_fits()
 

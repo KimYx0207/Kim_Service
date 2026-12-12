@@ -4,7 +4,7 @@
   const data = JSON.parse(document.getElementById('capability-data').textContent);
   const pageUrl = new URL(location.href);
   let app = createTaskBrowser(data.ui, { locale: pageUrl.searchParams.get('lang') });
-  let {filterCapabilities,buildRequest,requestAttachments,requestForDraft,fields,titleOf,briefLabel,sourceUrl,sampleUrl,
+  let {buildRequest,requestAttachments,requestForDraft,fields,titleOf,briefLabel,sourceUrl,sampleUrl,
     commonFields:COMMON_FIELDS,typeNames:TYPE_NAMES,locale,text:t,hosts,suggestions,packs,packOf,installCommand,
     detailOf,summaryOf,showcaseOf,classificationOf}=app;
   function applyStaticLanguage() {
@@ -29,9 +29,11 @@
   const detailContent = document.getElementById('detail-content');
   const packsContainer = document.getElementById('packs');
   const featuredToggle = document.getElementById('featured-toggle');
-  const cliTarget = document.getElementById('cli-target');
-  const cliCommandNode = document.getElementById('cli-command');
-  const cliCopyButton = document.getElementById('cli-copy');
+  const clearFilters = document.getElementById('clear-filters');
+  const installOptions = { target: data.ui.installer.defaultTarget, dryRun: false };
+  let visible = [];
+  let mainInstaller;
+  let detailInstaller;
   let selectedType = 'all';
   let selectedGroup = '', selectedRole = '';
   let selectedPack = '';
@@ -45,51 +47,89 @@
   const browsingOrder = [...data.capabilities].sort((left,right) =>
     types.indexOf(left.componentType)-types.indexOf(right.componentType) || titleOf(left).localeCompare(titleOf(right),locale));
 
-  function updateCliBar() {
-    if (!cliCommandNode || !cliTarget) return;
-    const selector = selectedRole || selectedPack || 'all';
-    cliCommandNode.textContent = installCommand({
-      selector,
-      target: cliTarget.value,
-      featured: featuredOnly && !selectedRole
-    });
-  }
-
-  async function copyCliText(value, button) {
-    let copied = false;
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try { await navigator.clipboard.writeText(value); copied = true; } catch { copied = false; }
+  // The dialog and catalog share one project target and preview mode.
+  function createInstaller(container, componentId = '') {
+    const prefix = componentId ? 'detail-cli-' : 'cli-';
+    const head = element('div','cli-head');
+    const count = element('span','cli-hint');
+    head.append(element('strong','cli-badge',t(componentId ? 'ui.cliInstallTitle' : 'page.cliLabel')),count);
+    const controls = element('div','cli-controls');
+    const command = element('code',componentId ? 'detail-cli-code cli-code' : 'cli-code');
+    command.id = prefix + 'command';
+    command.tabIndex = 0;
+    const wrap = element('div','cli-command-wrap');
+    const prompt = element('span','cli-prompt','$');
+    prompt.setAttribute('aria-hidden','true');
+    wrap.append(prompt,command);
+    const actions = element('div','cli-actions');
+    const target = element('select','cli-select');
+    target.id = prefix + 'target';
+    target.setAttribute('aria-label',t('page.cliTargetAria'));
+    for (const id of data.ui.installer.targets) {
+      const label = hosts.find(host => host.id === id)?.label || data.ui.installer.labels[id];
+      const option = element('option','',label);
+      option.value = id;
+      target.append(option);
     }
-    if (copied) {
-      button.textContent = t('page.cliCopied');
-      setTimeout(() => { button.textContent = t('page.cliCopy'); }, 1600);
-    }
-  }
+    const preview = element('input');
+    preview.id = prefix + 'preview';
+    preview.type = 'checkbox';
+    const label = element('label','cli-preview');
+    label.append(preview,element('span','',t('page.cliPreview')));
+    const copy = element('button','cli-copy-btn',t('page.cliCopy'));
+    copy.id = prefix + 'copy';
+    copy.type = 'button';
+    const status = element('p','cli-status');
+    status.id = prefix + 'status';
+    status.setAttribute('role','status');
+    actions.append(label,target,copy);
+    controls.append(wrap,actions);
+    container.replaceChildren(head,controls,status);
 
-  if (cliTarget) {
-    cliTarget.addEventListener('change', () => {
-      updateCliBar();
-      if (activeId) {
-        const detailCode = detailContent.querySelector?.('.detail-cli-code');
-        const activeCap = data.capabilities.find(item => item.id === activeId);
-        if (detailCode && activeCap) {
-          detailCode.textContent = installCommand({ selector: activeCap.componentId, target: cliTarget.value });
-        }
+    function refresh() {
+      target.value = installOptions.target;
+      preview.checked = installOptions.dryRun;
+      const plan = componentId
+        ? { command: installCommand({ selector:componentId,...installOptions }), count:1 }
+        : app.installSelection(visible,{ packId:selectedPack,featuredOnly,...installOptions });
+      count.textContent = componentId ? '' : t(plan.count ? 'page.cliHint' : 'page.cliEmpty',{ count:plan.count });
+      command.textContent = plan.command;
+      copy.disabled = !plan.count;
+      wrap.hidden = !plan.count;
+      status.textContent = '';
+    }
+    function changeOptions() {
+      installOptions.target = target.value;
+      installOptions.dryRun = preview.checked;
+      mainInstaller();
+      detailInstaller?.();
+    }
+    target.addEventListener('change',changeOptions);
+    preview.addEventListener('change',changeOptions);
+    copy.addEventListener('click',async () => {
+      const value = command.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        if (command.textContent === value) status.textContent = t('page.cliCopied');
+      } catch {
+        if (command.textContent !== value || !command.isConnected) return;
+        command.focus();
+        window.getSelection().selectAllChildren(command);
+        status.textContent = t('page.cliFailure');
       }
     });
-  }
-  if (cliCopyButton && cliCommandNode) {
-    cliCopyButton.addEventListener('click', () => copyCliText(cliCommandNode.textContent, cliCopyButton));
+    return refresh;
   }
 
   function switchLanguage(value) {
     app = createTaskBrowser(data.ui,{locale:value});
-    ({filterCapabilities,buildRequest,requestAttachments,requestForDraft,fields,titleOf,briefLabel,sourceUrl,sampleUrl,
+    ({buildRequest,requestAttachments,requestForDraft,fields,titleOf,briefLabel,sourceUrl,sampleUrl,
       commonFields:COMMON_FIELDS,typeNames:TYPE_NAMES,locale,text:t,hosts,suggestions,packs,packOf,installCommand,
       detailOf,summaryOf,showcaseOf,classificationOf}=app);
     applyStaticLanguage();
+    mainInstaller = createInstaller(document.getElementById('installer'));
     browsingOrder.sort((left,right)=>types.indexOf(left.componentType)-types.indexOf(right.componentType)||titleOf(left).localeCompare(titleOf(right),locale));
-    renderPacks();renderTypeFilters();renderSuggestions();renderShowcases();renderAgentNavigation();updateCliBar();renderResults();
+    renderPacks();renderTypeFilters();renderSuggestions();renderShowcases();renderAgentNavigation();renderResults();
     if(activeId){
       const capability=data.capabilities.find(item=>item.id===activeId);
       lastTrigger=[...cards.querySelectorAll('.details-button')].find(button=>button.closest('[data-capability]').dataset.capability===activeId)||null;
@@ -136,7 +176,6 @@
   }
 
   function renderPacks() {
-    if (!packsContainer || !featuredToggle) return;
     if (!packs.length) {
       packsContainer.hidden = true;
       featuredToggle.hidden = true;
@@ -144,19 +183,15 @@
     }
     packsContainer.hidden = false;
     featuredToggle.hidden = false;
-    featuredToggle.setAttribute('aria-pressed', String(featuredOnly));
     packsContainer.replaceChildren();
     const allBtn = element('button', 'pack-card');
     allBtn.type = 'button';
     allBtn.dataset.pack = '';
-    allBtn.setAttribute('aria-pressed', String(selectedPack === ''));
     const allTop = element('div', 'pack-card-top');
     allTop.append(element('span', 'pack-icon', '❖'), element('strong', 'pack-title', t('page.allPacks')), element('span', 'pack-count', String(data.componentCount)));
     allBtn.append(allTop, element('span', 'pack-tagline', t('page.allPacksTagline')));
     allBtn.addEventListener('click', () => {
       selectedPack = '';
-      renderPacks();
-      updateCliBar();
       renderResults();
     });
     packsContainer.append(allBtn);
@@ -165,29 +200,22 @@
       const btn = element('button', 'pack-card');
       btn.type = 'button';
       btn.dataset.pack = pack.id;
-      btn.setAttribute('aria-pressed', String(selectedPack === pack.id));
       const top = element('div', 'pack-card-top');
       top.append(element('span', 'pack-icon', pack.icon), element('strong', 'pack-title', pack.title), element('span', 'pack-count', String(pack.componentCount)));
       btn.append(top, element('span', 'pack-tagline', pack.tagline));
       btn.addEventListener('click', () => {
         selectedPack = selectedPack === pack.id ? '' : pack.id;
         if (selectedPack) { clearClassification(); selectedType = 'all'; }
-        renderPacks();
-        updateCliBar();
         renderResults();
       });
       packsContainer.append(btn);
     }
   }
 
-  if (featuredToggle) {
-    featuredToggle.addEventListener('click', () => {
-      featuredOnly = !featuredOnly;
-      featuredToggle.setAttribute('aria-pressed', String(featuredOnly));
-      updateCliBar();
-      renderResults();
-    });
-  }
+  featuredToggle.addEventListener('click', () => {
+    featuredOnly = !featuredOnly;
+    renderResults();
+  });
 
   function renderCard(capability) {
     const packInfo = packOf(capability);
@@ -224,17 +252,22 @@
   }
 
   function renderResults() {
-    const filtered = filterCapabilities(browsingOrder,search.value,selectedType,{
-      groupId:selectedGroup,
-      componentId:selectedRole,
-      packId:selectedPack,
-      featuredOnly
+    const results = app.catalogResults(browsingOrder,search.value,selectedType,{
+      groupId:selectedGroup, componentId:selectedRole, packId:selectedPack, featuredOnly
     });
-    cards.replaceChildren(...filtered.map(renderCard));
-    document.getElementById('empty').hidden = filtered.length !== 0;
+    visible = results.visible;
+    cards.replaceChildren(...visible.map(renderCard));
+    document.getElementById('empty').hidden = visible.length !== 0;
+    clearFilters.hidden = !results.canWiden;
     document.getElementById('clear-search').hidden = !search.value;
-    document.getElementById('result-count').textContent = t('ui.resultCount',{count:filtered.length,total:data.capabilityCount});
-    document.querySelectorAll('#types button').forEach((button)=>button.setAttribute('aria-pressed',String(button.dataset.type===selectedType)));
+    document.getElementById('result-count').textContent = t('ui.resultCount',{count:visible.length,total:data.capabilityCount});
+    for (const button of document.querySelectorAll('#types button')) {
+      button.setAttribute('aria-pressed',String(button.dataset.type===selectedType));
+      button.children[0].textContent = String(results.counts.get(button.dataset.type));
+    }
+    for (const button of packsContainer.children) button.setAttribute('aria-pressed',String(button.dataset.pack===selectedPack));
+    featuredToggle.setAttribute('aria-pressed',String(featuredOnly));
+    mainInstaller();
   }
 
   function renderFields(list, direction = 'input') {
@@ -285,14 +318,8 @@
     runtime.append(element('strong','',runtimeTitle),element('p','',runtimeDescription));
 
     const detailCli = element('div','detail-cli');
-    const detailCliLabel = element('span','detail-cli-label',t('ui.cliInstallTitle'));
-    const detailCliRow = element('div','detail-cli-row');
-    const detailCliCode = element('code','detail-cli-code',installCommand({ selector: capability.componentId, target: cliTarget?.value || 'claude' }));
-    const detailCliCopy = element('button','cli-copy-btn',t('page.cliCopy'));
-    detailCliCopy.type = 'button';
-    detailCliCopy.addEventListener('click',()=>copyCliText(detailCliCode.textContent,detailCliCopy));
-    detailCliRow.append(detailCliCode,detailCliCopy);
-    detailCli.append(detailCliLabel,detailCliRow);
+    detailInstaller = createInstaller(detailCli,capability.componentId);
+    detailInstaller();
 
     const io = element('div','detail-io');
     for (const [title,schema] of [[t('ui.needInputs'),capability.input],[t('ui.declaredOutputs'),capability.output]]) {
@@ -483,10 +510,10 @@
   }
   groupPicker.addEventListener('change',()=>{
     selectedGroup=groupPicker.value;selectedRole='';selectedType=selectedGroup?'agent':'all';
-    if(selectedGroup){selectedPack='';featuredOnly=false;renderPacks();}
-    updateCliBar();renderAgentNavigation();renderResults();
+    if(selectedGroup){selectedPack='';featuredOnly=false;}
+    renderAgentNavigation();renderResults();
   });
-  rolePicker.addEventListener('change',()=>{selectedRole=rolePicker.value;updateCliBar();renderResults();});
+  rolePicker.addEventListener('change',()=>{selectedRole=rolePicker.value;renderResults();});
   function clearClassification(){selectedGroup='';selectedRole='';renderAgentNavigation();}
   function renderTypeFilters(){
     const filters = document.getElementById('types');
@@ -495,8 +522,7 @@
       const button = element('button','',TYPE_NAMES[type]);
       button.type = 'button';
       button.dataset.type = type;
-      button.setAttribute('aria-pressed',String(type===selectedType));
-      button.append(element('span','',String(type==='all' ? data.capabilityCount : data.capabilities.filter((capability)=>capability.componentType===type).length)));
+      button.append(element('span'));
       button.addEventListener('click',()=>{selectedType=type;if(type!=='agent')clearClassification();renderResults();});
       filters.append(button);
     });
@@ -508,15 +534,26 @@
     container.replaceChildren(element('span','',t('page.suggestionsLabel')));
     for(const query of suggestions){
       const button=element('button','',query);button.type='button';button.dataset.query=query;
-      button.addEventListener('click',()=>{search.value=query;selectedType='all';selectedPack='';featuredOnly=false;clearClassification();renderPacks();updateCliBar();renderResults();search.focus();});
+      button.addEventListener('click',()=>resetFilters(query));
       container.append(button);
     }
   }
-  document.getElementById('reset').addEventListener('click',()=>{search.value='';selectedType='all';selectedPack='';featuredOnly=false;clearClassification();renderPacks();updateCliBar();renderResults();search.focus();});
+  function resetFilters(query) {
+    search.value=query;
+    selectedType='all';
+    selectedPack='';
+    featuredOnly=false;
+    clearClassification();
+    renderResults();
+    search.focus();
+  }
+  clearFilters.addEventListener('click',()=>resetFilters(search.value));
+  document.getElementById('reset').addEventListener('click',()=>resetFilters(''));
   document.getElementById('close-detail').addEventListener('click',closeDetail);
   dialog.addEventListener('click',(event)=>{if(event.target===dialog){const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)closeDetail();}});
   dialog.addEventListener('close',()=>{
     activeId=null;
+    detailInstaller=null;
     if(location.hash.startsWith('#capability=')){try{history.replaceState(null,'','#catalog');}catch{/* local history may be restricted */}}
     if(lastTrigger?.isConnected)lastTrigger.focus();else search.focus();
   });
@@ -545,6 +582,7 @@
       actions.append(preview,use);article.append(io,actions);document.getElementById('showcase-cards').append(article);
     }
     document.getElementById('showcases').hidden=data.showcases.length===0;
+    document.getElementById('view-samples').hidden=data.showcases.length===0;
   }
   applyStaticLanguage();
   renderPacks();
@@ -552,7 +590,7 @@
   renderTypeFilters();
   renderSuggestions();
   renderShowcases();
-  updateCliBar();
+  mainInstaller = createInstaller(document.getElementById('installer'));
   renderResults();
   openFromHash();
 })();

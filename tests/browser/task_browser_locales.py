@@ -59,7 +59,6 @@ class TaskBrowserLocaleAcceptance(unittest.TestCase):
         expect(self.page.locator('#detail')).to_be_visible()
 
     def open_editor(self, language='en'):
-        label = 'View or edit the full request' if language == 'en' else '查看或编辑完整请求'
         editor = self.page.locator('.request-editor')
         if editor.get_attribute('open') is None:
             editor.locator('summary').click()
@@ -130,7 +129,7 @@ class TaskBrowserLocaleAcceptance(unittest.TestCase):
         expect(self.page.get_by_label('Editable task request', exact=True)).to_have_value(manual)
         with self.page.expect_download() as download:
             self.page.get_by_role('button', name='Download draft', exact=True).click()
-        saved = json.loads(pathlib.Path(download.value.path()).read_text())
+        saved = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(saved['capabilityId'], FINANCE)
         self.assertEqual(saved['draft']['request'], manual)
         self.page.get_by_role('button', name='Clear draft', exact=True).click()
@@ -155,7 +154,7 @@ class TaskBrowserLocaleAcceptance(unittest.TestCase):
             'Preserve this complete manual request in memory.')
         with self.page.expect_download() as download:
             self.page.get_by_role('button', name='Download draft', exact=True).click()
-        saved = json.loads(pathlib.Path(download.value.path()).read_text())
+        saved = json.loads(pathlib.Path(download.value.path()).read_text(encoding='utf-8'))
         self.assertEqual(saved['draft']['goal'], 'A draft that cannot be saved yet')
 
     def test_import_and_copy_failures_explain_recovery_in_english(self):

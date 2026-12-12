@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "repository": "KimYx0207/Kim_Service",
-  "componentCount": 98,
+  "componentCount": 99,
   "release": {
     "repository": "KimYx0207/Kim_Service",
     "remoteName": "origin",
@@ -1272,6 +1272,29 @@
       ]
     },
     {
+      "id": "a-share-review",
+      "kind": "skill",
+      "path": "skills/a-share-review",
+      "source": "canonical:skills/a-share-review",
+      "revision": "32da1127000aad20f6429e03868c8d86b5b775c8",
+      "snapshot": "committed-component-tree",
+      "version": "0.1.0",
+      "contractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e",
+      "contentSha256": "742dd5aa05916fe70ffcb7937a9766cdb8cc2ea75cda1d6437d67c89c0684cf0",
+      "required": [
+        "capability.json",
+        "CHANGELOG.md",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "SKILL.md",
+        "tests/review.test.mjs"
+      ],
+      "validation": [
+        "node tests/review.test.mjs"
+      ]
+    },
+    {
       "id": "accessibility-audit",
       "kind": "skill",
       "path": "skills/accessibility-audit",
@@ -1486,11 +1509,11 @@
       "kind": "skill",
       "path": "skills/evidence-pack",
       "source": "canonical:skills/evidence-pack",
-      "revision": "39671621d9490718500451b784bbe363dd40a334",
+      "revision": "32da1127000aad20f6429e03868c8d86b5b775c8",
       "snapshot": "committed-component-tree",
-      "version": "0.1.0",
-      "contractSha256": "2fb9e3eb9e64469a51eaece8cf8d8c9bad0e74b2400093491874c8ed0dc77a35",
-      "contentSha256": "7dd447ffefa7d8ac3321f41fd45420fe5b0dcc038fb9083422e9dff3158d3db8",
+      "version": "0.1.1",
+      "contractSha256": "85ff552f08814fd4c3e013a7725c7cb4623dfeaea30b2ae6a256360099d34ed8",
+      "contentSha256": "f11926ef757d216bd966373b0bb0273126d3fcabf129244146e0107519127dec",
       "required": [
         "capability.json",
         "CHANGELOG.md",

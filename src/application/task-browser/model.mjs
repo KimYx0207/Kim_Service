@@ -4,7 +4,8 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
   const english = locale === 'en';
   const language = config.locales?.[locale] || {};
   const TYPE_NAMES = language.typeNames || config.typeNames;
-  const SYNONYMS = config.synonyms;
+  const normalize = value => value.normalize('NFKC').toLowerCase();
+  const synonyms = config.synonyms.map(group => group.map(normalize));
   const FIELD_NAMES = language.fieldNames || config.fieldNames;
   const COMMON_FIELDS = new Set(config.commonFields);
   const hosts = config.hosts.map(host => ({ ...host, label: language.hostLabels?.[host.id] || host.label }));
@@ -29,12 +30,13 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
   const hasChinese = value => /[\u3400-\u9fff]/u.test(value);
   function translationOf(capability) {
     const translation = config.capabilityTranslations?.[capability.id];
-    return english && translation?.sourceSummary === capability.summary ? translation : null;
+    return translation?.sourceSummary === capability.summary ? translation : null;
   }
-  function detailOf(capability) {
+  function translatedDetail(capability) {
     const detail = translationOf(capability)?.detail;
     return detail?.sourceContractSha256 === capability.contractSha256 ? detail : null;
   }
+  const detailOf = capability => english ? translatedDetail(capability) : null;
   function summaryOf(capability) {
     if (!english) return capability.summary;
     return translationOf(capability)?.summary || (!hasChinese(capability.summary)
@@ -88,32 +90,61 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
       hasScripts: Boolean(extra.hasScripts)
     };
   }
-  function installCommand({ selector = 'all', target = 'claude', featured = false } = {}) {
-    const safeSelector = /^[a-z0-9-]+$/u.test(selector) ? selector : 'all';
-    const safeTarget = /^[a-z0-9-]+$/u.test(target) ? target : 'claude';
-    return `npx github:KimYx0207/Kim_Service install ${safeSelector} --target ${safeTarget}${featured ? ' --featured' : ''}`;
+  function installCommand({ selector = 'all', target = config.installer.defaultTarget, featured = false, dryRun = false } = {}) {
+    const ids = Array.isArray(selector) ? selector : [selector];
+    if (!ids.length || ids.some(id => id !== 'all' && !packById.has(id) && !Object.hasOwn(componentExtras,id))) {
+      throw new Error('Unknown installation selector');
+    }
+    if (!config.installer.targets.includes(target)) throw new Error('Unknown installation target');
+    return ['npx', config.installer.source, 'install', ...ids, '--target', target,
+      ...(featured ? ['--featured'] : []), ...(dryRun ? ['--dry-run'] : [])].join(' ');
   }
+  /** A component can provide several tasks. Use shorthand only for an exact set match. */
+  function installSelection(visible, { packId = '', featuredOnly = false, target, dryRun } = {}) {
+    const ids = new Set(visible.map(item => item.componentId));
+    if (!ids.size) return { count: 0, command: '' };
+    const scope = Object.keys(componentExtras).filter(id =>
+      (!packId || componentExtras[id].packId === packId) && (!featuredOnly || componentExtras[id].featured));
+    const complete = scope.length === ids.size && scope.every(id => ids.has(id));
+    const selector = complete ? packId || 'all' : [...ids];
+    return { count: ids.size, command: installCommand({ selector, target, featured: complete && featuredOnly, dryRun }) };
+  }
+  const searchIndex = new WeakMap();
   function searchableText(capability) {
-    return [capability.id, capability.componentId, capability.summary, summaryOf(capability), titleOf(capability),
+    if (searchIndex.has(capability)) return searchIndex.get(capability);
+    const translation = translationOf(capability);
+    const detail = translatedDetail(capability);
+    const content = normalize([capability.id, capability.componentId, capability.summary, translation?.summary, translation?.title,
       ...(capability.classification ? [...Object.values(capability.classification.groupTitle), ...Object.values(capability.classification.roleTitle)] : []),
-      ...(capability.useWhen || []), ...(detailOf(capability)?.useWhen || []),
-      ...fields(capability.input, { capability }).flatMap(field => [field.key, field.label, field.description]),
-      ...fields(capability.output, { capability }).flatMap(field => [field.key, field.label, field.description])]
-      .join(' ').normalize('NFKC').toLowerCase();
+      ...(capability.useWhen || []), ...(detail?.useWhen || []),
+      ...[capability.input, capability.output].flatMap(schema => fields(schema, { original: true })
+        .flatMap(field => [field.key, field.label, field.description, detail?.fields?.[field.key],
+          config.locales.en.fieldNames[field.key] || humanize(field.key)]))
+    ].join(' '));
+    searchIndex.set(capability,content);
+    return content;
   }
 
   function queryTerms(query) {
-    return query.normalize('NFKC').toLowerCase().trim().split(/[\s，,、；;]+/u).filter(Boolean).map(token => {
-      const exact = SYNONYMS.find(group => group.includes(token));
+    const normalized = normalize(query).trim();
+    const phrase = synonyms.find(group => group.includes(normalized));
+    if (phrase) return [phrase];
+    return normalized.split(/[\s，,、；;]+/u).filter(Boolean).map(token => {
+      const exact = synonyms.find(group => group.includes(token));
       if (exact) return exact;
       // These are explicit aliases, not model-based recommendations.
       const stripped = token.replace(/^(?:我想|我需要|我要|帮我|请帮我|请)?(?:做一个|做一套|做|写|改|找)?/u, '');
-      return SYNONYMS.find(items => items.includes(stripped)) || [token];
+      return synonyms.find(items => items.includes(stripped)) || [token];
     });
   }
 
   function filterCapabilities(capabilities, query = '', type = 'all', { groupId = '', componentId = '', packId = '', featuredOnly = false } = {}) {
-    const terms = queryTerms(query);
+    const terms = queryTerms(query).map(alternatives => alternatives.map(word => {
+      if (!/^[a-z0-9][a-z0-9 -]*$/u.test(word)) return value => value.includes(word);
+      // Match whole English words while retaining searchable hyphenated IDs.
+      const pattern = new RegExp('(?:^|[^a-z0-9])' + word + '(?:$|[^a-z0-9])', 'u');
+      return value => pattern.test(value);
+    }));
     return capabilities.filter(capability => {
       if (type !== 'all' && capability.componentType !== type) return false;
       if (groupId && capability.classification?.groupId !== groupId) return false;
@@ -121,16 +152,22 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
       const extra = componentExtras[capability.componentId];
       if (packId && extra?.packId !== packId) return false;
       if (featuredOnly && !extra?.featured) return false;
+      if (!terms.length) return true;
       const value = searchableText(capability);
-      return terms.every(alternatives => alternatives.some(word => {
-        if (/^[a-z0-9][a-z0-9 -]*$/u.test(word)) {
-          // Match whole English words while retaining searchable hyphenated IDs.
-          const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'u').test(value);
-        }
-        return value.includes(word);
-      }));
+      return terms.every(alternatives => alternatives.some(matches => matches(value)));
     });
+  }
+
+  function catalogResults(capabilities, query, type, { packId, featuredOnly, groupId, componentId }) {
+    const matches = filterCapabilities(capabilities,query,'all',{ packId,featuredOnly });
+    // Moving away from Agents clears its industry and role. Count exactly what each tab will open.
+    const results = new Map([['all', matches]]);
+    for (const kind of config.typeOrder) {
+      results.set(kind,filterCapabilities(matches,'',kind,kind === 'agent' ? { groupId,componentId } : {}));
+    }
+    const visible = results.get(type);
+    const canWiden = !visible.length && query.trim() !== '' && filterCapabilities(capabilities,query).length > 0;
+    return { visible, canWiden, counts: new Map([...results].map(([kind,items]) => [kind,items.length])) };
   }
 
   function requestAttachments(capability, { goal = '', materials = '' } = {}) {
@@ -194,7 +231,7 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
     return translated ? { ...sample, title: translated.title, description: translated.description,
       inputs: translated.inputs, outputs: translated.outputs } : sample;
   }
-  return Object.freeze({ locale, text, hosts, suggestions, packs, packOf, installCommand, detailOf, summaryOf, showcaseOf, classificationOf,
-    filterCapabilities, buildRequest, requestAttachments, requestForDraft, fields, titleOf, briefLabel, sourceUrl, sampleUrl,
+  return Object.freeze({ locale, text, hosts, suggestions, packs, packOf, installCommand, installSelection, detailOf, summaryOf, showcaseOf, classificationOf,
+    filterCapabilities, catalogResults, buildRequest, requestAttachments, requestForDraft, fields, titleOf, briefLabel, sourceUrl, sampleUrl,
     commonFields: COMMON_FIELDS, typeNames: TYPE_NAMES });
 }

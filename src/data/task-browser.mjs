@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCapabilityIndex } from './capability-catalog.mjs';
 import { validateAgentTaxonomy } from './agent-taxonomy.mjs';
+import { DEFAULT_TARGET, SUPPORTED_TARGETS } from './install-targets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const EXAMPLE_FILES = ['example.json', 'examples/example-input.md', 'examples/example-output.md', 'docs/examples.md', 'assets/case-study.md'];
@@ -26,9 +27,9 @@ function regularFile(root, relative, { optional = false } = {}) {
 }
 
 export function readBrowserConfig(root = ROOT) {
-  const config = fs.existsSync(path.join(root, 'config/task-browser.json'))
-    ? regularFile(root, 'config/task-browser.json') : regularFile(ROOT, 'config/task-browser.json');
-  const ui = JSON.parse(fs.readFileSync(config, 'utf8'));
+  const readConfig = relative => JSON.parse(fs.readFileSync(
+    regularFile(fs.existsSync(path.join(root, relative)) ? root : ROOT, relative), 'utf8'));
+  const ui = readConfig('config/task-browser.json');
   if (ui.schemaVersion !== 1 || !Array.isArray(ui.hosts) || !ui.hosts.length ||
       !Array.isArray(ui.synonyms) || !Array.isArray(ui.typeOrder) ||
       !Array.isArray(ui.commonFields) || !Array.isArray(ui.suggestions) ||
@@ -38,12 +39,16 @@ export function readBrowserConfig(root = ROOT) {
         !Number.isSafeInteger(ui.contentPolicy?.[key]) || ui.contentPolicy[key] < 1) ||
       ui.contentPolicy.inlineGoalBytes > ui.contentPolicy.maxDraftBytes ||
       ui.contentPolicy.inlineMaterialBytes > ui.contentPolicy.maxDraftBytes) throw new Error('Invalid task-browser configuration');
-  for (const value of [ui.repository.url, ui.repository.publishedUrl]) {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-      throw new Error('Task-browser repository URLs must use HTTPS without credentials or queries');
-    }
+  const manifest = readConfig('package.json');
+  const repository = manifest.repository?.url;
+  const github = typeof repository === 'string' && repository.match(/^https:\/\/github\.com\/([a-z0-9_-]+\/[a-z0-9_.-]+?)(?:\.git)?$/iu);
+  if (!github) throw new Error('Expected a GitHub HTTPS repository in package.json');
+  const homepage = new URL(manifest.homepage);
+  if (homepage.protocol !== 'https:' || homepage.username || homepage.password || homepage.search || homepage.hash) {
+    throw new Error('Task-browser homepage must use HTTPS without credentials or queries');
   }
+  ui.repository.url = repository.replace(/\.git$/iu, '');
+  ui.repository.publishedUrl = manifest.homepage;
   const ids = new Set();
   for (const host of ui.hosts) {
     if (!/^[a-z0-9-]+$/u.test(host.id) || ids.has(host.id) || !host.label || typeof host.prefix !== 'string') {
@@ -51,10 +56,8 @@ export function readBrowserConfig(root = ROOT) {
     }
     ids.add(host.id);
   }
-  const readLocaleFile = relative => JSON.parse(fs.readFileSync(
-    regularFile(fs.existsSync(path.join(root, relative)) ? root : ROOT, relative), 'utf8'));
-  const languagePack = readLocaleFile('config/task-browser-locales.json');
-  const translations = readLocaleFile('config/task-browser-capabilities.en.json');
+  const languagePack = readConfig('config/task-browser-locales.json');
+  const translations = readConfig('config/task-browser-capabilities.en.json');
   if (languagePack.schemaVersion !== 1 || languagePack.defaultLocale !== 'zh-CN' ||
       !languagePack.locales?.['zh-CN']?.messages || !languagePack.locales?.en?.messages ||
       translations.schemaVersion !== 1 || translations.locale !== 'en' ||
@@ -66,7 +69,12 @@ export function readBrowserConfig(root = ROOT) {
       Object.values(languagePack.locales).some(locale => Object.values(locale.messages).some(value => typeof value !== 'string'))) {
     throw new Error('Task-browser languages must contain the same UI message keys');
   }
+  if (SUPPORTED_TARGETS.some(id => !ids.has(id) && !languagePack.installTargetLabels?.[id])) {
+    throw new Error('All installation targets need a display label');
+  }
   return { ...ui, defaultLocale: languagePack.defaultLocale,
+    installer: { source: 'github:' + github[1], targets: SUPPORTED_TARGETS, defaultTarget: DEFAULT_TARGET,
+      labels: languagePack.installTargetLabels },
     locales: languagePack.locales, capabilityTranslations: translations.capabilities };
 }
 
@@ -97,7 +105,7 @@ export function readPacksConfig(root = ROOT, componentIds = []) {
   const knownIds = new Set(componentIds);
   const packIds = new Set();
   const componentExtras = {};
-  const packs = raw.packs.map((pack) => {
+  for (const pack of raw.packs) {
     if (!/^[a-z0-9-]+$/u.test(pack.id) || packIds.has(pack.id) || typeof pack.icon !== 'string' ||
         !pack.title?.['zh-CN'] || !pack.title?.en || !pack.tagline?.['zh-CN'] || !pack.tagline?.en ||
         !Array.isArray(pack.components) || !Array.isArray(pack.featured)) {
@@ -105,7 +113,11 @@ export function readPacksConfig(root = ROOT, componentIds = []) {
     }
     packIds.add(pack.id);
     const featuredSet = new Set(pack.featured);
+    if (featuredSet.size !== pack.featured.length || pack.featured.some(id => !pack.components.includes(id))) {
+      throw new Error('Invalid featured selection in pack: ' + pack.id);
+    }
     for (const componentId of pack.components) {
+      if (Object.hasOwn(componentExtras, componentId)) throw new Error('Duplicate pack component: ' + componentId);
       if (knownIds.size && !knownIds.has(componentId)) {
         throw new Error(`Pack ${pack.id} references unknown component: ${componentId}`);
       }
@@ -114,16 +126,8 @@ export function readPacksConfig(root = ROOT, componentIds = []) {
         featured: featuredSet.has(componentId)
       };
     }
-    return {
-      id: pack.id,
-      icon: pack.icon,
-      title: pack.title,
-      tagline: pack.tagline,
-      featured: pack.featured,
-      components: pack.components
-    };
-  });
-  return { packs, componentExtras };
+  }
+  return { packs: raw.packs, componentExtras };
 }
 
 export function buildStartPageData(root = ROOT) {

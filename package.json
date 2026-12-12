@@ -1,6 +1,6 @@
 {
   "name": "kim-service",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Production-grade AI Agent & Skill packs for engineering, product design, creator growth, and business operations.",
   "license": "MIT",
   "repository": {
@@ -16,6 +16,7 @@
   },
   "scripts": {
     "kim-service": "node ./bin/kim-service.mjs",
+    "docs:packs": "node scripts/readme-packs.mjs",
     "catalog:build": "node scripts/catalog-automation.mjs build",
     "catalog:check": "node scripts/catalog-automation.mjs check",
     "start:build": "node scripts/start-page.mjs build",

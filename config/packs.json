@@ -139,12 +139,13 @@
         "en": "Commerce & Finance"
       },
       "tagline": {
-        "zh-CN": "12 个月现金流建模、电商渠道单位经济、出海选品策略、供应商到岸比价与授信风控",
-        "en": "12-month cash forecasting, ecommerce unit economics, global expansion, supplier TCO & credit risk"
+        "zh-CN": "A 股复盘与数据核对、现金流建模、电商经营、出海选品、供应商比价与授信风控",
+        "en": "A-share reviews, cash forecasting, ecommerce, global expansion, supplier costs and credit risk"
       },
       "audience": ["founder", "operator", "analyst"],
       "featured": [
         "financial-modeler",
+        "a-share-review",
         "ecommerce-strategy-planner",
         "global-expansion-strategist",
         "supplier-comparison-analyst",
@@ -153,6 +154,7 @@
       ],
       "components": [
         "financial-modeler",
+        "a-share-review",
         "business-finance-analyst",
         "accounting-reconciliation-analyst",
         "treasury-liquidity-analyst",

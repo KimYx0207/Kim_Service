@@ -148,6 +148,15 @@ test('check detects changed source contracts and changed generated HTML without 
     assert.equal(run('build').status,0);
     assert.equal(run('check').status,0);
     const output=path.join(temporary,'docs','start.html');
+    const manifest=path.join(temporary,'package.json');
+    fs.writeFileSync(manifest,JSON.stringify({repository:{url:'https://github.com/some-owner/fork.git'},homepage:'https://example.org/browse/'}));
+    const fork=buildStartPageData(temporary);
+    assert.equal(fork.ui.repository.url,'https://github.com/some-owner/fork');
+    assert.equal(fork.ui.repository.publishedUrl,'https://example.org/browse/');
+    assert.match(createTaskBrowser(fork.ui).installCommand(),/^npx github:some-owner\/fork install all /u);
+    fs.writeFileSync(manifest,JSON.stringify({repository:{url:'https://github.com/owner/invalid;cli.git'},homepage:'https://example.org/'}));
+    assert.throws(()=>buildStartPageData(temporary),/repository/i);
+    fs.unlinkSync(manifest);
     const original=fs.readFileSync(output,'utf8');
     contract.capabilities[0].summary='修改后的任务';
     fs.writeFileSync(contractPath,JSON.stringify(contract));
@@ -175,4 +184,34 @@ test('curated domain packs partition all components and generate deterministic C
   assert.ok(featuredFiltered.every(item=>packOf(item)?.featured===true));
   assert.equal(installCommand({selector:'creator-growth',target:'antigravity',featured:true}),
     'npx github:KimYx0207/Kim_Service install creator-growth --target antigravity --featured');
+});
+
+test('installation scopes match distinct visible components and never expand a partial selection to all',()=>{
+  const app=createTaskBrowser(data.ui);
+  const subset=filterCapabilities(data.capabilities,'','all',{packId:'engineering',featuredOnly:true});
+  assert.equal(app.installSelection(subset,{packId:'engineering',featuredOnly:true,target:'codex'}).command,
+    'npx github:KimYx0207/Kim_Service install engineering --target codex --featured');
+  const first=subset[0];
+  const second=subset.find(item=>item.componentId!==first.componentId);
+  const result=app.installSelection([first,first,second],{packId:'engineering',target:'cursor',dryRun:true});
+  assert.equal(result.count,2);
+  assert.equal(result.command,`npx github:KimYx0207/Kim_Service install ${first.componentId} ${second.componentId} --target cursor --dry-run`);
+  assert.deepEqual(app.installSelection([],{}),{count:0,command:''});
+  assert.equal(app.installSelection(data.capabilities).command,installCommand());
+  assert.throws(()=>installCommand({selector:'bad; echo invalid'}),/selector/);
+  assert.throws(()=>installCommand({selector:'not-a-real-component'}),/selector/);
+  assert.throws(()=>installCommand({target:'unsupported'}),/target/);
+});
+
+test('search uses both languages on either page, ignores outdated translations and normalizes aliases',()=>{
+  const original=data.capabilities.find(item=>item.id==='financial-modeler-deliver');
+  const config={...data.ui,synonyms:[...data.ui.synonyms,['行情查验','MarketCheck','Check quotes']],
+    capabilityTranslations:{[original.id]:{sourceSummary:original.summary,title:'MarketCheck',summary:'Comparative studies'}}};
+  for(const locale of ['zh-CN','en']){
+    const app=createTaskBrowser(config,{locale});
+    for(const query of ['行情查验','Check quotes','我想做行情查验','ＭＡＲＫＥＴＣＨＥＣＫ','Comparative studies','经营预测']){
+      assert.deepEqual(app.filterCapabilities([original],query),[original],query);
+    }
+    assert.deepEqual(app.filterCapabilities([{...original,summary:'changed'}],'MarketCheck'),[]);
+  }
 });

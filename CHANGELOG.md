@@ -4,6 +4,30 @@
 
 Kim Service collection releases use `V<major>.<minor>`. Each component keeps its own version and source history. Detailed past checks are in the [testing record](docs/verification-history.md).
 
+## V1.21 - 2026-12-12
+
+### Affected components
+
+The release adds [A-share review](skills/a-share-review/SKILL.md) to Commerce & Finance. It includes the pack installer and workbench from main, plus the updated engineering, creator and business playbooks. Evidence Pack 0.1.1 covers Windows junctions when a file symlink cannot be created.
+
+### User-visible changes
+
+- Build an offline review dashboard from local observations. Conflicting evidence stays visible and separate from verified records.
+- Search across both languages, preview installation and copy a command scoped to the filtered components.
+- The installer checks all selected destinations first, skips identical files and reports conflicting paths.
+
+### Breaking changes and migration
+
+Installations now stop before replacing different files. Review `--dry-run`, back up local edits and add `--force` only for intended replacements. No components were removed.
+
+### Verification
+
+Regression checks cover source comparisons, offline generation, selection and conflict handling. Publication requires CI for the exact main commit and a comparison against the V1.20 ZCode bundle. The synthetic example does not validate investment outcomes.
+
+### Source revisions
+
+Kim Service V1.21 and Meta_Kim v3.16.2. See the published SOURCE-REVISION.txt for the exact source commit.
+
 ## V1.20 - 2026-11-16
 
 ### Affected components

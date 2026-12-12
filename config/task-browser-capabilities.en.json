@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "locale": "en",
   "capabilities": {
+    "a-share-review-deliver": {
+      "sourceSummary": "A 股复盘与研究看板。核对多个来源的股市数据，分开展示核对结果和分歧，保留正反依据与后续观察条件。",
+      "title": "Review A-share closing data",
+      "summary": "Compare stock market observations across sources in an offline dashboard. Keep discrepancies separate from matched data, with supporting evidence, counterpoints and follow-up conditions.",
+      "detail": {
+        "useWhen": [
+          "Compare A-share closing figures and check dates, units and price adjustments across sources.",
+          "Add observations by trading day and generate an offline dashboard for a stock or sector."
+        ],
+        "doNotUseWhen": [
+          "Fetching live prices, determining the latest trading day automatically or placing orders.",
+          "Sizing positions, testing strategies or projecting returns."
+        ],
+        "humanGate": [],
+        "fields": {
+          "records": "For each date, subject and metric, provide the measurement basis, source values, allowed difference, evidence for and against, follow-up conditions and unknowns.",
+          "dashboard": "Path to the new standalone HTML file.",
+          "verified": "Number of records with matching observations.",
+          "unresolved": "Number of records with missing or conflicting observations."
+        },
+        "sourceContractSha256": "b212ea5e28d70bd9f4a5eddd4a2d0dc822c38bf1769d6b94238c06ee0818856e"
+      }
+    },
     "accessibility-audit-deliver": {
       "sourceSummary": "用真实任务检查键盘、阅读器、焦点、文字和错误恢复，并把问题落实到修复位置。 accessibility WCAG keyboard screen reader audit",
       "title": "Check a real task for accessibility",

@@ -33,8 +33,8 @@ test('the catalog has reviewed English titles and summaries without changing ori
   assert.match(canonicalFinance.summary, chinese, 'Original package text remains available as evidence');
 });
 
-test('the two walkthrough detail translations cover all authored fields and decision boundaries', () => {
-  for (const id of ['financial-modeler-deliver', 'design-system-designer-deliver']) {
+test('walkthrough and review translations cover all authored fields and decision boundaries', () => {
+  for (const id of ['financial-modeler-deliver', 'design-system-designer-deliver', 'a-share-review-deliver']) {
     const capability = data.capabilities.find(item => item.id === id);
     const detail = en.detailOf(capability);
     assert.ok(detail, 'Review the detail translation after a source-contract change: ' + id);

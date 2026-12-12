@@ -145,6 +145,7 @@ function pageFixture({storageRecords=new Map()}={}){
     focus(){document.activeElement=this;} select(){} showModal(){this.open=true;} close(){this.open=false;}
   }
   const staticIds=['agent-group','agent-role','capability-data','inventory','search','cards','detail','detail-content','detail-type','types','empty','clear-search','result-count','suggestions','reset','close-detail','showcase-cards','showcases'];
+  staticIds.push('packs','featured-toggle','installer','view-samples','clear-filters');
   for(const id of staticIds){const node=new Element('div');node.id=id;}
   ids.get('capability-data').textContent=JSON.stringify(data);
   ids.get('detail').append(ids.get('detail-content'));
@@ -236,4 +237,29 @@ test('actual classification events preserve selected role across language change
   assert.ok(page.ids.get('cards').children.length>0);
   await page.ids.get('reset').click();
   assert.equal(page.ids.get('cards').children.length,data.capabilityCount);
+});
+
+test('search, target, preview and recovery all update the command from the same visible results',async()=>{
+  const page=pageFixture();
+  const node=id=>page.ids.get(id);
+  const command=node('cli-command');
+  node('cli-target').value='codex';
+  await node('cli-target').dispatch('change');
+  node('search').value='financial-modeler-deliver';
+  await node('search').dispatch('input');
+  assert.match(command.textContent,/install financial-modeler --target codex$/);
+  node('cli-preview').checked=true;
+  await node('cli-preview').dispatch('change');
+  await node('cli-copy').click();
+  assert.match(page.copied[0],/install financial-modeler --target codex --dry-run$/);
+  await node('packs').children.find(button=>button.dataset.pack==='engineering').click();
+  assert.equal(node('cli-copy').disabled,true);
+  assert.equal(command.textContent,'');
+  assert.equal(node('clear-filters').hidden,false);
+  await node('clear-filters').click();
+  assert.equal(node('search').value,'financial-modeler-deliver');
+  assert.equal(node('cli-copy').disabled,false);
+  assert.equal(command.textContent,page.copied[0]);
+  assert.equal(node('cards').children.length,1);
+  assert.equal(node('types').children.find(button=>button.dataset.type==='skill').children[0].textContent,'0');
 });

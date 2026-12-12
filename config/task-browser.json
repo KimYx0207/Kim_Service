@@ -136,6 +136,15 @@
       "delivery"
     ],
     [
+      "A股",
+      "A 股",
+      "股票",
+      "股市",
+      "复盘看板",
+      "a-share-review",
+      "stock market"
+    ],
+    [
       "量化",
       "quantitative"
     ],
@@ -217,6 +226,10 @@
     ]
   ],
   "fieldNames": {
+    "records": "按日期整理的复盘记录",
+    "dashboard": "离线看板文件",
+    "verified": "核对通过的记录数",
+    "unresolved": "待核对的记录数",
     "task": "任务",
     "prompt": "请求内容",
     "request": "具体需求",
@@ -410,9 +423,7 @@
     "maxDraftBytes": 16777216
   },
   "repository": {
-    "url": "https://github.com/KimYx0207/Kim_Service",
-    "ref": "main",
-    "publishedUrl": "https://kimyx0207.github.io/Kim_Service/"
+    "ref": "main"
   },
   "typeOrder": [
     "agent",
