@@ -36,6 +36,9 @@ test('600,000-byte and 6 MiB sources round-trip intact through compact drafts an
     assert.equal(attachment.content,draft.materials);
     assert.equal(attachment.bytes,bytes);
     assert.equal(await new Blob([attachment.content],{type:'text/plain;charset=utf-8'}).text(),draft.materials);
+    assert.ok(draft.request.startsWith('/meta-theory '));
+    assert.ok(draft.request.includes(app.text('request.humanGate')));
+    assert.ok(draft.request.includes(app.text('request.validationNote')));
     assert.ok(draft.request.includes(attachment.filename));
     assert.ok(draft.request.includes(String(bytes)));
     assert.ok(!draft.request.includes('SOURCE_MATERIAL_START'));
@@ -89,7 +92,9 @@ test('authored text, intentionally empty undo, legacy drafts and language change
     const authored={...automatic,manual,request:'保留我的指定措辞🙂\n',previousRequest:''};
     const text=serializeTaskDraft(capability.id,authored,{generatedRequest:automatic.request,maxBytes});
     assert.equal(JSON.parse(text).requestMode,'authored');
-    assert.deepEqual(parseTaskDraft(text,capability.id,{maxBytes}),authored);
+    const imported=parseTaskDraft(text,capability.id,{maxBytes});
+    assert.deepEqual(imported,authored);
+    assert.deepEqual(app.requestForDraft(capability,imported),{request:authored.request,manual:true});
     const legacy=JSON.stringify({schemaVersion:1,capabilityId:capability.id,draft:authored});
     assert.deepEqual(parseTaskDraft(legacy,capability.id,{maxBytes}),authored);
   }

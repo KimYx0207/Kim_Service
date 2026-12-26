@@ -348,7 +348,7 @@
     extra.append(listBlock(t('ui.doNotUseWhen'),translatedDetail?.doNotUseWhen||capability.doNotUseWhen));
     if (capability.permissions.length) extra.append(listBlock(t('ui.permissions'),capability.permissions));
     if (capability.sideEffects.length) extra.append(listBlock(t('ui.sideEffects'),capability.sideEffects));
-    if (capability.humanGate.required) extra.append(listBlock(t('ui.humanGate'),translatedDetail?.humanGate||capability.humanGate.when));
+    if (capability.humanGate.required) extra.append(listBlock(t('ui.humanGate'),app.humanGateOf(capability)));
     if (capability.output.description) extra.append(element('p','detail-summary',capability.output.description));
 
     const links = element('div','source-links');

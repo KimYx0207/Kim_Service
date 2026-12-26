@@ -108,6 +108,54 @@ test('copied requests include the exact selected contract, required materials an
   assert.ok(!buildRequest(source).includes('立即运行'));
 });
 
+test('generated requests carry the selected confirmation conditions and repository-relative checks in both languages',()=>{
+  const terms=data.ui.locales.en.humanGateTerms;
+  for(const locale of ['zh-CN','en']){
+    const app=createTaskBrowser(data.ui,{locale});
+    for(const key of ['request.humanGate','request.validationNote','request.humanGateSource']){
+      assert.ok(data.ui.locales[locale].messages[key]?.trim(),locale+' missing '+key);
+    }
+    for(const capability of data.capabilities){
+      const request=app.buildRequest(capability);
+      const label=locale+' '+capability.id;
+      const source=capability.humanGate.required?capability.humanGate.when:[];
+      const expected=app.detailOf(capability)?.humanGate??source.map(original=>{
+        if(locale==='zh-CN'||!/[\u3400-\u9fff]/u.test(original))return original;
+        return terms?.[original];
+      });
+      assert.equal(expected.length,source.length,label);
+      for(const [index,condition] of expected.entries()){
+        assert.ok(condition?.trim(),label+' missing reviewed translation of humanGate.when['+index+']');
+        assert.ok(request.includes(condition),label+' missing confirmation condition '+index);
+      }
+      assert.deepEqual(app.humanGateOf(capability),expected,label);
+      assert.equal(request.includes(app.text('request.humanGate')),capability.humanGate.required,label);
+      for(const file of capability.validation){
+        assert.ok(request.includes(`${capability.componentPath}/${file}`),label+' missing '+file);
+      }
+      for(const key of ['request.validationNote','request.unexecuted','request.permissions']){
+        assert.ok(request.includes(app.text(key)),label+' missing '+key);
+      }
+    }
+  }
+});
+
+test('a changed condition cannot reuse a stale translation or silently remove an approval requirement',()=>{
+  const en=createTaskBrowser(data.ui,{locale:'en'});
+  const original=data.capabilities.find(item=>item.id==='financial-modeler-deliver');
+  const when=['Require a review of the updated scope.','新增条件：涉及第二份方案时由负责人确认。'];
+  const changed={...original,contractSha256:'changed-contract',humanGate:{required:true,when}};
+  const request=en.buildRequest(changed);
+  assert.ok(request.includes(when[0]));
+  assert.ok(request.includes(changed.componentPath+'/capability.json'));
+  assert.ok(request.includes('humanGate.when[1]'));
+  assert.ok(!request.includes(en.detailOf(original).humanGate[0]));
+  assert.doesNotMatch(request,/[\u3400-\u9fff]/u);
+  const optional={...changed,humanGate:{required:false,when}};
+  assert.deepEqual(en.humanGateOf(optional),[]);
+  assert.ok(!en.buildRequest(optional).includes(when[0]));
+});
+
 test('copy uses the currently edited request and selects text when browser clipboard is denied or absent',async()=>{
   let copied,focused=0,selected=0;
   const editor={open:false};

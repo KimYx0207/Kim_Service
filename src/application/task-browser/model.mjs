@@ -37,6 +37,20 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
     return detail?.sourceContractSha256 === capability.contractSha256 ? detail : null;
   }
   const detailOf = capability => english ? translatedDetail(capability) : null;
+  function humanGateOf(capability) {
+    if (!capability.humanGate?.required) return [];
+    const conditions = capability.humanGate.when || [];
+    if (!english) return conditions;
+    const translated = detailOf(capability)?.humanGate;
+    return conditions.map((condition, index) => {
+      if (translated?.[index]) return translated[index];
+      if (!hasChinese(condition)) return condition;
+      // Match the exact wording. A changed condition must never inherit an old approval rule.
+      return language.humanGateTerms?.[condition] || text('request.humanGateSource', {
+        path: `${capability.componentPath}/capability.json`, id: capability.id, index
+      });
+    });
+  }
   function summaryOf(capability) {
     if (!english) return capability.summary;
     return translationOf(capability)?.summary || (!hasChinese(capability.summary)
@@ -211,7 +225,12 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
       ...(inputs.length ? [] : [text('request.emptyMaterials')]), '',
       text('request.deliver'),
       ...(outputs.length ? outputs.map(field => `- ${field.description || field.label}${english ? ' (' : '（'}${field.key}${english ? ', ' : '，'}${text(field.required ? 'request.outputRequired' : 'request.outputOptional')}${english ? ')' : '）'}`) : [text('request.outputUnspecified')]),
-      '', text('request.toolsAndScope'), text('request.unexecuted'), text('request.permissions')
+      '', text('request.toolsAndScope'), text('request.permissions'),
+      ...(capability.humanGate?.required ? [text('request.humanGate'),
+        ...humanGateOf(capability).map(condition => `- ${condition}`)] : []),
+      ...(capability.validation?.length ? ['', text('request.validationNote'),
+        ...capability.validation.map(file => `- ${capability.componentPath}/${file}`)] : []),
+      text('request.unexecuted')
     ];
     const selected = hosts.find(item => item.id === host) || hosts[0];
     return (selected.prefix || '') + lines.join('\n');
@@ -242,7 +261,7 @@ export function createTaskBrowser(config, { locale: requestedLocale = config.def
     return translated ? { ...sample, title: translated.title, description: translated.description,
       inputs: translated.inputs, outputs: translated.outputs } : sample;
   }
-  return Object.freeze({ locale, text, hosts, suggestions, packs, packOf, installCommand, installSelection, detailOf, summaryOf, showcaseOf, classificationOf,
+  return Object.freeze({ locale, text, hosts, suggestions, packs, packOf, installCommand, installSelection, detailOf, humanGateOf, summaryOf, showcaseOf, classificationOf,
     filterCapabilities, catalogResults, buildRequest, requestAttachments, requestForDraft, fields, titleOf, briefLabel, sourceUrl, sampleUrl,
     commonFields: COMMON_FIELDS, typeNames: TYPE_NAMES });
 }
